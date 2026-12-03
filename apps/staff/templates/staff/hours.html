@@ -1,0 +1,74 @@
+{% extends "staff/base.html" %}
+{% block title %}Hours{% endblock %}
+{% block page_title %}Opening Hours{% endblock %}
+
+{% block content %}
+<style>
+  .hr-day { display:flex; flex-wrap:wrap; align-items:flex-end; gap:0.75rem 1.25rem; padding:0.9rem 0;
+            border-bottom:1px solid var(--color-footer-divider); }
+  .hr-day:last-of-type { border-bottom:0; }
+  .hr-day__name { flex:0 0 7.5rem; font-weight:600; font-size:0.9rem; padding-bottom:0.6rem; }
+  .hr-day__time { flex:0 1 9rem; margin:0; }
+  .hr-day__closed { padding-bottom:0.6rem; min-height:44px; display:flex; align-items:center; }
+  .hr-day__errors { flex:1 0 100%; }
+  .hr-preview p { font-size:0.9rem; margin:0.2rem 0; }
+</style>
+
+<div style="max-width:640px;">
+
+  <div class="sp-card" style="margin-bottom:1.5rem;">
+    <div class="sp-card__label">What customers see</div>
+    <div class="hr-preview" style="margin-top:0.6rem;">
+      {% for days, hours in week.lines %}
+        <p><strong>{{ days }}:</strong> {{ hours }}</p>
+      {% empty %}
+        <p>No hours set.</p>
+      {% endfor %}
+    </div>
+    <div class="sp-card__sub" style="margin-top:0.75rem;">
+      Right now: <strong>{{ week.status.text }}</strong>.
+      Shown in the website footer, on the About page and to search engines.
+    </div>
+  </div>
+
+  <div class="sp-card">
+    <form method="post">
+      {% csrf_token %}
+      {{ formset.management_form }}
+      {% for err in formset.non_form_errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+
+      {% for form in formset %}
+        {{ form.id }}
+        <div class="hr-day">
+          <div class="hr-day__name">{{ form.instance.get_weekday_display }}</div>
+          <div class="sp-field hr-day__time">
+            <label class="sp-label" for="{{ form.opens.id_for_label }}">Opens</label>
+            {{ form.opens }}
+          </div>
+          <div class="sp-field hr-day__time">
+            <label class="sp-label" for="{{ form.closes.id_for_label }}">Closes</label>
+            {{ form.closes }}
+          </div>
+          <label class="sp-checkbox-row hr-day__closed">{{ form.is_closed }} Closed all day</label>
+          <div class="hr-day__errors">
+            {% for err in form.non_field_errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+            {% for field in form %}{% for err in field.errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}{% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if staff_is_manager %}
+        <p style="font-size:0.8rem;color:var(--color-mid-gray);margin:1rem 0 0;">
+          Closing at or before the opening time means after midnight — e.g. opens 11:00 AM, closes 12:00 AM.
+        </p>
+        <div style="margin-top:1.25rem;">
+          <button type="submit" class="sp-btn sp-btn--primary">Save Hours</button>
+        </div>
+      {% else %}
+        <p style="font-size:0.875rem;color:var(--color-mid-gray);margin-top:1rem;">Ask a manager if the hours need to change.</p>
+      {% endif %}
+    </form>
+  </div>
+
+</div>
+{% endblock %}

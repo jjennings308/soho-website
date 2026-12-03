@@ -305,6 +305,58 @@ TEXT_COLOR_CHOICES = [
 ]
 
 
+class OpeningHours(TimeStampedModel):
+    """
+    The restaurant's weekly hours, one row per weekday — the single source for
+    the footer, the About page, the JSON-LD and the social page's "Open now".
+    Read them through apps.core.hours.OpeningWeek, not directly.
+    """
+
+    class Weekday(models.IntegerChoices):
+        MONDAY    = 0, 'Monday'
+        TUESDAY   = 1, 'Tuesday'
+        WEDNESDAY = 2, 'Wednesday'
+        THURSDAY  = 3, 'Thursday'
+        FRIDAY    = 4, 'Friday'
+        SATURDAY  = 5, 'Saturday'
+        SUNDAY    = 6, 'Sunday'
+
+    weekday = models.PositiveSmallIntegerField(choices=Weekday.choices, unique=True)
+    is_closed = models.BooleanField(default=False, help_text="Tick for a day the restaurant doesn't open.")
+    opens = models.TimeField(null=True, blank=True)
+    closes = models.TimeField(
+        null=True, blank=True,
+        help_text="A closing time at or before the opening time means after midnight (e.g. 12:00 AM).",
+    )
+
+    class Meta:
+        ordering = ['weekday']
+        verbose_name = 'Opening hours'
+        verbose_name_plural = 'Opening hours'
+
+    def __str__(self):
+        return self.get_weekday_display()
+
+    @property
+    def overnight(self):
+        """True when the closing time falls after midnight."""
+        return not self.is_closed and self.closes is not None and self.closes <= self.opens
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.is_closed:
+            return
+        errors = {}
+        if self.opens is None:
+            errors['opens'] = 'Enter an opening time, or tick Closed.'
+        if self.closes is None:
+            errors['closes'] = 'Enter a closing time, or tick Closed.'
+        if not errors and self.opens == self.closes:
+            errors['closes'] = 'Closing time must differ from the opening time.'
+        if errors:
+            raise ValidationError(errors)
+
+
 class Banner(TimeStampedModel):
     slug = models.SlugField(
         max_length=100,

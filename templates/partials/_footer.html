@@ -62,12 +62,11 @@
       {# Hours Column #}
       <div>
         <h4 style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-gold-primary);margin-bottom:1.25rem;">Hours</h4>
-        <p style="font-size:0.875rem;color:var(--color-footer-muted);margin-bottom:0.5rem;">
-          {{ site_settings.hours_weekday|default:"Sunday – Thursday: 11 AM – 11 PM" }}
+        {% for days, hours in opening_hours.lines %}
+        <p style="font-size:0.875rem;color:var(--color-footer-muted);{% if not forloop.last %}margin-bottom:0.5rem;{% endif %}">
+          {{ days }}: {{ hours }}
         </p>
-        <p style="font-size:0.875rem;color:var(--color-footer-muted);">
-          {{ site_settings.hours_weekend|default:"Friday & Saturday: 11 AM – 12 AM" }}
-        </p>
+        {% endfor %}
       </div>
 
       {# Location Column #}

@@ -37,7 +37,9 @@
         {# ── Slot-based content ── #}
         {% for slot in hero_banner.content_group.all_slots %}
           {% with block=slot.get_active_block %}
-            {% if block %}
+            {% if slot.component_type == 'hours' %}
+              {% include "core/components/_hours.html" with color=hero_banner.text_color extra_class="mb-3" %}
+            {% elif block %}
               {% if slot.component_type == 'title' %}
                 <h1 class="text-4xl font-bold mb-2"
                     style="color: var(--color-{{ hero_banner.text_color|default:'text-primary' }});">

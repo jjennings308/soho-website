@@ -20,6 +20,7 @@ urlpatterns = [
 
     # Menu mode
     path('menu-mode/', views.MenuModeView.as_view(), name='menu_mode'),
+    path('hours/', views.OpeningHoursView.as_view(), name='hours'),
 
     # Events
     path('events/', views.EventListView.as_view(), name='events'),

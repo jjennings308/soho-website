@@ -31,26 +31,7 @@
         "@type": "Place",
         "name": "North Shore, Pittsburgh"
       },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
-          "opens": "11:00",
-          "closes": "23:00"
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Friday", "Saturday"],
-          "opens": "11:00",
-          "closes": "00:00"
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": "Sunday",
-          "opens": "11:00",
-          "closes": "23:00"
-        }
-      ],
+      "openingHoursSpecification": {{ opening_hours.schema_json|default:"[]" }},
       "sameAs": [
         "https://www.facebook.com/sohopittsburgh",
         "https://www.instagram.com/sohopgh"

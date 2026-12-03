@@ -488,6 +488,57 @@ Do not set `EMAIL_BACKEND` in the VPS `.env` — `production.py` hardcodes smtp.
 
 ---
 
+## Opening hours (`apps/core/`) — spec 2026-12-03, approved by James
+
+One place controls the hours shown everywhere: the footer, the About page, the Restaurant JSON-LD in
+`base.html` and the social link-in-bio page's "Open now" line. Managers change them in the staff portal; no
+code or content edits are needed.
+
+### Decisions (James, 2026-12-03)
+
+- Hours are data, not typed text: `OpeningHours`, one row per weekday. Managers (Tier 1) edit them in the
+  portal; Tier 2 sees them read-only.
+- Holidays / special hours: **not now** (a later table of one-off dates would override the weekly rows).
+- The About page's hours come from the same table (no separately typed hours anywhere).
+
+### Model — `OpeningHours`
+
+`weekday` (0 = Monday … 6 = Sunday, unique), `opens`, `closes` (TimeField, null when closed), `is_closed`.
+`clean()`: an open day needs both times and they can't be equal. A closing time **at or before** the opening
+time means after midnight (11:00–00:00, 18:00–02:00). Migration `core/0050` adds the table; `core/0051` fills
+the seven rows with the current hours (Sun–Thu 11 AM – 11 PM, Fri–Sat 11 AM – 12 AM) and switches the About
+page's `about_page_hours` slot to type Hours.
+
+### Reading the hours — `apps/core/hours.py`
+
+`OpeningWeek.load()` (one query) gives:
+- `lines` — display lines grouping neighbouring days with the same hours, the week starting Sunday:
+  `("Sunday – Thursday", "11 AM – 11 PM")`, `("Friday & Saturday", "11 AM – 12 AM")`; closed days say "Closed".
+- `schema` / `schema_json` — the JSON-LD `openingHoursSpecification` list (days grouped by identical hours,
+  closed days left out).
+- `status(now=None)` — `is_open`, `closes_at` / `opens_at` and the day it next opens; Eastern time; an
+  overnight closing carries into the next day.
+
+Context processor `apps.core.context_processors.opening_hours` adds `opening_hours` (lazy — no query unless a
+template uses it) to every template.
+
+### Where they show
+
+- `base.html` JSON-LD: `"openingHoursSpecification": {{ opening_hours.schema_json }}`.
+- Footer Hours column: `opening_hours.lines`.
+- Content system: a new slot type **Hours** (`ComponentType.HOURS`). Wherever a group has an Hours slot, the
+  component templates (`_panel_side.html`, `content_section.html`, `db_banner_full.html`,
+  `hero_with_promos.html`) render the table's lines there via `core/components/_hours.html`; the slot's
+  block text is ignored and the slot needs no active block.
+
+### Staff portal
+
+`/staff/hours/` (`staff:hours`, `OpeningHoursView`, `staff_access = STAFF`): the seven days with Closed,
+Opens and Closes; one Save (managers; POST needs `MANAGER`). Nav: **Hours** in Operations under Menu Mode.
+Help: an *Opening hours* topic and an `hours` page tip.
+
+---
+
 ## Reviews (`apps/core/`)
 
 Reviews live in `apps.core` — there is no separate `apps.reviews` app. The original plan for one (aggregate ratings, scrapers, member reviews) is kept below under *Future*; nothing there is built.

@@ -12,6 +12,7 @@ TOPICS = [
     ('getting-around', 'Getting around the portal', STAFF),
     ('dashboard', 'Dashboard', STAFF),
     ('menu-mode', 'Menu mode (full vs. limited menu)', STAFF),
+    ('hours', 'Opening hours', STAFF),
     ('events', 'Events calendar', STAFF),
     ('menu-items', 'Menu items and photos', STAFF),
     ('menus-explained', 'How menus work', STAFF),
@@ -29,6 +30,7 @@ TOPICS = [
 PAGE_TIPS = {
     'dashboard': ('dashboard', "Today's status at a glance — menu mode, events, and anything waiting on you."),
     'menu_mode': ('menu-mode', 'Automatic follows the events calendar. Use a Force option only to override it, and switch back to Automatic afterwards.'),
+    'hours': ('hours', 'The one place to set opening hours. Saving updates the footer, the About page and the hours given to Google. Closing at or before the opening time means after midnight.'),
     'events': ('events', 'Home games switch the site to the limited menu automatically. Away games stay on the full menu unless you turn limited menu on.'),
     'event_add': ('events', 'Set a game time so the limited menu starts a couple of hours before kickoff; leave it blank for all day.'),
     'event_edit': ('events', 'Untick “Limited menu” for events that keep full service; untick “Active” to hide an event without deleting it.'),

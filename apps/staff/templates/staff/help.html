@@ -70,6 +70,23 @@
   <a class="help-back" href="#">&uarr; Back to top</a>
 </section>
 
+{# ── Opening hours ──────────────────────────────────────────────────────── #}
+<section id="hours" class="sp-card help-topic">
+  <h2>Opening hours</h2>
+  <p>The Hours page is the one place the restaurant's weekly hours are set. The website footer, the About page and the hours search engines show (Google) all read from it, so a change shows everywhere at once.</p>
+  {% if staff_is_manager %}
+  <ul>
+    <li>Set <strong>Opens</strong> and <strong>Closes</strong> for each day, or tick <strong>Closed all day</strong>.</li>
+    <li>Closing after midnight: enter the closing time as it reads on the clock — opens 11:00 AM, closes 12:00 AM (or 2:00 AM). A closing time at or before the opening time means the next morning.</li>
+    <li>Press <strong>Save Hours</strong> once for the whole week. Days with the same hours side by side are grouped on the site, e.g. “Sunday – Thursday: 11 AM – 11 PM”.</li>
+  </ul>
+  <p class="help-note">Holiday and one-off hours aren't supported yet: change the day, then change it back afterwards.</p>
+  {% else %}
+  <p class="help-note">Managers can change the hours.</p>
+  {% endif %}
+  <a class="help-back" href="#">&uarr; Back to top</a>
+</section>
+
 {# ── Events ─────────────────────────────────────────────────────────────── #}
 <section id="events" class="sp-card help-topic">
   <h2>Events calendar</h2>

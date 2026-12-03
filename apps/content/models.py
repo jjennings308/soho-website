@@ -121,6 +121,9 @@ class ContentSlot(models.Model):
         FOOTER   = 'footer',   'Footer / CTA Text'
         IMAGE    = 'image',    'Image'
         BUTTON   = 'button',   'Button'
+        # Shows the opening hours from the OpeningHours table (staff portal → Hours).
+        # The slot's block text is ignored, and the slot needs no active block.
+        HOURS    = 'hours',    'Opening hours (from the Hours page)'
 
     slug = models.SlugField(
         max_length=100,

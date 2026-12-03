@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import EventInquiry, Review, SitePopup, SiteSettings, Banner, BannerImage, PanelSide
+from .models import EventInquiry, OpeningHours, Review, SitePopup, SiteSettings, Banner, BannerImage, PanelSide
 
 
 @admin.register(SiteSettings)
@@ -153,3 +153,10 @@ class ReviewAdmin(admin.ModelAdmin):
     list_filter = ['source', 'is_featured', 'is_active', 'rating']
     search_fields = ['reviewer_name', 'reviewer_location', 'body']
     readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(OpeningHours)
+class OpeningHoursAdmin(admin.ModelAdmin):
+    list_display = ('weekday', 'is_closed', 'opens', 'closes')
+    list_editable = ('is_closed', 'opens', 'closes')
+    ordering = ('weekday',)

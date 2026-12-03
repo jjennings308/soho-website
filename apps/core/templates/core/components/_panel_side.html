@@ -37,7 +37,9 @@
         {# ── Slot-based content ── #}
         {% for slot in panel.content_group.all_slots %}
           {% with block=slot.get_active_block %}
-            {% if block %}
+            {% if slot.component_type == 'hours' %}
+              {% include "core/components/_hours.html" with color=panel.text_color extra_class="mb-4" %}
+            {% elif block %}
               {% if slot.component_type == 'title' %}
                 <h2 style="color: var(--color-{{ panel.text_color|default:'text-primary' }}); font-size:2rem; font-weight:700; margin-bottom:1rem;">
                   {{ block.body|safe }}

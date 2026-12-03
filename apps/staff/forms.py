@@ -2,7 +2,7 @@ from django import forms
 from django.db.models import Count, Max, Q
 from django_ckeditor_5.widgets import CKEditor5Widget
 
-from apps.core.models import SitePopup, SiteSettings
+from apps.core.models import OpeningHours, SitePopup, SiteSettings
 from apps.core.models import ColorScheme
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
@@ -620,3 +620,29 @@ class PopupForm(forms.ModelForm):
             'primary_color': forms.TextInput(attrs={'type': 'color'}),
             'accent_color':  forms.TextInput(attrs={'type': 'color'}),
         }
+
+
+# ── Opening hours ─────────────────────────────────────────────────────────────
+
+class OpeningHoursForm(forms.ModelForm):
+    """One weekday. The model's clean() checks the times."""
+
+    class Meta:
+        model = OpeningHours
+        fields = ['is_closed', 'opens', 'closes']
+        labels = {'is_closed': 'Closed'}
+        widgets = {
+            'opens': forms.TimeInput(attrs={'type': 'time', 'class': 'sp-input'}, format='%H:%M'),
+            'closes': forms.TimeInput(attrs={'type': 'time', 'class': 'sp-input'}, format='%H:%M'),
+        }
+
+    def __init__(self, *args, read_only=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if read_only:
+            for field in self.fields.values():
+                field.disabled = True
+
+
+OpeningHoursFormSet = forms.modelformset_factory(
+    OpeningHours, form=OpeningHoursForm, extra=0, can_delete=False,
+)

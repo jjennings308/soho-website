@@ -61,6 +61,9 @@
             <a href="{% url 'staff:menu_mode' %}" class="{% if 'menu_mode' in request.resolver_match.url_name %}active{% endif %}">
               &#9670; Menu Mode
             </a>
+            <a href="{% url 'staff:hours' %}" class="{% if request.resolver_match.url_name == 'hours' %}active{% endif %}">
+              &#9670; Hours
+            </a>
             <a href="{% url 'staff:events' %}" class="{% if 'event' in request.resolver_match.url_name %}active{% endif %}">
               &#9670; Events
             </a>

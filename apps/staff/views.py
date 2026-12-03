@@ -17,7 +17,8 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.text import slugify
 from django.views import View
 
-from apps.core.models import ColorScheme, EventInquiry, Review, SitePopup, SiteSettings
+from apps.core.hours import OpeningWeek
+from apps.core.models import ColorScheme, EventInquiry, OpeningHours, Review, SitePopup, SiteSettings
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.members.models import Newsletter, SoHoMember
@@ -34,7 +35,8 @@ from .forms import (
     AddonFormSet, CategoryForm, ColorSchemeForm, EventForm, OptionChoiceFormSet, OptionGroupForm,
     OptionGroupNewForm, MediaItemEditForm, MediaItemUploadForm, MenuCategoryAddForm,
     MenuCategoryNewForm, MenuForm, MenuItemForm,
-    NewsletterForm, PlacementAddForm, PlacementForm, PopupForm, SiteSettingsForm, VariationFormSet,
+    NewsletterForm, OpeningHoursFormSet, PlacementAddForm, PlacementForm, PopupForm, SiteSettingsForm,
+    VariationFormSet,
 )
 from .help import TOPICS
 from .permissions import MANAGER, STAFF, SUPERUSER, has_access, is_manager
@@ -163,6 +165,35 @@ class MenuModeView(StaffRequiredMixin, View):
             site.force_game_day_mode = False
         site.save(update_fields=['force_full_menu', 'force_game_day_mode'])
         return redirect('staff:menu_mode')
+
+
+# ── Opening hours ─────────────────────────────────────────────────────────────
+
+class OpeningHoursView(StaffRequiredMixin, View):
+    """The weekly hours — the one place the site's hours are set (CLAUDE.md *Opening hours*)."""
+    staff_access = STAFF
+
+    def render_page(self, request, formset):
+        return render(request, 'staff/hours.html', {
+            'formset': formset,
+            'week': OpeningWeek.load(),
+        })
+
+    def get(self, request):
+        formset = OpeningHoursFormSet(
+            queryset=OpeningHours.objects.all(),
+            form_kwargs={'read_only': not is_manager(request.user)},
+        )
+        return self.render_page(request, formset)
+
+    def post(self, request):
+        formset = OpeningHoursFormSet(request.POST, queryset=OpeningHours.objects.all())
+        if not formset.is_valid():
+            return self.render_page(request, formset)
+        with transaction.atomic():
+            formset.save()
+        messages.success(request, 'Hours saved. The website shows the new hours now.')
+        return redirect('staff:hours')
 
 
 # ── Events ────────────────────────────────────────────────────────────────────

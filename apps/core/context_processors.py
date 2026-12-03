@@ -34,3 +34,10 @@ def site_settings(request):
 
 def site_version(request):
     return {'VERSION': getattr(settings, 'VERSION', '')}
+
+
+def opening_hours(request):
+    """`opening_hours` — an OpeningWeek, loaded only if a template uses it."""
+    from django.utils.functional import SimpleLazyObject
+    from .hours import OpeningWeek
+    return {'opening_hours': SimpleLazyObject(OpeningWeek.load)}

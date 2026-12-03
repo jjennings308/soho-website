@@ -1,0 +1,9 @@
+{# Opening hours from the OpeningHours table (staff portal → Hours). #}
+{# Used for content slots of type Hours. Params: color (theme color slug), extra_class. #}
+{% if opening_hours.lines %}
+<div class="prose max-w-none {{ extra_class }}" style="color: var(--color-{{ color|default:'text-primary' }});">
+  {% for days, hours in opening_hours.lines %}
+    <p><strong class="uppercase">{{ days }}: &nbsp;{{ hours }}</strong></p>
+  {% endfor %}
+</div>
+{% endif %}

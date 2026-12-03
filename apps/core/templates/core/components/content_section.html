@@ -3,7 +3,9 @@
   <div class="max-w-3xl mx-auto px-6 py-12">
     {% for slot in group.all_slots %}
       {% with block=slot.get_active_block %}
-        {% if block %}
+        {% if slot.component_type == 'hours' %}
+          {% include "core/components/_hours.html" with color=text extra_class="mb-6" %}
+        {% elif block %}
           {% if slot.component_type == 'title' %}
             <h2 class="text-3xl font-bold mb-4"
                 style="color: var(--color-{{ text|default:'text-primary' }});">
