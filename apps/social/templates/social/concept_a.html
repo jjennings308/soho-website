@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load content_tags %}
+{# Concept A — "The Social Wall". Review page: noindex. Styles: .soc-a-* in static/src/input.css. #}
+
+{% block title %}SoHo on Social — {{ site_settings.restaurant_name }}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="soc-a-page">
+
+  {# ── 1. Intro — editable as the "social-intro" content group ── #}
+  {% get_content_group 'social-intro' as intro %}
+  <section class="soc-a-intro">
+    {% if intro and intro.all_slots %}
+      {% for slot in intro.all_slots %}
+        {% with block=slot.get_active_block %}
+          {% if block %}
+            {% if slot.component_type == 'subtitle' %}
+              <p class="soc-eyebrow">{{ block.body|striptags }}</p>
+            {% elif slot.component_type == 'title' %}
+              <h1 class="soc-a-headline">{{ block.body|striptags }}</h1>
+            {% elif slot.component_type == 'body' %}
+              <div class="soc-a-lede">{{ block.body|safe }}</div>
+            {% endif %}
+          {% endif %}
+        {% endwith %}
+      {% endfor %}
+    {% else %}
+      <p class="soc-eyebrow">SoHo on Social</p>
+      <h1 class="soc-a-headline">Our kitchen, our bar, our North Shore — as it happens.</h1>
+      <p class="soc-a-lede">Tonight’s features, new cocktails, game-day crowds and the faces behind the bar. Follow along wherever you scroll.</p>
+    {% endif %}
+  </section>
+
+  {# ── 2. Channel cards ── #}
+  {% if channels %}
+  <section class="soc-a-section" aria-label="Our channels">
+    <div class="soc-a-channels">
+      {% for channel in channels %}
+        <div class="soc-a-card">
+          <span class="soc-icon-box">{% include "social/partials/channel_icon.html" with platform=channel.platform %}</span>
+          <h2 class="soc-a-card__title">{{ channel.label }}</h2>
+          {% if channel.handle %}<p class="soc-a-card__handle">{{ channel.handle }}</p>{% endif %}
+          {% if channel.blurb %}<p class="soc-a-card__blurb">{{ channel.blurb }}</p>{% endif %}
+          <a href="{{ channel.url }}" target="_blank" rel="noopener" class="btn btn-secondary soc-a-card__cta">
+            {{ channel.cta_label|default:channel.label }}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ── 3. Latest on Instagram (placeholder tiles until the feed sync is built) ── #}
+  <section class="soc-a-section" aria-label="Latest posts">
+    <div class="soc-a-head">
+      <div>
+        <p class="soc-eyebrow">Latest on Instagram</p>
+        <h2 class="soc-a-h2">Fresh from the feed</h2>
+      </div>
+      {% if instagram %}
+        <a href="{{ instagram.url }}" target="_blank" rel="noopener" class="soc-link">See all on Instagram →</a>
+      {% endif %}
+    </div>
+    <div class="soc-a-posts">
+      {% for post in posts %}
+        {% include "social/partials/photo_placeholder.html" with label=post.label|add:" photo" caption=post.caption shape_class="soc-photo--square" %}
+      {% endfor %}
+    </div>
+    <p class="soc-note">Posts load automatically from Instagram.</p>
+  </section>
+
+  {# ── 4. Tag us band ── #}
+  <section class="soc-a-band" aria-label="Tag us">
+    <div class="soc-a-band__inner">
+      <div class="soc-a-band__text">
+        <h2 class="soc-a-h2">Tag us <span class="soc-accent">{{ hashtag }}</span></h2>
+        <p>Share your night at SoHo. Our favorite guest photos get featured here and on our page each week.</p>
+      </div>
+      <div class="soc-buttons">
+        {% if google %}<a href="{{ google.url }}" target="_blank" rel="noopener" class="btn btn-primary">Leave a Google Review</a>{% endif %}
+        {% if facebook %}<a href="{{ facebook.url }}" target="_blank" rel="noopener" class="btn btn-secondary">Check in on Facebook</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# ── 5. Email signup — the site's working subscribe form (double opt-in) ── #}
+  <section class="soc-a-signup" aria-label="Newsletter">
+    <h2 class="soc-a-h2">Not on social? Get it by email.</h2>
+    <p class="soc-a-lede">Specials, event nights and holiday hours — about twice a month.</p>
+    <div data-subscribe-widget class="soc-a-signup__form">
+      {% include 'members/partials/subscribe_form.html' %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -28,6 +28,7 @@ urlpatterns = [
     path('gallery/', include('apps.media.urls')),
     path('', include('apps.members.urls')),
     path('staff/', include('apps.staff.urls')),
+    path('social/', include('apps.social.urls')),
 ]
 
 if settings.DEBUG:

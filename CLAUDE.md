@@ -542,7 +542,8 @@ Help: an *Opening hours* topic and an `hours` page tip.
 
 ## Social app (`apps/social/`) — plan: `docs/social-app.md`
 
-Phase 1 built 2026-12-03; Phase 2 (concept pages A/B/C) next. Decisions (James, 2026-12-03):
+Phases 1–2 built 2026-12-03 (models + seed; concept pages `/social/a|b|c/` awaiting the client's pick).
+Decisions (James, 2026-12-03):
 
 - **`SocialChannel` is the single source for social links.** `seed_social` copies Instagram, Facebook, Yelp,
   X and Google (`google_review_url`, else `map_directions_url`) from `SiteSettings`; a channel with no link
@@ -554,6 +555,12 @@ Phase 1 built 2026-12-03; Phase 2 (concept pages A/B/C) next. Decisions (James, 
 - Concept pages follow the site's real (light) theme; concept C's palette lives as `.soc-c-page` custom
   properties in `input.css`, never in the page template. C's "Coming up" uses real `EventDay`s; A's signup
   includes the working `members/partials/subscribe_form.html`. B's "Open now" uses `OpeningWeek.status()`.
+- Pages: `ConceptAView` / `ConceptBView` / `ConceptCView` (`apps/social/views.py`), templates `social/concept_[abc].html`,
+  partials `social/partials/channel_icon.html`, `photo_placeholder.html`. All styles are `.soc-*` classes at the end
+  of `input.css` (outside the Tailwind layers). B is standalone (own `<head>`, no site nav/footer). Posts, the
+  reel and the Google rating are placeholders until the Instagram sync; the hashtag is `HASHTAG` in the views.
+  C's "All events" / "Details" link to the site's events calendar (not Facebook), and its sidebar card says
+  "Event days" and links to `menu:event_day_menu`.
 
 ---
 

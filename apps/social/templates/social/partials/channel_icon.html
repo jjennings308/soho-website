@@ -1,0 +1,9 @@
+{# Simple stroke icon for a SocialChannel platform. Param: platform. Official brand marks can replace these later. #}
+<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+{% if platform == 'instagram' %}<path d="M4 7h3l2-3h6l2 3h3v13H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
+{% elif platform == 'facebook' %}<path d="M16 20v-2a4 4 0 0 0-8 0v2 M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M20 20v-1.5a3 3 0 0 0-2.5-3 M4 20v-1.5a3 3 0 0 1 2.5-3"/>
+{% elif platform == 'tiktok' %}<path d="M5 4h14v16H5z M10 9l5 3-5 3z"/>
+{% elif platform == 'google' %}<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>
+{% else %}<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>
+{% endif %}
+</svg>

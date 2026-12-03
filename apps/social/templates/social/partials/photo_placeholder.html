@@ -1,0 +1,6 @@
+{# A dashed placeholder tile for a post, photo or video slot. #}
+{# Params: label ("Cocktail photo"), caption (optional), shape_class (soc-photo--square | soc-photo--portrait | soc-photo--wide). #}
+<span class="soc-photo {{ shape_class }}">
+  <span class="soc-photo__label">[{{ label }}]</span>
+  {% if caption %}<span class="soc-photo__caption">{{ caption }}</span>{% endif %}
+</span>

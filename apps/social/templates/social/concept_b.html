@@ -1,0 +1,72 @@
+{% load static %}<!DOCTYPE html>
+{# Concept B — "Link-in-Bio Hub". Standalone (no site nav/footer): the link in the Instagram/TikTok bio #}
+{# and the table-tent QR target. Review page: noindex. Styles: .soc-b-* in static/src/input.css. #}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ site_settings.restaurant_name }} — Links</title>
+  {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}">
+    <link rel="apple-touch-icon" href="{{ site_settings.favicon.url }}">
+  {% else %}
+    <link rel="icon" href="{% static 'img/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+</head>
+<body class="soc-b-body">
+<main class="soc-b-page">
+
+  {# ── 1. Who we are + open now ── #}
+  <header class="soc-b-header">
+    <div class="soc-b-badge">
+      {% if site_settings.logo %}
+        <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.logo_alt_text|default:site_settings.restaurant_name }}">
+      {% else %}
+        <span>SoHo</span>
+      {% endif %}
+    </div>
+    <h1 class="soc-b-name">{{ site_settings.restaurant_name }}</h1>
+    <p class="soc-b-tagline">Bar &amp; grille on the North Shore</p>
+    {% with status=opening_hours.status %}
+      <p class="soc-b-status{% if status.is_open %} is-open{% endif %}">
+        <span class="soc-b-status__dot" aria-hidden="true"></span>{{ status.text }}
+      </p>
+    {% endwith %}
+  </header>
+
+  {# ── 2. Quick links ── #}
+  <nav class="soc-b-links" aria-label="Quick links">
+    {% for link in quick_links %}
+      <a href="{{ link.url }}"
+         class="soc-b-link{% if link.is_primary %} soc-b-link--primary{% endif %}"
+         {% if link.url|slice:":4" == "http" %}target="_blank" rel="noopener"{% endif %}>
+        <span>{{ link.label }}</span>
+        {% if link.note %}<span class="soc-b-link__note">{{ link.note }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+
+  {# ── 3. Social icons ── #}
+  {% if channels %}
+  <div class="soc-b-icons">
+    {% for channel in channels %}
+      <a href="{{ channel.url }}" target="_blank" rel="noopener" class="soc-b-icon" aria-label="{{ channel.label }}">
+        {% include "social/partials/channel_icon.html" with platform=channel.platform %}
+      </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# ── 4. Address · city · phone ── #}
+  <p class="soc-b-footer">
+    {{ site_settings.address_line1|default:"[STREET ADDRESS]" }} · {{ site_settings.city|default:"Pittsburgh" }}{% if site_settings.state %}, {{ site_settings.state }}{% endif %}
+    {% if site_settings.phone %} · <a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+  </p>
+
+</main>
+</body>
+</html>
