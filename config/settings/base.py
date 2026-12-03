@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'apps.media',
     'apps.members',
     'apps.staff',
+    'apps.social',
 ]
 
 LOGIN_URL = '/staff/login/'

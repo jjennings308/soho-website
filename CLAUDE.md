@@ -79,6 +79,7 @@ If `.envrc` is blocked, run `direnv allow` from the project root. With direnv ac
 | `apps.members` | Mailing list, member accounts, future photo submissions |
 | `apps.bookings` | **Planned — not yet built.** Private event lifecycle: inquiry → booking → planning → confirmed → completed. Replaces `EventInquiry` in `apps.core` when built. Covers customer communications, audit trail, templated emails, custom event menus, and staff assignment. |
 | `apps.staff` | Purpose-built staff portal — no Django admin required for day-to-day ops |
+| `apps.social` | Social channels (`SocialChannel`) and link-in-bio buttons (`QuickLink`); review pages `/social/a|b|c/`. See *Social app* |
 
 `django-media-manager` has been removed from the project — do not reference it.
 
@@ -536,6 +537,23 @@ template uses it) to every template.
 `/staff/hours/` (`staff:hours`, `OpeningHoursView`, `staff_access = STAFF`): the seven days with Closed,
 Opens and Closes; one Save (managers; POST needs `MANAGER`). Nav: **Hours** in Operations under Menu Mode.
 Help: an *Opening hours* topic and an `hours` page tip.
+
+---
+
+## Social app (`apps/social/`) — plan: `docs/social-app.md`
+
+Phase 1 built 2026-12-03; Phase 2 (concept pages A/B/C) next. Decisions (James, 2026-12-03):
+
+- **`SocialChannel` is the single source for social links.** `seed_social` copies Instagram, Facebook, Yelp,
+  X and Google (`google_review_url`, else `map_directions_url`) from `SiteSettings`; a channel with no link
+  there gets a `REPLACE_ME` URL and `is_active=False`. The footer and the JSON-LD `sameAs` still read
+  `SiteSettings` / typed text until a later step moves them to `{% get_social_channels %}`; then the
+  `SiteSettings` social fields go.
+- `seed_social` uses `get_or_create` (not update): re-running never overwrites admin edits.
+- `QuickLink.url` accepts `/path`, `http(s)://…` or `#` (a placeholder for a page that doesn't exist yet).
+- Concept pages follow the site's real (light) theme; concept C's palette lives as `.soc-c-page` custom
+  properties in `input.css`, never in the page template. C's "Coming up" uses real `EventDay`s; A's signup
+  includes the working `members/partials/subscribe_form.html`. B's "Open now" uses `OpeningWeek.status()`.
 
 ---
 
