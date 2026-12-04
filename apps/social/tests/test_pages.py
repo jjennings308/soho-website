@@ -79,6 +79,16 @@ class ConceptPageTests(TestCase):
         for label in ('Fourth event', 'Cancelled thing', 'Yesterday thing'):
             self.assertNotContains(response, label)
 
+    def test_a_and_c_embed_the_real_instagram_post(self):
+        from apps.social.views import FEATURED_POST_URL
+        for name in ('concept_a', 'concept_c'):
+            with self.subTest(name):
+                response = self.get(name)
+                self.assertContains(response, f'data-instgrm-permalink="{FEATURED_POST_URL}', count=1)
+                self.assertContains(response, 'https://www.instagram.com/embed.js', count=1)
+                self.assertContains(response, 'View this post on Instagram')  # no-JavaScript fallback
+        self.assertNotContains(self.get('concept_b'), 'instagram-media')
+
     def test_no_colour_values_in_page_templates(self):
         from pathlib import Path
         folder = Path(__file__).resolve().parents[1] / 'templates' / 'social'

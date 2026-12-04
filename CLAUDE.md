@@ -561,6 +561,10 @@ Decisions (James, 2026-12-03):
   reel and the Google rating are placeholders until the Instagram sync; the hashtag is `HASHTAG` in the views.
   C's "All events" / "Details" link to the site's events calendar (not Facebook), and its sidebar card says
   "Event days" and links to `menu:event_day_menu`.
+- A real post from @sohopittsburgh (`FEATURED_POST_URL` in `apps/social/views.py`) shows on A and C through
+  Instagram's official embed (`social/partials/instagram_embed.html`, loads `instagram.com/embed.js`; `.soc-ig` /
+  `.soc-feature` in `input.css`): a 2×2 tile from 640px, one column on phones. Without JavaScript it is a "View
+  this post on Instagram" link. B has none. The feed sync will replace the constant with the newest synced post.
 
 ---
 

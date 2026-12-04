@@ -65,6 +65,9 @@
     <div class="soc-c-feed">
       <h2 class="soc-c-h2">From our feed</h2>
       <div class="soc-c-posts">
+        {% if featured_post_url %}
+          <div class="soc-feature">{% include "social/partials/instagram_embed.html" with url=featured_post_url %}</div>
+        {% endif %}
         {% for post in posts %}
           <div class="soc-c-post">
             {% include "social/partials/photo_placeholder.html" with label=post.label shape_class="soc-photo--portrait" %}

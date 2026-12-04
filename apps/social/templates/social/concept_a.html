@@ -63,6 +63,9 @@
       {% endif %}
     </div>
     <div class="soc-a-posts">
+      {% if featured_post_url %}
+        <div class="soc-feature">{% include "social/partials/instagram_embed.html" with url=featured_post_url %}</div>
+      {% endif %}
       {% for post in posts %}
         {% include "social/partials/photo_placeholder.html" with label=post.label|add:" photo" caption=post.caption shape_class="soc-photo--square" %}
       {% endfor %}

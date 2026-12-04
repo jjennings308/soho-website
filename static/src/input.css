@@ -1107,3 +1107,19 @@
 .soc-c-card p { margin: 0; font-size: 0.95rem; color: var(--soc-c-muted); }
 .soc-c-card__link { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; font-weight: 500; }
 .soc-c-find { margin: 0; padding: 0; list-style: none; font-size: 0.95rem; line-height: 1.9; }
+
+/* ── Real Instagram post (Instagram's embed) in the A wall and the C feed ── */
+.soc-feature { min-width: 0; }
+@media (min-width: 640px) {
+  .soc-feature { grid-column: span 2; grid-row: span 2; }
+}
+.soc-ig { display: flex; justify-content: center; align-items: flex-start; height: 100%; }
+/* Before embed.js runs (or without JavaScript): a plain "View on Instagram" tile. */
+.soc-ig blockquote.instagram-media {
+  margin: 0 !important; width: 100%; max-width: 540px; min-height: 12rem; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: var(--color-bg-secondary); border: 1px solid var(--color-footer-divider);
+}
+.soc-ig blockquote.instagram-media a { color: var(--color-text-accent); font-weight: 500; }
+/* After: Instagram's iframe; it sets its own size, this only stops it overflowing a narrow cell. */
+.soc-ig iframe.instagram-media { margin: 0 !important; max-width: 100% !important; }
