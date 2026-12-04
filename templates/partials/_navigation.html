@@ -12,6 +12,9 @@
     {% endif %}
   </a>
 
+  {# Social icons — desktop (1024px+); phones get them in the menu below #}
+  {% include "partials/_nav_social.html" with extra_class="site-nav__social--desktop" %}
+
   {# Center — Online Delivery #}
   <div class="site-nav__center" style="display:none;" id="desktop-nav-center">
     <a href="{% url 'core:online_delivery' %}" class="btn btn-primary">
@@ -140,6 +143,7 @@
       <li><a href="{% url 'media:gallery' %}" style="font-family:var(--font-nav);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-text-nav);">Gallery</a></li>
       <li><a href="{% url 'core:online_delivery' %}" style="font-family:var(--font-nav);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-text-nav);">Online Delivery</a></li>
     </ul>
+    {% include "partials/_nav_social.html" with extra_class="site-nav__social--mobile" %}
     <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--color-dark-gray);">
       <a href="tel:{{ site_settings.phone|default:'4123217646' }}" class="btn btn-primary" style="width:100%;justify-content:center;">
         Call Us!
