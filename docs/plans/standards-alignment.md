@@ -1,6 +1,7 @@
 # Standards alignment
 
-Status: phase S1 built (branch `standards-v2-phase1` off `dev`, awaiting review). Brings the code in line with
+Status: S1 built (branch `standards-v2-phase1` off `dev`, PR #1); S2 built (branch `standards-v2-s2`, awaiting
+review). Brings the code in line with
 shared web standard v2 (`AGENTS.md`). Source: **Known gaps** in `AGENTS.project.md`. One branch per phase, in
 order; stop at the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is merged.
 
@@ -10,12 +11,15 @@ order; stop at the end of each phase. Remove a gap from `AGENTS.project.md` when
 plans to `docs/plans/`; `docs/decisions.md` started; references in code comments, tests' docstrings, CSS comments
 and plans updated.
 
-## S2 — Repository hygiene and quick fixes
+## S2 — Repository hygiene and quick fixes (built on the branch)
 
-- Load Alpine from the vendored `static/js/alpine.min.js` (pinned) instead of the CDN's `alpinejs@3.x.x`.
-- Make `ruff check` and `ruff format --check` pass (formatting-only commit, no behaviour change).
+- ~~Load Alpine from the vendored file~~ — it already was (the CDN line sits in a `{% comment %}`). The unpinned
+  CDN load was GLightbox on the gallery page: vendored 3.3.1 instead.
+- Ruff: E501 ignored and Markdown excluded (as in ShareBucketList); `ruff format` + safe fixes in one
+  formatting-only commit; the last findings fixed by hand, including a `NameError` in `load_soho_menu`.
 - Remove `node_modules/` from git (it is already in `.gitignore`).
-- **Ask James:** keep any vendored file that lives only in `node_modules/` by copying it under `static/` first.
+  Nothing at runtime used it, so nothing needed copying first.
+- Still open: the leftover `templates/gallery/index.html` (**Ask James**) and the Google Fonts on the 400/500 pages.
 
 ## S3 — CI
 

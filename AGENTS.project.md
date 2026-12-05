@@ -20,7 +20,10 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Requirements:** `requirements/base.txt`, `development.txt`, `production.txt`.
 - **Static storage:** `config.staticfiles.HashedStaticFilesStorage`.
 - **Rich text:** django-ckeditor-5 (newsletter body, content blocks).
-- **Ruff:** `pyproject.toml`, line length 119, single quotes.
+- **Ruff:** `pyproject.toml`, line length 119, single quotes; E501 ignored (the formatter owns width) and Markdown
+  excluded.
+- **Vendored front-end files:** Alpine 3.15.8 (`static/js/alpine.min.js`), GLightbox 3.3.1
+  (`static/vendor/glightbox-3.3.1/`).
 - **Version:** `VERSION` file at the root.
 
 ## Project rules
@@ -52,17 +55,16 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 Where the code doesn't follow `AGENTS.md` yet. Fix through `docs/plans/standards-alignment.md`; don't copy these
 patterns into new code.
 
-- **Alpine loads from a CDN at `alpinejs@3.x.x`** (unpinned, no SRI) in `templates/base.html`, although
-  `static/js/alpine.min.js` is vendored and the vendored line is commented out. Switch back to the vendored file.
 - **Staff portal templates use inline CSS with `var(--color-…)`** (about 190 `style` attributes with colours under
   `apps/staff/templates`). Convert to shared component classes (decided by James 2026-12-05); the old "all styles
   are inline CSS" staff-portal design decision is withdrawn.
 - Tailwind 3 with `tailwind.config.js` (shared: v4 with `@theme`).
 - Settings named `development.py` / `production.py`, no `test.py` (shared: `dev` / `test` / `prod`).
 - Manifest storage is non-strict (`manifest_strict = False`); no test that `{% static %}` paths exist.
-- `ruff check` and `ruff format --check` fail on existing code (import order, long lines, unformatted files).
 - No CI (GitHub Actions), no `pip-audit`, no committed-CSS check in CI.
-- `node_modules/` (about 1,460 files) is tracked in git although `.gitignore` lists it. Remove it from the repo.
+- `templates/gallery/index.html` is left over from the removed `apps.gallery` (no view renders it) and still loads
+  GLightbox unpinned from a CDN. **Ask James** before deleting it.
+- The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).
 - Errors go through Django's `AdminEmailHandler` (includes request details); shared rule is a scrubbed handler
