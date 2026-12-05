@@ -3,6 +3,14 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S4
+
+- `dev` branch retired after the S3 release: feature branches go to `main` by pull request; `release.sh` only
+  deploys (James, decided with S3).
+- Settings renamed to `dev` / `test` / `prod`, with shims for the old names until the server's unit is updated.
+- Static manifest storage is strict.
+- The leftover `templates/gallery/index.html` (from the removed `apps.gallery`) deleted.
+
 ## 2026-12-05 — S3 (James)
 
 - CI added (GitHub Actions on `main` and `dev`).
