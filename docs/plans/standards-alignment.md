@@ -1,6 +1,7 @@
 # Standards alignment
 
-Status: S1 and S2 merged into `dev` (2026-12-05); S3 built (branch `standards-v2-s3`, awaiting review).
+Status: S1–S3 merged and released (2026-12-05); S4 built (branch `standards-v2-s4`, PR into `main`, awaiting
+review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -16,9 +17,10 @@ and plans updated.
   formatting-only commit; the last findings fixed by hand, including a `NameError` in `load_soho_menu`.
 - Remove `node_modules/` from git (it is already in `.gitignore`).
   Nothing at runtime used it, so nothing needed copying first.
-- Still open: the leftover `templates/gallery/index.html` (**Ask James**) and the Google Fonts on the 400/500 pages.
+- Still open: the Google Fonts on the 400/500 pages. (The leftover `templates/gallery/index.html` was deleted in S4,
+  approved by James.)
 
-## S3 — CI (built on the branch)
+## S3 — CI (merged)
 
 Built: `.github/workflows/test.yml` (on `main` and `dev`). pip-audit found known vulnerabilities in the production
 requirements (Django 6.0.3, Pillow 12.1.1, sqlparse 0.5.5); with James's OK (2026-12-05) they move to Django 6.0.11, Pillow
@@ -31,11 +33,17 @@ GitHub Actions on pushes and pull requests to `main` (and `dev` while the deviat
 `AGENTS.md` version check. When it is green, end the `dev` / `release.sh` deviation: feature branches → `main` by
 pull request.
 
-## S4 — Settings
+## S4 — Settings (built on the branch)
 
 Rename `development.py` / `production.py` to `dev.py` / `prod.py`, add `test.py` (`manage.py test` uses it).
 Update `.envrc`, systemd unit, `deploy.sh`, `release.sh` and docs. **Ask James** to update the server unit (sudo).
 Strict manifest storage plus a test that every `{% static %}` path exists.
+
+Built: `dev.py` / `prod.py` (renamed) and a new `test.py` (MD5 hasher, mail in memory); `manage.py` defaults to
+`prod`, `test` for `manage.py test`; `wsgi.py` / `asgi.py` name `prod`. `development.py` / `production.py` stay as
+one-line shims so the server keeps working before its unit changes. CI and docs use the new names. Strict manifest
+storage and `apps/core/tests/test_static_references.py` (every path already existed). The `dev` + `release.sh`
+deviation ended with the S3 release: `release.sh` now only deploys `main`.
 
 ## S5 — Tailwind v4
 

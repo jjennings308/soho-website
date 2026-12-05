@@ -18,7 +18,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Tailwind:** npm + Tailwind CLI. Source `static/src/input.css`; built `static/dist/output.css` (committed).
   `npm run dev` watches; `npm run build` minifies.
 - **Requirements:** `requirements/base.txt`, `development.txt`, `production.txt`.
-- **Static storage:** `config.staticfiles.HashedStaticFilesStorage`.
+- **Static storage:** `config.staticfiles.HashedStaticFilesStorage`, strict; `apps/core/tests/test_static_references.py`
+  checks every `{% static %}` path exists.
 - **Rich text:** django-ckeditor-5 (newsletter body, content blocks).
 - **CI:** `.github/workflows/test.yml` on pushes and pull requests to `main` and `dev`: AGENTS.md check, pip-audit,
   ruff, migrations check, production `check --deploy`, the full suite on PostgreSQL 17, the committed-CSS check.
@@ -27,6 +28,13 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Vendored front-end files:** Alpine 3.15.8 (`static/js/alpine.min.js`), GLightbox 3.3.1
   (`static/vendor/glightbox-3.3.1/`).
 - **Version:** `VERSION` file at the root.
+- **Settings:** `config/settings/dev.py` / `test.py` / `prod.py`. `manage.py` defaults to `prod` (`test` for
+  `manage.py test`); a git-ignored `.envrc` sets `config.settings.dev` (and `SOHO_SSH`) on the dev machine.
+  `development.py` / `production.py` are one-line shims for the old names until the server's systemd unit and every
+  `.envrc` use the new ones.
+- **Branches and deploy:** feature branch → pull request into `main` once CI passes (the `dev` branch is retired,
+  2026-12-05). `scripts/release.sh` only deploys: it checks your `main` matches GitHub, then runs
+  `scripts/deploy.sh` on the VPS over SSH.
 
 ## Project rules
 
@@ -50,7 +58,6 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 | Shared rule | What SoHo does | Why | Decided |
 |---|---|---|---|
 | `python-dotenv` for settings | `python-decouple` (`config()`) | Already in place; switching is churn for no gain | James, 2026-12-05 |
-| Feature branch → `main` by PR with CI | `dev` branch; `main` fast-forwards to `dev` through `scripts/release.sh` (checks, tests, Tailwind current; `--deploy` runs the server deploy over SSH, needs `SOHO_SSH=user@host`) | No CI until S3. **Temporary** — ends after the next release of `dev` to `main` (decided by James 2026-12-05); then feature branches go to `main` by pull request and `release.sh` is only for deploying | James, 2026-12-05 |
 
 ## Known gaps
 
@@ -61,10 +68,8 @@ patterns into new code.
   `apps/staff/templates`). Convert to shared component classes (decided by James 2026-12-05); the old "all styles
   are inline CSS" staff-portal design decision is withdrawn.
 - Tailwind 3 with `tailwind.config.js` (shared: v4 with `@theme`).
-- Settings named `development.py` / `production.py`, no `test.py` (shared: `dev` / `test` / `prod`).
-- Manifest storage is non-strict (`manifest_strict = False`); no test that `{% static %}` paths exist.
-- `templates/gallery/index.html` is left over from the removed `apps.gallery` (no view renders it) and still loads
-  GLightbox unpinned from a CDN. **Ask James** before deleting it.
+- The server's systemd unit may still name `config.settings.production` (works through the shim). **James:** switch
+  it to `config.settings.prod`; then the two shims can go.
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).

@@ -14,7 +14,7 @@ Standard stack (see AGENTS.md). Alpine.js is vendored at `static/js/alpine.min.j
 
 ### Django dev server
 ```bash
-DJANGO_SETTINGS_MODULE=config.settings.development python manage.py runserver
+python manage.py runserver   # .envrc sets config.settings.dev
 ```
 
 ### Tailwind CSS (watch during development)
@@ -53,7 +53,7 @@ python manage.py collectstatic
 Copy `.env.example` to `.env`. Required variables:
 - `SECRET_KEY`
 - `DB_PASSWORD` (PostgreSQL; dev also uses `DB_NAME`, `DB_USER`, `DB_HOST`, `DB_PORT`)
-- `DJANGO_SETTINGS_MODULE` — use `config.settings.development` locally
+- `DJANGO_SETTINGS_MODULE` — `config.settings.dev` locally, set in your `.envrc` (`manage.py` defaults to `prod`)
 
 direnv sets `DJANGO_SETTINGS_MODULE` on the dev machine (see AGENTS.md). The dev PostgreSQL service for this
 project runs on port **5433**.
@@ -343,13 +343,13 @@ DEFAULT_FROM_EMAIL = 'SoHo Pittsburgh <noreply@sohopittsburgh.com>'
 EMAIL_SUBJECT_PREFIX = ''
 ```
 
-`development.py` sets:
+`dev.py` sets:
 ```python
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # prints emails to terminal — no real sends in dev
 ```
 
-`production.py` hardcodes the SMTP backend and overrides `DEFAULT_FROM_EMAIL` to match the authenticated SMTP user (mail servers reject sends where From ≠ authenticated account):
+`prod.py` hardcodes the SMTP backend and overrides `DEFAULT_FROM_EMAIL` to match the authenticated SMTP user (mail servers reject sends where From ≠ authenticated account):
 ```python
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER')  # must match SMTP auth user
@@ -1091,7 +1091,7 @@ Moderation queue for `owner_type='member'` items. Shows pending submissions (`is
 
 ### Future: Ionos S3 storage
 
-When Ionos S3 is configured, update `production.py`. No model changes required — `ImageField`/`FileField` uses `DEFAULT_FILE_STORAGE` automatically.
+When Ionos S3 is configured, update `prod.py`. No model changes required — `ImageField`/`FileField` uses `DEFAULT_FILE_STORAGE` automatically.
 
 ```python
 DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
