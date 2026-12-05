@@ -1,0 +1,17 @@
+# Decisions
+
+Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
+their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
+
+## 2026-12-05 — Shared standard v2 (James)
+
+- This project follows the shared web standard (`AGENTS.md`, master copy in `jjennings308/web-standards`).
+  Project facts, project-only rules, deviations and known gaps are in `AGENTS.project.md`. `CLAUDE.md` only
+  imports the two files, so any coding agent gets the same rules.
+- Feature specs and decision logs moved from `CLAUDE.md` to `docs/architecture/README.md`; plans moved to
+  `docs/plans/`.
+- Deviations kept: `python-decouple`; the `dev` branch with `scripts/release.sh` until CI exists (temporary).
+- Staff portal inline colours: convert to shared component classes. The earlier "all styles are inline CSS"
+  portal decision is withdrawn.
+- Gaps to close rather than deviations: a staging site; a dependency-layer table with a check script.
+- The full list of changes is in `docs/plans/standards-alignment.md`.

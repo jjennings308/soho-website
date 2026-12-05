@@ -1,254 +1,313 @@
 # AGENTS.md — Web Project Standards
 
-Standard practices for Django web projects. This file is shared across projects and applies to any
-coding agent (Claude Code, Codex, Cursor, …). Project-specific details (apps, models, feature specs,
-server names) live in the project's own docs, not here. Placeholders: `<project>` is the project's
-short name; `<app>` is a Django app.
+<!-- Shared web standard v2 (2026-12-xx). This file is identical in every project.
+     Master copy: github.com/jjennings308/web-standards. Do not edit it here: change the master copy, tag a
+     version, and run scripts/sync_standards.sh in each project. CI fails if this copy differs from its tag. -->
+
+Standard practices for James's Django web projects. This file is the same in every project and applies to any
+coding agent (Claude Code, Codex, Cursor, …). Placeholders: `<project>` is the project's short name; `<app>` is a
+Django app.
+
+## Read the project file first
+
+Before starting, read **`AGENTS.project.md`** at the repository root. It names this project's apps, servers, paths
+and commands, holds the rules that only apply here, and lists the project's **Deviations** from this file.
+
+- A rule in `AGENTS.project.md` overrides this file **only if it is listed under Deviations**. Any other
+  conflict between the two files, or between either file and the code: stop and ask.
+- A deviation records: what this file says, what the project does instead, why, and who decided it and when.
+- **Known gaps** in the project file are places where the code doesn't follow this file yet. Don't copy the
+  old pattern into new code; follow this file for anything new.
+- Agent-specific files (`CLAUDE.md` and similar) only import or point to these two files. They hold no rules.
 
 ## Technology
 
-- Python 3.13, Django 6, PostgreSQL (in every environment, including dev and tests — no SQLite).
-- Tailwind CSS 3 built with its CLI, and Alpine.js. No webpack or other JavaScript bundler.
-- Gunicorn behind Nginx on a VPS, run by a systemd service as `www-data`.
-- `python-decouple` for settings from `.env`; `ruff` for linting and formatting (config in `pyproject.toml`).
-- Rich text: django-ckeditor-5. Images: Pillow.
+- Python 3.13, Django 6, PostgreSQL in every environment (dev, tests, CI, staging, production) — no SQLite.
+- Tailwind CSS v4, design tokens in an `@theme` block (no `tailwind.config.js`). How Tailwind is run (standalone
+  CLI, npm or `django-tailwind`) is a project choice named in the project file. Alpine.js 3. No webpack or other
+  JavaScript bundler.
+- Gunicorn behind Nginx on a Debian VPS, run by a systemd service as `www-data`.
+- `python-dotenv` + `os.environ` for settings from `.env`. `ruff` for linting and formatting, configured in
+  `pyproject.toml`.
+- Images: Pillow. Rich text (django-ckeditor-5) only where a project needs it.
 
 ## How to work
 
-- Make small, focused changes to existing files. Don't refactor or reformat unrelated code.
-- Large features get a written plan in `docs/` first, split into phases. Build one phase at a time and stop
-  for approval at the end of each phase.
+- Make small, focused changes. Don't refactor or reformat unrelated code.
+- Large features get a written plan in `docs/plans/<name>.md` first, split into phases. One branch per phase,
+  built in order. Open questions in a plan are marked "Ask James" and answered before the step that depends on
+  them. Stop for approval at the end of each phase.
 - If a plan, the docs and the code disagree, stop and ask rather than picking one.
-- Run the checks (tests, missing-migration check, Tailwind build) before asking to commit. **Ask before
-  committing**, before adding a dependency, and before deleting data, records or files.
-- When a feature is built or a decision is made, update the project's docs (decision log + implementation
-  notes) so the next session knows. Record who decided and the date.
-- Grep the whole codebase before renaming or removing anything (fields, templates, URL names, settings).
-- If something can't be verified here (e.g. browser-side JavaScript without a real browser), say so in the
-  notes instead of claiming it works.
+- Before asking to commit, run the checks in *Testing and code quality*. **Ask before committing**, before adding
+  a dependency, and before deleting data, records or files.
+- When a feature is built or a decision is made, update the docs so the next session knows: the plan's status
+  line in `docs/plans/`, and the decision in `docs/decisions.md` with who decided and the date
+  ("decided by James 2026-12-05"). New standing rules go in `AGENTS.project.md`.
+- Grep the whole codebase before renaming or removing anything (fields, templates, URL names, CSS classes tests
+  assert, settings).
+- If something can't be verified here (browser-side JavaScript, a server step that needs sudo), say so instead of
+  claiming it works. Server-side sudo steps are run by James.
 
 ## Project layout
 
 ```
-config/                 # project package
-    settings/base.py    # shared settings
-    settings/development.py
-    settings/production.py
-    staticfiles.py      # static storage + collectstatic ignore rules
-    urls.py
-apps/<app>/             # every Django app lives under apps/
+manage.py
+config/                     # project package (not an app)
+    settings/base.py        # shared settings, loads .env
+    settings/dev.py  test.py  prod.py   (+ staging.py where there is a staging site)
+    staticfiles.py          # static storage class + collectstatic ignore rules
+    urls.py  wsgi.py
+apps/<app>/                 # every Django app; imported as apps.<app>, label pinned to <app>
     models.py views.py forms.py urls.py admin.py
-    services.py         # multi-step actions (see Where code goes)
-    templates/<app>/    # app templates, namespaced
-    templatetags/
-    management/commands/
-    tests/              # test_<area>.py files
-templates/              # site-wide templates: base.html, partials/, components/
-static/src/input.css    # Tailwind source (never served)
-static/dist/output.css  # built CSS (committed)
-scripts/release.sh      # local: checks + push dev → main (+ optional deploy)
-scripts/deploy.sh       # server: deploy main
-docs/                   # plans and specs
-requirements/base.txt development.txt production.txt
+    services.py             # multi-step actions (see Where code goes)
+    templates/<app>/        # app templates, namespaced
+    templatetags/  management/commands/  static/<app>/
+    tests/                  # test_<area>.py files
+templates/                  # site shell only: base.html, partials/, components/
+scripts/                    # deploy.sh, check scripts, sync/backup scripts
+docs/plans/                 # feature plans, each with a status line
+docs/decisions.md           # decision log
+AGENTS.md                   # this file (shared)
+AGENTS.project.md           # project facts, project rules, deviations, known gaps
 ```
+
+The Tailwind source and built-CSS paths and the requirements files are named in the project file.
+
+## Dependency layers
+
+- Apps are layered so a lower app never needs a higher one. Imports only point down. The project's layer table
+  lives in `AGENTS.project.md`, and a check script enforcing it runs in the test suite.
+- Same-layer imports only where the project file allows them.
+- An FK pointing up a layer is a design error: put it on the higher model, or use a signal / generic relation.
+- Never import the concrete `User` outside `accounts`; use `settings.AUTH_USER_MODEL` / `get_user_model()`.
+- Pin `label` in every `apps.py`; set `db_table` explicitly on new models. Import other apps absolutely
+  (`apps.<name>`).
 
 ## Settings and environment
 
-- Settings are split: `base.py` → `development.py` / `production.py`, chosen by `DJANGO_SETTINGS_MODULE`.
-  `manage.py` and `wsgi.py` default to production; dev machines set development.
-- Use `direnv` on dev machines: a `.envrc` at the project root exports
-  `DJANGO_SETTINGS_MODULE=config.settings.development` (run `direnv allow` once).
-- All secrets and per-machine values come from `.env` via decouple's `config()`. `.env` is never committed.
-  Keep `.env.example` up to date with every variable, a comment on what it's for, and no real values.
-- `SECRET_KEY` has no fallback in production. `DEBUG` is always off in production.
+- Settings are split: `base.py` → `dev.py` / `test.py` / `staging.py` / `prod.py`.
+- `manage.py` and `wsgi.py` default to `prod`, so a forgotten setting fails safely. `manage.py test` defaults to
+  `test`. Dev machines use `direnv`: a `.envrc` at the project root exports
+  `DJANGO_SETTINGS_MODULE=config.settings.dev` (run `direnv allow` once). An explicit `DJANGO_SETTINGS_MODULE`
+  always wins; systemd units set it explicitly.
+- All secrets and per-machine values come from `.env`. `.env` is never committed. Keep `.env.example` up to date
+  with every variable, a comment on what it's for, and no real values.
+- `prod.py` refuses to start without a real `SECRET_KEY` (≥ 50 characters, not `django-insecure…`) and
+  `ALLOWED_HOSTS`. `DEBUG` is always off in production.
 - **Do not modify production settings** without being asked.
-- Time zone: set `TIME_ZONE` to the business's zone with `USE_TZ = True`. Store UTC; in code and templates
-  use `timezone.localdate()` / `timezone.localtime()`, never `date.today()` or naive datetimes.
+- Time zone: `TIME_ZONE` is the business's zone, with `USE_TZ = True`. Store UTC; in code and templates use
+  `timezone.localdate()` / `timezone.localtime()`, never `date.today()` or naive datetimes.
 
 ## Static files and CSS
 
-- **Tailwind runs only on dev machines.** `npm run dev` watches; `npm run build` makes the minified
-  `static/dist/output.css`. **Commit the built CSS** — production never runs npm or Node.
-- **Production runs `collectstatic`**, which copies committed files into `STATIC_ROOT` (served by Nginx) and,
-  via a `ManifestStaticFilesStorage` subclass, writes content-hashed copies (`output.<hash>.css`). `{% static %}`
-  links to the hashed name, so every deploy busts browser caches. Never add `?v=` query strings.
-- The manifest storage is non-strict: a missing file logs a warning and falls back to the plain name instead
-  of a 500.
-- Exclude the Tailwind source (`static/src/`) from `collectstatic`. Don't commit `STATIC_ROOT`.
-- The release script rebuilds Tailwind and refuses to release if the committed `output.css` is out of date.
-- Vendor small JS libraries (e.g. `static/js/alpine.min.js`) rather than loading from a CDN when practical.
+- **Tailwind runs only on dev machines.** Commit the built CSS with any template or CSS change. Production never
+  runs Node.
+- Production runs `collectstatic`, which writes content-hashed copies through a **strict**
+  `ManifestStaticFilesStorage` subclass in `config/staticfiles.py`. A `{% static %}` path that doesn't exist is a
+  500, so a test checks that every `{% static %}` reference in templates exists. `{% static %}` links to the hashed
+  name, so every deploy busts browser caches. No `?v=` query strings outside `DEBUG`.
+- Run `collectstatic` **without `--clear`** so the still-running app keeps its old hashed files; the deploy script
+  prunes unused hashed files after a week. Restart after `collectstatic`.
+- Exclude the Tailwind source from `collectstatic`. Never commit `STATIC_ROOT`.
+- CI fails if the committed CSS doesn't match a fresh Tailwind build.
+- Third-party front-end files (Alpine, icon fonts, small libraries) are **vendored** under `static/` at a pinned
+  version. Never load an unpinned version from a CDN.
 
 ## Templates and design system
 
-- **Colours are design tokens**: CSS custom properties (`--color-bg-primary`, `--color-text-heading`, …) in one
-  theme file, exposed to Tailwind through `tailwind.config.js`. Admin-editable colour fields store token slugs
+- **Colours are design tokens** in the Tailwind `@theme` block. Admin-editable colour fields store token slugs
   (`bg-primary`), never hex values.
 - **Page templates never contain colours.** No `style="color:…"`, `background-color`, hex codes or
-  `var(--color-…)` in page templates. Colour and presentation live in reusable component templates
-  (`templates/components/…`) driven by model fields. Structural layout (grid, flex, padding) may appear in pages.
+  `var(--color-…)` in page templates. Colour and presentation live in shared component classes and reusable
+  component templates (`templates/components/…`). Structural layout (grid, flex, padding) may appear in pages.
+  Emails and PDFs are allowed exceptions. A test (or the grep
+  `grep -n "background-color\|color:\|var(--color-" <template>`) keeps page templates clean.
+- One shared set of component classes (buttons, cards, inputs, badges, alerts) named in the project file. Never
+  inline-style a button. Don't add `!important` utilities.
 - If a component can't do what a page needs, extend the component — don't work around it inline. Ask if unsure.
-- Check before committing: `grep -n "background-color\|color:\|var(--color-" templates/<page>.html` should
-  return nothing for page templates. Document any deliberate exception with a template comment.
-- Use the shared button classes (`btn btn-primary`, `btn btn-secondary`, `btn btn-ghost`). Never inline-style a button.
-- Keep business logic out of templates: compute in views, model methods/properties or template tags. Put
-  repeated query logic (e.g. "pick a random active image") in a model property or helper, not the template.
-- Separate content from presentation: editable copy lives in content models (slots/blocks); display components
-  hold colours, images and layout, so the same content can appear in different components.
-- Use `display_name`-style fields for public labels and keep `name` as the internal identifier.
-- Mobile-first, accessible markup: alt text on images, real `<button>`s for actions, `loading="lazy"` on grids.
+- One look for pages: shared partials for page titles, breadcrumbs, filter bars, empty states and pagination.
+  Labels, buttons and titles are sentence case.
+- Forms: date, time and datetime fields use the browser's pickers through shared widgets; a test enforces it.
+- Keep business logic out of templates: compute in views, model methods/properties, services or template tags.
+- Separate content from presentation where staff edit copy: editable text lives in content models; components
+  hold colours, images and layout. Use `display_name`-style fields for public labels and keep `name` internal.
+- Phones: every page fits at 390 px without sideways scroll; tap targets at least 44 px below `sm`.
+- Accessible markup: alt text on images, real `<button>`s for actions, `loading="lazy"` on image grids.
 
 ## Alpine.js and front-end behaviour
 
-- Define page behaviour as plain global functions (`function itemPage() { return {...} }`) used with
-  `x-data="itemPage()"`. Don't use `alpine:init` listeners.
-- Partial updates: forms post with `fetch()` (send the CSRF token and an `X-Requested-With: fetch` header); the
-  view returns a re-rendered partial that replaces the section. Without that header the same view redirects
-  with a flash message, so everything still works without JavaScript.
-- Never use browser `alert()` / `confirm()` dialogs. Confirm destructive actions inline ("Remove? Yes / No").
+- Alpine is loaded once in `base.html`. Small behaviour is inline `x-data="{…}"`. Larger behaviour is a plain
+  global function (`function itemPage() { return {...} }`) in a script under `apps/<app>/static/<app>/`, used
+  with `x-data="itemPage()"`. Don't use `alpine:init` listeners.
+- Partial updates: forms post with `fetch()` sending the CSRF token and an `X-Requested-With: fetch` header; the
+  view returns a partial (or JSON). Without that header the same view redirects with a flash message, so
+  everything works without JavaScript.
+- Never use browser `alert()` / `confirm()`. Confirm destructive actions inline ("Remove? Yes / No") or on a
+  confirm page.
 - Warn on leaving a page with unsaved form changes (`beforeunload`), comparing against a snapshot taken on load.
 - Remember UI state (open sections, dismissed popups) in `sessionStorage` unless it must persist longer.
 
 ## Django code
 
-- Follow Django's own conventions and best practices unless this file says otherwise.
-- Use clear, meaningful names for variables, functions, classes and URLs; no one-letter names outside short
-  loops and comprehensions.
-- Write reusable code and don't duplicate functionality: before adding a helper, template or query, look for an
-  existing one and extend it.
-- Use the Django ORM. Raw SQL only with a stated reason (e.g. a query the ORM can't express or a measured
-  performance need), always parameterised, never built from user input with string formatting.
+- Follow Django's own conventions unless this file says otherwise.
+- Before writing something new, search for an existing helper, component, widget or service and extend it.
+  Choose one shared system across the site over a per-app copy.
+- Names say what a thing is in the site's own words, not `data`, `obj`, `tmp`, `x`. Booleans read as questions
+  (`is_`, `has_`, `can_`). Use the same name for a thing in the model, form, URL name and template.
+- Comments explain why, not what; give the plan step or date behind a non-obvious rule.
+- Use the Django ORM. Raw SQL only with a comment saying why the ORM can't do it, always parameterised, never
+  built from user input. Hand-written SQL in migrations is fine.
 
 ### Where code goes
 
-- **Views handle the request only:** read input, call a form or a service, choose the response. No business
-  logic in views or templates.
-- **Data-integrity rules stay on the model** (`clean()`, `save()`, constraints) — e.g. "only one primary
-  image", "an open day needs both times". They must hold however the data changes (admin, shell, imports),
-  so they can't live only in a service.
-- **Simple questions about one record are model methods or properties** — e.g. `is_currently_active`,
-  `available_days_display`.
+- **Views handle the request only:** permissions, read input, call a form or a service, choose the response.
+- **Data-integrity rules stay on the model** (`clean()`, `save()`, constraints). They must hold however the data
+  changes (admin, shell, imports).
+- **Simple questions about one record are model methods or properties.**
 - **Multi-step actions with side effects go in `apps/<app>/services.py`** as plain functions — anything that
-  touches several models, sends email, calls an outside API or writes an audit trail (send a newsletter,
-  import a CSV, confirm a booking). Views, admin actions and management commands call the same function.
-- Small shared helpers that aren't actions (formatters, query helpers) go in a module named for what they do,
-  not a catch-all `utils.py`.
+  touches several models, sends email, calls an outside API or writes an audit trail. Views, admin actions and
+  management commands call the same function.
+- Small shared helpers that aren't actions go in modules named for what they do (a `utils/` package of named
+  modules is fine; a catch-all `utils.py` isn't).
 
 ### Patterns
 
-- Class-based views by default. Use POST/redirect/GET after every successful form submit.
-- Validation lives in models (`clean()`) and ModelForms; don't re-implement it in views. Imports and other
-  bulk paths validate through the same ModelForms, so every path obeys the same rules.
+- Class-based views for new apps; in existing code, follow the surrounding app. POST/redirect/GET after every
+  successful form submit.
+- Validation lives in models and ModelForms. Imports and other bulk paths validate through the same forms.
 - Save multi-part forms (form + formsets) together in one `transaction.atomic()` only if all are valid;
   otherwise re-render with errors and the user's typed values.
-- Common base models: `TimeStampedModel` (`created_at`, `updated_at`); a scheduled base (`is_active`,
-  `active_from`, `active_until`, `.objects.active()`, `is_currently_active`). Inherit from them.
-- "Only one may be X" rules (one default, one role holder, one primary image) are enforced in the model's
-  `save()`, which demotes the previous holder. Logic that must apply everywhere (admin, commands, shell)
-  belongs in the model, not in admin `save_model()` or a view.
-- Slugs are generated from the name (with `-2`, `-3` on collision) and **never change on rename** — they are
-  stable IDs for URLs, imports and exports.
-- Use `.filter(...).first()` (returns `None`) rather than `.get()` where a missing record is a normal state,
-  and make templates handle `None`.
-- Avoid N+1 queries: `select_related` / `prefetch_related`, and annotate counts in list views.
-- Use `on_delete=PROTECT` for references to shared assets (media, colour schemes) and show a clear message
-  listing what uses it when deletion is blocked. Use `SET_NULL` for optional links.
-- Site-wide values (contact details, feature switches, embed URLs) live in a singleton settings model,
-  injected into templates by a context processor. Make context processors lazy where they query.
-- Preserve the user's place: pass `?next=` from list pages to edit pages and return there after save/cancel
-  (validate it as a local URL).
-- Prefer deactivating (`is_active=False`) over deleting. Deleting user-visible files moves them to a
-  `deleted/` folder rather than removing them.
+- Abstract bases live in `apps/core/models.py` (at least `TimeStampedModel`; the project file lists the rest).
+  Inherit from them.
+- "Only one may be X" rules are enforced in the model's `save()`, which demotes the previous holder.
+- Slugs are generated from the name only when empty (`-2`, `-3` on collision) and **never change on rename**.
+- Use `.filter(...).first()` rather than `.get()` where a missing record is a normal state; templates handle
+  `None`.
+- Counts are computed (annotations or properties), not stored, unless a signal keeps them current.
+- Avoid N+1 queries: `select_related` / `prefetch_related`, annotate counts. Key pages have query-count tests.
+- `on_delete=PROTECT` for references to shared assets, with a clear message listing what uses it when deletion is
+  blocked. `SET_NULL` for optional links.
+- Site-wide values live in a singleton settings model, injected by a lazy context processor.
+- Preserve the user's place with `?next=`, validated with `url_has_allowed_host_and_scheme`.
+- Prefer deactivating or soft-deleting over hard deletes. Deleted user-visible files move to a `deleted/` folder.
 - Mark deprecated code clearly ("DEPRECATED — do not extend") and keep it until its replacement is verified.
 
-## Security
+## Media and private files
 
-- Never hardcode passwords, API keys or other secrets — they come from `.env` (never committed). Don't log them.
-- Validate all user input through forms or model validation, server-side, even when the browser checks it too.
-  Validate uploads by file type and size.
-- Keep Django's CSRF protection on. Never use `csrf_exempt`; `fetch()` posts send the CSRF token.
-- Enforce permissions in the view (mixins / access checks) for every sensitive operation. Hiding a link or a
-  button is not access control.
-- Never expose administrative functions to unauthorised users: Django admin is superuser-only, and staff
-  tools check the user's tier on every request.
-- Escape user content in templates. Use `|safe` only on trusted content (e.g. sanitised rich-text fields),
-  never on raw user input.
-- Redirect targets from `?next=` must be validated as local URLs.
-- Production runs `manage.py check --deploy` on every deploy, with `DEBUG` off.
-
-## Media
-
-- One media library model is the single source of truth for every image and video. Pages, items, banners and
-  galleries reference it; none store their own files.
-- Bulk-loading: files placed on the server (SFTP) are registered by an idempotent `import_*` management command
-  that skips files already recorded and the `deleted/` folder. Uploads go to per-owner subfolders.
-- Keep storage swappable (local disk now, S3-compatible later) — settings-only change, no model changes.
+- One media library model is the single source of truth for images, videos and documents. Other models reference
+  it; none store their own files.
+- Public uploads are served by nginx from `MEDIA_ROOT`, in per-owner subfolders. Sensitive uploads use a private
+  storage outside `MEDIA_ROOT` and are served only through access-checked views.
+- Uploads are validated by type and size and converted on save where needed (metadata and GPS dropped).
+- Files placed on the server are registered by an idempotent `import_*` command that skips files already recorded
+  and the `deleted/` folder. Reference data is loaded by idempotent commands in dependency order.
+- Keep storage swappable (local disk now, S3-compatible later) as a settings-only change.
 
 ## Email
 
-- Always send with Django's `send_mail()` / `EmailMessage`, never SMTP-specific code, so the backend is a
-  settings-only swap (SMTP today, a provider such as Brevo via django-anymail later).
-- Development hardcodes the console backend; production hardcodes SMTP. Never set `EMAIL_BACKEND` in `.env`.
-- Production's `DEFAULT_FROM_EMAIL` must match the authenticated SMTP user.
-- Mailing lists use double opt-in (confirm link only, no "reject" link) and a separate unsubscribe token.
+- Mail settings come from `.env`; never hard-code a provider or put credentials in settings files. Always send
+  with Django's mail functions, so the backend is a settings-only swap. Never set `EMAIL_BACKEND` in `.env`.
+- Backends by settings file: dev console, test locmem, staging console, production SMTP.
+- `DEFAULT_FROM_EMAIL` must be an address the provider is allowed to send as (the SMTP user or a verified domain).
+- Server errors go to `ADMINS` through a scrubbed handler: no locals, POST data, cookies or headers; one email
+  per distinct error per hour.
+- Emails from scripts and scheduled jobs go to `ADMINS` through one shared helper — never a per-script address or
+  a crontab `MAILTO`. No secrets or personal data in bodies.
+- Mailing lists use double opt-in (confirm link only) and a separate signed unsubscribe token.
 
 ## Staff tools and permissions
 
-- Day-to-day operations happen in a purpose-built, mobile-first staff portal (`/staff/`), not Django admin.
-  Django admin is for superusers and infrequent configuration.
-- Access tiers via a Django group (e.g. `Staff Manager`), never per-user permissions. Read-only staff see the
-  same pages without edit controls; every POST from them returns 403. Hide nav items a tier can't use.
-- Every portal page has short, task-based help, and a test fails if a page has no help entry.
-- Never delegate site-wide configuration, users/auth, layout components or credentials below superuser.
+- Day-to-day operations happen in a purpose-built, mobile-first staff portal (`/staff/`). Django admin is for
+  configuration and deeper edits.
+- Access tiers are Django groups; a group carries the permissions. Never assign permissions to individual users.
+  Read-only tiers see the same pages without edit controls; every POST from them returns 403. Hide nav items a
+  tier can't use.
+- Django admin is open only to staff with explicit model permissions and to superusers. Site-wide configuration,
+  user accounts, layout components and credentials stay with superusers.
+- Every portal page has short, task-based help, and a test fails if a page has none or a help link doesn't
+  resolve.
+
+## Security
+
+- **Secrets** come only from `.env` or the environment — never in code, settings files, tests, templates, URLs,
+  logs, emails or commit messages. API keys go in headers, not query strings.
+- **Input**: every user input goes through a form or ModelForm, server-side, even when the browser checks it too.
+  Never build SQL, file paths or redirects from raw request values.
+- **CSRF** stays on. Every form that changes data is a POST with `{% csrf_token %}`; `fetch()` sends the token.
+  The only allowed `@csrf_exempt` is one-click unsubscribe (RFC 8058), protected by a signed token, with a comment
+  saying so.
+- **Permissions** are checked on the server in every view that shows or changes private data, never only by
+  hiding a button. No access → 404 (so the record's existence isn't revealed); can see but not act → 403. Tests
+  cover both.
+- **Escape** user content. `|safe` only on trusted content (sanitised rich text, rendered help markdown), never on
+  raw user input.
+- **Private data** (passport, phone, account numbers and the like) never goes in logs, error emails, job emails or
+  analytics. Pages whose URL holds a secret token are excluded from analytics. Staging gets disguised copies of
+  production data only.
+- **Production hardening** stays on: `DEBUG` off, HTTPS redirect, secure and HttpOnly cookies, HSTS,
+  `check --deploy` clean (documented silences only).
+- **Dependencies**: `pip-audit` in CI fails on any known vulnerability; an unfixable one goes in
+  `.pip-audit-ignore` with a reason.
 
 ## CSV import / export
 
-- Upload → preview → confirm. Nothing is saved until confirmed; confirm re-validates from the stored upload.
-- One file per kind, imported in dependency order; export writes the same columns so an export re-imports with
-  no changes. Rows match existing records on a stable key (slug, or a natural key).
-- One transaction per import: any row error refuses the whole file. Imports never delete.
-- Blank cell = keep the existing value; `-` = clear it. Booleans accept yes/no, true/false, 1/0, y/n. Choice
-  columns accept the code or the label. Unknown columns and unmatched lookups are errors, never silent creates.
-- Dates are `m/d/yyyy` (what Excel shows); also accept ISO. Never accept `d/m/yyyy`. Times accept 24-hour and
-  12-hour. Write UTF-8 with BOM for Excel; read UTF-8 or Windows-1252.
-- Provide management commands (`export_<x>`, `import_<x> --apply`, dry run by default) as well as portal pages.
+- Upload → preview (new / update / error per row) → confirm. Nothing is saved until confirmed; confirm
+  re-validates from the stored upload. One transaction per import: any row error refuses the whole file. Imports
+  never delete.
+- One file per kind, imported in dependency order. Export writes the same columns, so an export re-imports with no
+  changes. Rows match existing records on a stable key (slug or a natural key named in the project file).
+- Blank cell = keep the existing value; `-` = clear it. Booleans accept yes/no, y/n, true/false, t/f, 1/0, x.
+  Choice columns accept the code or the label. Unknown columns and unmatched lookups are errors, never silent
+  creates.
+- Dates are `m/d/yyyy` (what Excel shows); ISO also accepted; never `d/m/yyyy`. Times accept 24-hour and
+  12-hour. Write UTF-8 with BOM; read UTF-8 or Windows-1252.
+- Management commands (`export_<x>`, `import_<x> --apply`, dry run by default) alongside the portal pages.
 
 ## Migrations
 
-- One model change per migration step; each step committed separately so it can be reverted on its own.
-- Add new fields as nullable or with safe defaults first; migrate data; switch code over; remove old fields
-  last, only after verifying. Write a dry-run-capable management command for data moves.
-- Review every generated migration before running it; flag anything that drops columns or tables.
-- Never edit an applied migration.
+- One model change per migration step, each committed separately so it can be reverted on its own.
+- Add fields nullable or with safe defaults first; migrate data; switch code; remove old fields last, only after
+  verifying. Data moves get a dry-run-capable management command.
+- Postgres refuses index creation after a data change in the same transaction: keep schema and data migrations
+  separate.
+- Review every generated migration before running it. Flag anything that drops columns or tables; confirm a
+  rename is a `RENAME` with `sqlmigrate`.
+- Never edit an applied migration. The deploy script takes a `pg_dump` before migrating.
+- `manage.py shell` against a real database: take a `pg_dump` before any write.
 
 ## Testing and code quality
 
-- Write tests for new functionality in `apps/<app>/tests/test_<area>.py`. Cover permissions (each tier,
-  including 403s), validation failures, and the main paths.
-- After a change, run the relevant tests (`python manage.py test apps.<app>`), and the full suite before
-  committing. Run `ruff check` and `ruff format`.
-- Check for migration problems: `makemigrations --check --dry-run` must report nothing.
-- Don't claim a feature works until its tests pass. Say plainly what wasn't tested (e.g. browser-side
-  JavaScript without a real browser).
+- Tests go in `apps/<app>/tests/test_<area>.py`, using Django's runner. Cover permissions (each tier, 404 and
+  403), validation failures and the main paths. Mock full module paths.
+- While iterating: `manage.py test apps.<app> --keepdb --noinput`. Before asking to commit: the full suite with
+  `--keepdb --parallel --noinput`. A test that fails only in parallel is an isolation bug — report it, don't drop
+  the flag.
+- Before asking to commit, all must pass: the full suite, `ruff check`, `ruff format --check`,
+  `makemigrations --check --dry-run`, the layer check, and a Tailwind build if templates or CSS changed.
+- Don't say a feature works until its tests pass; say what was run and name anything untested.
+- CI (GitHub Actions) runs on pushes and pull requests to `main`: `pip-audit`, ruff, the layer check,
+  `makemigrations --check`, `check --deploy`, the full suite on PostgreSQL, and the committed-CSS check.
 
-## Git, release and deploy
+## Git, staging and deploy
 
-- `main` is what's deployed. All work happens on `dev` (or a feature branch merged into `dev`). `main` only ever
-  fast-forwards to `dev` — never commit directly to `main` and never rewrite its history.
-- Commit logical chunks separately with descriptive messages. Never commit secrets, `.env`, `STATIC_ROOT`,
-  `media/` or `node_modules/`.
-- **Code flows up, data flows down:** code goes dev → git → server; once the site is live, data is copied from
-  the server down to dev, never the other way.
+- `main` is what's deployed. Work happens on a feature branch (one per plan phase or fix) merged into `main` by a
+  pull request once CI passes, with a merge commit that summarises it. Never commit directly to `main`; never
+  rewrite its history.
+- Commit logical chunks separately with descriptive messages. Never commit secrets, `.env`, `STATIC_ROOT`, media
+  or private-upload folders, or `node_modules/`.
+- **Code flows up, data flows down:** code goes dev → GitHub → server; production data is copied down to dev and
+  staging (personal data disguised on staging), never the other way.
 - **Never edit files on the server.** Every change goes through git and the deploy script.
-- `scripts/release.sh` (run locally): checks you're on an up-to-date `dev`, `main` fast-forwards, no missing
-  migrations, Tailwind output committed and current, tests pass; asks for confirmation; pushes `dev` → `main`;
-  `--deploy` then runs the server deploy over SSH.
-- `scripts/deploy.sh` (run on the server): lock against concurrent runs → refuse if the checkout is dirty or not
-  a fast-forward → pull → `pip install` only if requirements changed → `check --deploy` → `migrate` →
-  `createcachetable` → `collectstatic` → restart the service → health check against Gunicorn directly. Log
-  every deploy; on failure print exact rollback commands (rollback stays manual because of migrations).
+- A staging site (basic auth, mail to console) deploys any branch through the same deploy script.
+- `scripts/deploy.sh` (on the server): lock against concurrent runs → refuse a dirty checkout → `git pull
+  --ff-only` → `pip install` only if requirements changed → `check --deploy` → `pg_dump` + `migrate` when
+  migrations are pending → `createcachetable` if the database cache is used → `collectstatic` (no `--clear`) →
+  restart → health check against Gunicorn directly and through nginx (home page, stylesheet, `/healthz/`; exit 1 on
+  failure) → prune old hashed static files. Log every deploy; on failure print exact rollback commands (rollback
+  stays manual because of migrations).
 - On the server, run management commands as the app user with the venv's python:
-  `sudo -u www-data /var/www/<project>/.venv/bin/python manage.py <command>`.
-- The media directory must be owned by `www-data`.
+  `sudo -u www-data /var/www/<project>/.venv/bin/python manage.py <command>`. Media is owned by `www-data`.
+- Production is backed up daily off the server, with a restore drill at least monthly.
 
 ## Important
 
@@ -257,3 +316,5 @@ requirements/base.txt development.txt production.txt
 - Ask before adding new dependencies.
 - Ask before committing, and before deleting data, records or files.
 - Never commit directly to `main`.
+- Keep `AGENTS.project.md` (rules, deviations, known gaps) and `docs/` up to date. Never edit this file inside a
+  project; changes go to the master copy in `jjennings308/web-standards`.

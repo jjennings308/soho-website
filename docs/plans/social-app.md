@@ -3,7 +3,7 @@
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`), branch `dev`
 **Goal:** Create a `social` Django app that owns the restaurant's social channel data. Then build three alternative social page designs at `/social/a/`, `/social/b/` and `/social/c/` so the client can compare them on the dev/staging site and pick one.
 **Design reference:** https://claude.ai/artifact/UEgucRS1Wtdj7vEz2hi5wb (boards A, B, C). The layouts below are the spec. Colors and fonts in the mockups were guesses: **use the site's real theme tokens and fonts** unless a concept below says otherwise.
-**How to work:** Follow CLAUDE.md. Work in the phases below and **stop for James's confirmation at the end of each phase**. Make surgical edits to existing files. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or CLAUDE.md disagree, stop and flag it.
+**How to work:** Follow AGENTS.md and AGENTS.project.md. Work in the phases below and **stop for James's confirmation at the end of each phase**. Make surgical edits to existing files. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or the docs disagree, stop and flag it.
 
 ---
 
@@ -11,7 +11,7 @@
 
 Read and report back briefly on:
 
-- CLAUDE.md, and how existing apps are laid out (`apps/<name>/`, app config naming, where templates and tests live).
+- docs/architecture/README.md, and how existing apps are laid out (`apps/<name>/`, app config naming, where templates and tests live).
 - How app URLs are included in the root urlconf, and the namespace convention.
 - `base.html`: block names (`title`, `extra_css`, `extra_head`/meta, `content`, etc.), the header/nav and footer partials, and whether there's a robots/meta block.
 - `theme.css` / `input.css`: the color and font custom properties available (`--color-*`, font families).

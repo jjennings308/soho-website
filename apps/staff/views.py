@@ -170,7 +170,7 @@ class MenuModeView(StaffRequiredMixin, View):
 # ── Opening hours ─────────────────────────────────────────────────────────────
 
 class OpeningHoursView(StaffRequiredMixin, View):
-    """The weekly hours — the one place the site's hours are set (CLAUDE.md *Opening hours*)."""
+    """The weekly hours — the one place the site's hours are set (docs/architecture/README.md *Opening hours*)."""
     staff_access = STAFF
 
     def render_page(self, request, formset):

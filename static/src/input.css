@@ -946,7 +946,7 @@
 
 /* ══ Social pages (apps/social — concepts A/B/C for client review) ══════════════
    Outside the Tailwind layers so they are always emitted. Theme variables only,
-   except concept C's own palette, scoped to .soc-c-page (docs/social-app.md). */
+   except concept C's own palette, scoped to .soc-c-page (docs/plans/social-app.md). */
 
 /* ── Shared ── */
 .soc-eyebrow {

@@ -1,5 +1,5 @@
 """
-"Whole menu" sheet — Phase M3 of the menu CSV import (see CLAUDE.md).
+"Whole menu" sheet — Phase M3 of the menu CSV import (see docs/architecture/README.md).
 
 One row per item on a menu. Each row is split into rows for five of the
 per-kind imports (categories, items, menus, menu_categories, placements),
