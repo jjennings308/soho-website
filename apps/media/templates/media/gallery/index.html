@@ -5,7 +5,7 @@
 {% block meta_description %}Photos of food, drinks, and the atmosphere at {{ restaurant_name }} on Pittsburgh's North Shore.{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+<link rel="stylesheet" href="{% static 'vendor/glightbox-3.3.1/glightbox.min.css' %}">
 <style>
   .gallery-card:hover .gallery-caption { opacity: 1 !important; }
 </style>
@@ -101,7 +101,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+<script src="{% static 'vendor/glightbox-3.3.1/glightbox.min.js' %}"></script>
 <script>
   const lightbox = GLightbox({ selector: '.glightbox' });
 </script>
