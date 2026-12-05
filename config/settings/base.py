@@ -15,7 +15,7 @@ with open(BASE_DIR / 'VERSION') as f:
     VERSION = f.read().strip()
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# The default is for local development only; production.py requires a real key.
+# The default is for local development only; prod.py requires a real key.
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production')
 
 # Application definition
