@@ -43,6 +43,10 @@ main() {
     cd "$(git rev-parse --show-toplevel)"
     export DJANGO_SETTINGS_MODULE=config.settings.development
 
+    # The project's virtualenv, so the checks work without activating it first.
+    py=.venv/bin/python
+    [[ -x $py ]] || die "No virtualenv at .venv — create it (python3 -m venv .venv) and install requirements."
+
     step "Checking branches"
     [[ $(git rev-parse --abbrev-ref HEAD) == dev ]] || die "Switch to the dev branch first."
     git fetch --quiet origin
@@ -63,7 +67,7 @@ main() {
     fi
 
     step "Checking for missing migrations"
-    python manage.py makemigrations --check --dry-run >/dev/null \
+    "$py" manage.py makemigrations --check --dry-run >/dev/null \
         || die "Model changes without migrations — run makemigrations and commit."
 
     step "Checking Tailwind build is committed"
@@ -82,7 +86,7 @@ main() {
         step "Skipping tests (--skip-tests)"
     else
         step "Running tests"
-        python manage.py test --noinput || die "Tests failed."
+        "$py" manage.py test --noinput || die "Tests failed."
     fi
 
     step "Ready to release to production"
