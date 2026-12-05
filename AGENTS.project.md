@@ -29,9 +29,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   (`static/vendor/glightbox-3.3.1/`).
 - **Version:** `VERSION` file at the root.
 - **Settings:** `config/settings/dev.py` / `test.py` / `prod.py`. `manage.py` defaults to `prod` (`test` for
-  `manage.py test`); a git-ignored `.envrc` sets `config.settings.dev` (and `SOHO_SSH`) on the dev machine.
-  `development.py` / `production.py` are one-line shims for the old names until the server's systemd unit and every
-  `.envrc` use the new ones.
+  `manage.py test`); a git-ignored `.envrc` sets `config.settings.dev` (and `SOHO_SSH`) on the dev machine; the
+  server's `soho.service` names `config.settings.prod`.
 - **Branches and deploy:** feature branch → pull request into `main` once CI passes (the `dev` branch is retired,
   2026-12-05). `scripts/release.sh` only deploys: it checks your `main` matches GitHub, then runs
   `scripts/deploy.sh` on the VPS over SSH.
@@ -68,8 +67,6 @@ patterns into new code.
   `apps/staff/templates`). Convert to shared component classes (decided by James 2026-12-05); the old "all styles
   are inline CSS" staff-portal design decision is withdrawn.
 - Tailwind 3 with `tailwind.config.js` (shared: v4 with `@theme`).
-- The server's systemd unit may still name `config.settings.production` (works through the shim). **James:** switch
-  it to `config.settings.prod`; then the two shims can go.
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).
