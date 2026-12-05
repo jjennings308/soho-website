@@ -1,6 +1,6 @@
-Django==6.0.3
+Django==6.0.11
 asgiref==3.11.1
-sqlparse==0.5.5
+sqlparse==0.6.1
 
 # Admin
 django-admin-sortable2==2.3.1
@@ -17,7 +17,7 @@ crispy-tailwind==1.0.3
 python-decouple==3.8
 
 # Images
-pillow==12.1.1
+pillow==13.0.0
 easy-thumbnails==2.10.1
 
 # Utilities

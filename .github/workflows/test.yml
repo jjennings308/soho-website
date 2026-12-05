@@ -1,0 +1,95 @@
+# CI for SoHo (standards-alignment S3): the same checks as ShareBucketList's, run on every push and pull
+# request to main and dev. Runs the checks that `scripts/release.sh` runs locally, plus pip-audit, the
+# production deploy check and the AGENTS.md version check.
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: soho
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: soho
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U soho" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DB_NAME: soho
+      DB_USER: soho
+      DB_PASSWORD: ci-only-password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Shared AGENTS.md matches web-standards
+        # AGENTS.md is the shared standard and must not be edited here: compare it with the version its header
+        # names in jjennings308/web-standards.
+        run: |
+          tag=$(grep -oE 'Shared web standard v[0-9]+' AGENTS.md | head -1 | grep -oE 'v[0-9]+$')
+          test -n "$tag" || { echo "AGENTS.md names no 'Shared web standard vN'"; exit 1; }
+          curl -fsSL "https://raw.githubusercontent.com/jjennings308/web-standards/$tag/AGENTS.md" | diff -u - AGENTS.md
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Python packages
+        # The dev requirements without pygraphviz: it only draws model diagrams (django-extensions'
+        # graph_models), and its C extension doesn't build against the runner's graphviz.
+        run: |
+          grep -v '^pygraphviz' requirements/development.txt > requirements/ci.txt  # beside base.txt so its -r line resolves
+          pip install -r requirements/ci.txt
+
+      - name: Known vulnerabilities in the production requirements (pip-audit)
+        # Fails on any known vulnerability. One that can't be fixed yet goes in .pip-audit-ignore (ID + reason).
+        run: |
+          pip install pip-audit
+          ignores=$( [ -f .pip-audit-ignore ] && grep -oE '^[A-Za-z0-9-]+' .pip-audit-ignore | sed 's/^/--ignore-vuln /' | tr '\n' ' ' || true)
+          pip-audit -r requirements/production.txt --progress-spinner off $ignores
+
+      - name: Lint and formatting (Ruff)
+        run: |
+          ruff check
+          ruff format --check
+
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Production settings pass the deploy check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          SECRET_KEY: ci-only-not-a-secret-0123456789abcdefghijklmnopqrstuvwxyz
+          ALLOWED_HOSTS: example.com
+          EMAIL_HOST: localhost
+          EMAIL_HOST_USER: ci@example.com
+          EMAIL_HOST_PASSWORD: ci-only
+        run: |
+          mkdir -p logs
+          python manage.py check --deploy --fail-level WARNING
+
+      - name: Tests
+        run: python manage.py test --parallel --noinput
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Committed CSS matches a fresh Tailwind build
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- static/dist/output.css || { echo "static/dist/output.css is out of date: run npm run build and commit it"; exit 1; }

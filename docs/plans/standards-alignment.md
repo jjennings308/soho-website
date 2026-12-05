@@ -1,17 +1,14 @@
 # Standards alignment
 
-Status: S1 built (branch `standards-v2-phase1` off `dev`, PR #1); S2 built (branch `standards-v2-s2`, awaiting
-review). Brings the code in line with
-shared web standard v2 (`AGENTS.md`). Source: **Known gaps** in `AGENTS.project.md`. One branch per phase, in
-order; stop at the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is merged.
+Status: S1 and S2 merged into `dev` (2026-12-05); S3 built (branch `standards-v2-s3`, awaiting review).
 
-## S1 — Agent files and docs (done on the branch)
+## S1 — Agent files and docs (merged)
 
 `AGENTS.md` (shared v2), `AGENTS.project.md`, `CLAUDE.md` as an import shim; specs to `docs/architecture/README.md`;
 plans to `docs/plans/`; `docs/decisions.md` started; references in code comments, tests' docstrings, CSS comments
 and plans updated.
 
-## S2 — Repository hygiene and quick fixes (built on the branch)
+## S2 — Repository hygiene and quick fixes (merged)
 
 - ~~Load Alpine from the vendored file~~ — it already was (the CDN line sits in a `{% comment %}`). The unpinned
   CDN load was GLightbox on the gallery page: vendored 3.3.1 instead.
@@ -21,7 +18,13 @@ and plans updated.
   Nothing at runtime used it, so nothing needed copying first.
 - Still open: the leftover `templates/gallery/index.html` (**Ask James**) and the Google Fonts on the 400/500 pages.
 
-## S3 — CI
+## S3 — CI (built on the branch)
+
+Built: `.github/workflows/test.yml` (on `main` and `dev`). pip-audit found known vulnerabilities in the production
+requirements (Django 6.0.3, Pillow 12.1.1, sqlparse 0.5.5); with James's OK (2026-12-05) they move to Django 6.0.11, Pillow
+13.0.0 (ShareBucketList's version) and sqlparse 0.6.1, and the full suite passes on them. Ruff is pinned to 0.17.4
+(ShareBucketList's version; the codebase is already clean with it).
+
 
 GitHub Actions on pushes and pull requests to `main` (and `dev` while the deviation lasts): `pip-audit`, ruff,
 `makemigrations --check`, `check --deploy`, the full suite on PostgreSQL, the committed-CSS check, and the
