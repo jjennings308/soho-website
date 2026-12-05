@@ -6,12 +6,8 @@ committed to git). Production never runs Tailwind: collectstatic copies the
 committed files into staticfiles/ and nginx serves them from there.
 """
 
-import logging
-
 from django.contrib.staticfiles.apps import StaticFilesConfig as BaseStaticFilesConfig
 from django.contrib.staticfiles.storage import ManifestStaticFilesStorage
-
-logger = logging.getLogger(__name__)
 
 
 class StaticFilesConfig(BaseStaticFilesConfig):
@@ -26,15 +22,10 @@ class HashedStaticFilesStorage(ManifestStaticFilesStorage):
     (output.3f9a1c.css) and {% static %} links to them, so browsers fetch
     new CSS/JS after every deploy without manual cache-busting.
 
-    A reference to a file that isn't in the manifest falls back to its plain
-    name (logged) rather than raising a 500 for the whole page.
+    Strict (standards-alignment S4): a {% static %} path that isn't in the
+    manifest raises instead of quietly serving an unhashed name, and
+    apps/core/tests/test_static_references.py checks every template's
+    {% static %} paths exist, so a typo fails the tests rather than the page.
     """
 
-    manifest_strict = False
-
-    def stored_name(self, name):
-        try:
-            return super().stored_name(name)
-        except ValueError:
-            logger.warning('Static file %r not in manifest; serving unhashed name', name)
-            return name
+    manifest_strict = True
