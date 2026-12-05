@@ -3,6 +3,11 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — Settings shims removed (James)
+
+- The server's `soho.service` now names `config.settings.prod`, so the `development.py` / `production.py` shims
+  are deleted.
+
 ## 2026-12-05 — S4
 
 - `dev` branch retired after the S3 release: feature branches go to `main` by pull request; `release.sh` only
