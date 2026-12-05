@@ -1,18 +1,21 @@
 import os
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import F, Q
-from django.core.validators import MinValueValidator
 from django.utils import timezone
 from django.utils.text import slugify
-from decimal import Decimal
 from django_ckeditor_5.fields import CKEditor5Field
-from apps.core.models import ColorScheme, TimeStampedModel, ScheduledModel, RecurrenceMixin
+
+from apps.core.models import ColorScheme, RecurrenceMixin, ScheduledModel, TimeStampedModel
 
 
 def format_upcharge(value):
     """'+7' / '+7.5' via the currency filter; '' when value is None or 0.
     The one formatter for add-on and option-choice upcharges."""
     from apps.menu.templatetags.menu_filters import currency
+
     if value is None:
         return ''
     amount = currency(value)
@@ -25,6 +28,7 @@ class MenuItemUpload:
     The image field on MenuItem has been replaced by the MenuItemImage through model.
     Do not use this class in new code.
     """
+
     def __call__(self, instance, filename):
         ext = os.path.splitext(filename)[1]
         return f'menu_items/{instance.slug}{ext}'
@@ -36,6 +40,7 @@ class MenuItemUpload:
 # =============================================================================
 # MENU CATEGORY
 # =============================================================================
+
 
 class MenuCategory(TimeStampedModel):
     """
@@ -52,7 +57,7 @@ class MenuCategory(TimeStampedModel):
     """
 
     CATEGORY_TYPE_CHOICES = [
-        ('food',   'Food'),
+        ('food', 'Food'),
         ('drinks', 'Drinks'),
     ]
 
@@ -61,20 +66,17 @@ class MenuCategory(TimeStampedModel):
         max_length=100,
         blank=True,
         help_text=(
-            "Public-facing name shown on the menu page. "
-            "Leave blank to hide the category header entirely. "
+            'Public-facing name shown on the menu page. '
+            'Leave blank to hide the category header entirely. '
             "Use for time-sensitive labels e.g. 'Week of May 25'."
-        )
+        ),
     )
     slug = models.SlugField(max_length=100, unique=True)
     category_type = models.CharField(
         max_length=10,
         choices=CATEGORY_TYPE_CHOICES,
         default='food',
-        help_text=(
-            "Food or Drinks — used to determine which menu this category "
-            "belongs to (food or drinks)."
-        )
+        help_text=('Food or Drinks — used to determine which menu this category belongs to (food or drinks).'),
     )
     description = models.TextField(blank=True)
     background_image = models.ForeignKey(
@@ -85,31 +87,29 @@ class MenuCategory(TimeStampedModel):
         related_name='menu_category_backgrounds',
         limit_choices_to={'owner_type': 'staff'},
         help_text=(
-            "Optional background image for this category section on the menu page. "
-            "When set, the image fills the section with a dark overlay for text "
-            "legibility. Leave blank for the standard alternating background."
-        )
+            'Optional background image for this category section on the menu page. '
+            'When set, the image fills the section with a dark overlay for text '
+            'legibility. Leave blank for the standard alternating background.'
+        ),
     )
     subtitle = models.CharField(
         max_length=150,
         blank=True,
         help_text=(
-            "Short tagline shown in small caps by the category heading, "
+            'Short tagline shown in small caps by the category heading, '
             "e.g. 'Includes your choice of side'. Hidden when the heading is hidden."
-        )
+        ),
     )
     order = models.PositiveIntegerField(
         default=0,
-        help_text="Default display order within this category type. "
-                  "Per-menu ordering is set on MenuCategoryAssignment."
+        help_text='Default display order within this category type. '
+        'Per-menu ordering is set on MenuCategoryAssignment.',
     )
     is_active = models.BooleanField(
-        default=True,
-        help_text="Inactive categories are hidden everywhere regardless of menu assignment."
+        default=True, help_text='Inactive categories are hidden everywhere regardless of menu assignment.'
     )
     show_disclaimer = models.BooleanField(
-        default=False,
-        help_text="Show the menu footer disclaimer at the bottom of this category section."
+        default=False, help_text='Show the menu footer disclaimer at the bottom of this category section.'
     )
 
     class Meta:
@@ -118,12 +118,13 @@ class MenuCategory(TimeStampedModel):
         verbose_name_plural = 'Menu Categories'
 
     def __str__(self):
-        return f"{self.get_category_type_display()} › {self.name}"
+        return f'{self.get_category_type_display()} › {self.name}'
 
 
 # =============================================================================
 # MENU SUB-CATEGORY
 # =============================================================================
+
 
 class MenuSubCategory(TimeStampedModel):
     """
@@ -131,28 +132,26 @@ class MenuSubCategory(TimeStampedModel):
     Example: Category=Beer → SubCategories: On Tap, IPA & Craft, Bottles & Cans.
     Not every category uses sub-categories.
     """
+
     category = models.ForeignKey(
         MenuCategory,
         on_delete=models.CASCADE,
         related_name='subcategories',
-        help_text="The category this sub-category belongs to."
+        help_text='The category this sub-category belongs to.',
     )
     name = models.CharField(max_length=100)
     display_name = models.CharField(
         max_length=100,
         blank=True,
         help_text=(
-            "Public-facing name shown on the menu page. "
-            "Leave blank to hide the category header entirely. "
+            'Public-facing name shown on the menu page. '
+            'Leave blank to hide the category header entirely. '
             "Use for time-sensitive labels e.g. 'Week of May 25'."
-        )
+        ),
     )
     slug = models.SlugField(max_length=100, unique=True)
     description = models.TextField(blank=True)
-    order = models.PositiveIntegerField(
-        default=0,
-        help_text="Order within the parent category (lower numbers first)."
-    )
+    order = models.PositiveIntegerField(default=0, help_text='Order within the parent category (lower numbers first).')
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -161,12 +160,13 @@ class MenuSubCategory(TimeStampedModel):
         verbose_name_plural = 'Menu Sub-Categories'
 
     def __str__(self):
-        return f"{self.category.name} › {self.name}"
+        return f'{self.category.name} › {self.name}'
 
 
 # =============================================================================
 # MENU ITEM  (item library — no inherent menu home)
 # =============================================================================
+
 
 def available_now_q(prefix='', check_days=True):
     """
@@ -182,9 +182,8 @@ def available_now_q(prefix='', check_days=True):
     now = timezone.localtime()
     time, day = now.time(), now.weekday()
     start, end = f'{prefix}available_from', f'{prefix}available_until'
-    same_day = (
-        (Q(**{f'{start}__isnull': True}) | Q(**{f'{start}__lte': time}))
-        & (Q(**{f'{end}__isnull': True}) | Q(**{f'{end}__gte': time}))
+    same_day = (Q(**{f'{start}__isnull': True}) | Q(**{f'{start}__lte': time})) & (
+        Q(**{f'{end}__isnull': True}) | Q(**{f'{end}__gte': time})
     )
     overnight = Q(**{f'{start}__gt': F(end)}) & (Q(**{f'{start}__lte': time}) | Q(**{f'{end}__gte': time}))
     shown = Q(**{f'{prefix}is_available': True}) & (same_day | overnight)
@@ -208,11 +207,11 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     """
 
     DIETARY_CHOICES = [
-        ('none',        'None'),
-        ('vegetarian',  'Vegetarian'),
-        ('vegan',       'Vegan'),
+        ('none', 'None'),
+        ('vegetarian', 'Vegetarian'),
+        ('vegan', 'Vegan'),
         ('gluten_free', 'Gluten Free'),
-        ('dairy_free',  'Dairy Free'),
+        ('dairy_free', 'Dairy Free'),
     ]
 
     SPICE_LEVELS = [
@@ -224,7 +223,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     ]
 
     PRICE_DISPLAY_CHOICES = [
-        ('price',  'Show Price'),
+        ('price', 'Show Price'),
         ('market', 'Market Price (MP)'),
         ('hidden', 'Hide Price'),
     ]
@@ -232,15 +231,8 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     # ── Identity ──────────────────────────────────────────────────────────────
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True)
-    description = CKEditor5Field(
-        blank=True,
-        help_text="Detailed description shown in the item modal."
-    )
-    short_description = models.CharField(
-        max_length=300,
-        blank=True,
-        help_text="Brief description for menu listings."
-    )
+    description = CKEditor5Field(blank=True, help_text='Detailed description shown in the item modal.')
+    short_description = models.CharField(max_length=300, blank=True, help_text='Brief description for menu listings.')
 
     # ── Pricing ───────────────────────────────────────────────────────────────
     price_display = models.CharField(
@@ -251,7 +243,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
             "'Show Price' displays the price field. "
             "'Market Price' shows 'MP'. "
             "'Hide Price' shows nothing — useful for drinks with no listed price."
-        )
+        ),
     )
     price = models.DecimalField(
         max_digits=8,
@@ -259,7 +251,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         blank=True,
         null=True,
         validators=[MinValueValidator(Decimal('0.00'))],
-        help_text="Base price. Leave blank for Market Price or Hidden."
+        help_text='Base price. Leave blank for Market Price or Hidden.',
     )
     sale_price = models.DecimalField(
         max_digits=8,
@@ -267,32 +259,21 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         blank=True,
         null=True,
         validators=[MinValueValidator(Decimal('0.01'))],
-        help_text="Optional sale price. Shown instead of base price when set."
+        help_text='Optional sale price. Shown instead of base price when set.',
     )
     has_variations = models.BooleanField(
-        default=False,
-        help_text="Check if this item has multiple size/quantity options."
+        default=False, help_text='Check if this item has multiple size/quantity options.'
     )
-    has_addons = models.BooleanField(
-        default=False,
-        help_text="Check if this item has add-on options."
-    )
+    has_addons = models.BooleanField(default=False, help_text='Check if this item has add-on options.')
 
     # ── Dietary & Allergens ───────────────────────────────────────────────────
-    dietary_type = models.CharField(
-        max_length=20,
-        choices=DIETARY_CHOICES,
-        default='none'
-    )
+    dietary_type = models.CharField(max_length=20, choices=DIETARY_CHOICES, default='none')
     is_gluten_free = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
     is_dairy_free = models.BooleanField(default=False)
     is_nut_free = models.BooleanField(default=False)
     contains_shellfish = models.BooleanField(default=False)
-    allergen_info = models.TextField(
-        blank=True,
-        help_text="Additional allergen warnings."
-    )
+    allergen_info = models.TextField(blank=True, help_text='Additional allergen warnings.')
 
     # ── Details ───────────────────────────────────────────────────────────────
     spice_level = models.IntegerField(choices=SPICE_LEVELS, default=0)
@@ -302,10 +283,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     # ── Feature flags ─────────────────────────────────────────────────────────
     is_featured = models.BooleanField(
         default=False,
-        help_text=(
-            "Spotlight this item on the home page and menu featured sections. "
-            "Independent of any promotion."
-        )
+        help_text=('Spotlight this item on the home page and menu featured sections. Independent of any promotion.'),
     )
     is_chef_special = models.BooleanField(default=False)
     is_new = models.BooleanField(default=False)
@@ -313,18 +291,17 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
 
     # ── Availability ──────────────────────────────────────────────────────────
     is_available = models.BooleanField(
-        default=True,
-        help_text="Global availability switch. Overrides all menu placements."
+        default=True, help_text='Global availability switch. Overrides all menu placements.'
     )
     available_from = models.TimeField(
         blank=True,
         null=True,
-        help_text="Time of day this item becomes available (e.g. 11:00 for 11am). Leave blank for no restriction."
+        help_text='Time of day this item becomes available (e.g. 11:00 for 11am). Leave blank for no restriction.',
     )
     available_until = models.TimeField(
         blank=True,
         null=True,
-        help_text="Time of day this item stops being available (e.g. 16:00 for 4pm). Leave blank for no restriction."
+        help_text='Time of day this item stops being available (e.g. 16:00 for 4pm). Leave blank for no restriction.',
     )
 
     class Meta:
@@ -367,6 +344,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     @property
     def display_price(self):
         from apps.menu.templatetags.menu_filters import currency
+
         if self.price_display == 'market':
             return 'MP'
         if self.price_display == 'hidden':
@@ -421,9 +399,11 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
             return False
         return True
 
+
 # =============================================================================
 # MENU ITEM IMAGE  (through model — one item can have multiple images)
 # =============================================================================
+
 
 class MenuItemImage(TimeStampedModel):
     """
@@ -431,6 +411,7 @@ class MenuItemImage(TimeStampedModel):
     Exactly one image per item may be marked is_primary=True; this is
     enforced in save() using the same singleton pattern as ColorScheme.is_default.
     """
+
     menu_item = models.ForeignKey(
         MenuItem,
         on_delete=models.CASCADE,
@@ -445,9 +426,9 @@ class MenuItemImage(TimeStampedModel):
     is_primary = models.BooleanField(
         default=False,
         help_text=(
-            "Mark as the primary image for this item. "
-            "Only one image per item may be primary — saving a new primary "
-            "automatically demotes the previous one."
+            'Mark as the primary image for this item. '
+            'Only one image per item may be primary — saving a new primary '
+            'automatically demotes the previous one.'
         ),
     )
     display_order = models.PositiveIntegerField(default=0)
@@ -461,7 +442,7 @@ class MenuItemImage(TimeStampedModel):
 
     def __str__(self):
         flag = ' (primary)' if self.is_primary else ''
-        return f"{self.menu_item.name} — {self.media_item.name}{flag}"
+        return f'{self.menu_item.name} — {self.media_item.name}{flag}'
 
     def save(self, *args, **kwargs):
         if self.is_primary:
@@ -477,20 +458,14 @@ class MenuItemImage(TimeStampedModel):
 # MENU ITEM VARIATION & ADDON
 # =============================================================================
 
+
 class MenuItemVariation(TimeStampedModel):
     """Size/quantity variants of a MenuItem (e.g. 12oz / 16oz draft pours)."""
-    menu_item = models.ForeignKey(
-        MenuItem,
-        on_delete=models.CASCADE,
-        related_name='variations'
-    )
+
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='variations')
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=200, blank=True)
-    price = models.DecimalField(
-        max_digits=8,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal('0.01'))]
-    )
+    price = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     quantity = models.PositiveIntegerField(blank=True, null=True)
     size = models.CharField(max_length=50, blank=True)
     order = models.PositiveIntegerField(default=0)
@@ -504,23 +479,16 @@ class MenuItemVariation(TimeStampedModel):
         unique_together = ['menu_item', 'name']
 
     def __str__(self):
-        return f"{self.menu_item.name} — {self.name} (${self.price})"
+        return f'{self.menu_item.name} — {self.name} (${self.price})'
 
 
 class MenuItemAddon(TimeStampedModel):
     """Optional add-ons for a MenuItem (e.g. Bacon +2, Guacamole +2)."""
-    menu_item = models.ForeignKey(
-        MenuItem,
-        on_delete=models.CASCADE,
-        related_name='addons'
-    )
+
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='addons')
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=200, blank=True)
-    price = models.DecimalField(
-        max_digits=8,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal('0.01'))]
-    )
+    price = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     order = models.PositiveIntegerField(default=0)
     is_default = models.BooleanField(default=False)
     is_available = models.BooleanField(default=True)
@@ -532,7 +500,7 @@ class MenuItemAddon(TimeStampedModel):
         unique_together = ['menu_item', 'name']
 
     def __str__(self):
-        return f"{self.menu_item.name} — {self.name} (${self.price})"
+        return f'{self.menu_item.name} — {self.name} (${self.price})'
 
     @property
     def display_upcharge(self):
@@ -543,6 +511,7 @@ class MenuItemAddon(TimeStampedModel):
 # OPTION GROUPS  (category-level choice lists: sauces, dressings, salad add-ons)
 # =============================================================================
 
+
 class OptionGroup(TimeStampedModel):
     """
     A named list of choices shown at the end of a category section, e.g.
@@ -550,18 +519,22 @@ class OptionGroup(TimeStampedModel):
     be attached to several categories via CategoryOptionGroup. Not menu items —
     groups never appear in item grids or promo cards.
     """
+
     name = models.CharField(max_length=80)
     slug = models.SlugField(
-        max_length=80, unique=True, blank=True,
-        help_text="Stable ID used by the CSV import/export. Filled from the name when blank.",
+        max_length=80,
+        unique=True,
+        blank=True,
+        help_text='Stable ID used by the CSV import/export. Filled from the name when blank.',
     )
     note = models.CharField(
-        max_length=200, blank=True,
+        max_length=200,
+        blank=True,
         help_text="Price or short note shown on the right, where an item's price goes, e.g. 7 or Prices vary.",
     )
     is_add_on = models.BooleanField(
         default=False,
-        help_text="Tick when the choices cost extra; their upcharges are then shown.",
+        help_text='Tick when the choices cost extra; their upcharges are then shown.',
     )
     is_active = models.BooleanField(default=True)
     categories = models.ManyToManyField(
@@ -591,12 +564,16 @@ class OptionGroup(TimeStampedModel):
 
 class OptionChoice(TimeStampedModel):
     """One choice in an OptionGroup, e.g. 'Buffalo' or 'Steak* +8'."""
+
     group = models.ForeignKey(OptionGroup, on_delete=models.CASCADE, related_name='choices')
     name = models.CharField(max_length=80)
     upcharge = models.DecimalField(
-        max_digits=6, decimal_places=2, null=True, blank=True,
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
         validators=[MinValueValidator(Decimal('0'))],
-        help_text="Extra cost, shown only when the group is an add-on group. Leave blank for none.",
+        help_text='Extra cost, shown only when the group is an add-on group. Leave blank for none.',
     )
     cooked_to_order = models.BooleanField(
         default=False,
@@ -612,7 +589,7 @@ class OptionChoice(TimeStampedModel):
         verbose_name_plural = 'Option Choices'
 
     def __str__(self):
-        return f"{self.group.name} — {self.name}"
+        return f'{self.group.name} — {self.name}'
 
     @property
     def display_upcharge(self):
@@ -621,11 +598,16 @@ class OptionChoice(TimeStampedModel):
 
 class CategoryOptionGroup(TimeStampedModel):
     """Attaches an OptionGroup to a MenuCategory, with its position in that category."""
+
     category = models.ForeignKey(
-        MenuCategory, on_delete=models.CASCADE, related_name='option_group_links',
+        MenuCategory,
+        on_delete=models.CASCADE,
+        related_name='option_group_links',
     )
     group = models.ForeignKey(
-        OptionGroup, on_delete=models.CASCADE, related_name='category_links',
+        OptionGroup,
+        on_delete=models.CASCADE,
+        related_name='category_links',
     )
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
@@ -637,7 +619,7 @@ class CategoryOptionGroup(TimeStampedModel):
         verbose_name_plural = 'Category Option Groups'
 
     def __str__(self):
-        return f"{self.category.name} → {self.group.name}"
+        return f'{self.category.name} → {self.group.name}'
 
 
 class PromoSettings(models.Model):
@@ -646,10 +628,11 @@ class PromoSettings(models.Model):
     Used as last resort in Menu.resolve_colors() when no scheme is assigned
     and no default scheme exists. Can be removed once all menus use schemes.
     """
+
     promo_primary_color = models.CharField(max_length=30, blank=True)
-    promo_accent_color  = models.CharField(max_length=30, blank=True)
-    promo_text_color    = models.CharField(max_length=30, blank=True)
-    promo_bg_color      = models.CharField(max_length=30, blank=True)
+    promo_accent_color = models.CharField(max_length=30, blank=True)
+    promo_text_color = models.CharField(max_length=30, blank=True)
+    promo_bg_color = models.CharField(max_length=30, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -672,6 +655,7 @@ class PromoSettings(models.Model):
 # =============================================================================
 # MENU  (unified — replaces MenuPromotion; default menu IS the regular menu)
 # =============================================================================
+
 
 class Menu(RecurrenceMixin, ScheduledModel):
     """
@@ -697,9 +681,9 @@ class Menu(RecurrenceMixin, ScheduledModel):
     """
 
     MENU_TYPE_CHOICES = [
-        ('food',            'Food'),
-        ('drinks',          'Drinks'),
-        ('promo',           'Promotion'),
+        ('food', 'Food'),
+        ('drinks', 'Drinks'),
+        ('promo', 'Promotion'),
         ('weekly_specials', 'Weekly Specials'),
     ]
 
@@ -711,10 +695,10 @@ class Menu(RecurrenceMixin, ScheduledModel):
         max_length=200,
         blank=True,
         help_text=(
-            "Public-facing name shown on the menu page and nav. "
-            "Leave blank to use the internal name field. "
+            'Public-facing name shown on the menu page and nav. '
+            'Leave blank to use the internal name field. '
             "Use for seasonal or time-sensitive labels e.g. 'Summer Cocktails' or 'Week of May 25 Specials'."
-        )
+        ),
     )
 
     # ── Type & default ────────────────────────────────────────────────────────
@@ -722,17 +706,13 @@ class Menu(RecurrenceMixin, ScheduledModel):
         max_length=20,
         choices=MENU_TYPE_CHOICES,
         default='promo',
-        help_text=(
-            "Food or Drinks for role-assigned menus. "
-            "Promotion enables color scheme and homepage display."
-        )
+        help_text=('Food or Drinks for role-assigned menus. Promotion enables color scheme and homepage display.'),
     )
     is_default = models.BooleanField(
         default=False,
         help_text=(
-            "Legacy flag — the active menu is now selected by role, not is_default. "
-            "Leave unchecked for new menus."
-        )
+            'Legacy flag — the active menu is now selected by role, not is_default. Leave unchecked for new menus.'
+        ),
     )
 
     # ── Color scheme (promos) ─────────────────────────────────────────────────
@@ -742,12 +722,12 @@ class Menu(RecurrenceMixin, ScheduledModel):
         null=True,
         blank=True,
         related_name='menus',
-        help_text="Color scheme for this menu. Leave blank to use the default scheme."
+        help_text='Color scheme for this menu. Leave blank to use the default scheme.',
     )
 
-# ── Homepage display ──────────────────────────────────────────────────────────
+    # ── Homepage display ──────────────────────────────────────────────────────────
     HOMEPAGE_SLOT_CHOICES = [
-        ('none',   'None'),
+        ('none', 'None'),
         ('slot_1', 'Homepage Slot 1 (left)'),
         ('slot_2', 'Homepage Slot 2 (right)'),
     ]
@@ -757,16 +737,16 @@ class Menu(RecurrenceMixin, ScheduledModel):
         choices=HOMEPAGE_SLOT_CHOICES,
         default='none',
         help_text=(
-            "Assign this promo menu to a homepage display slot. "
-            "Slot 1 appears left of the hero banner, Slot 2 appears right. "
-            "Only one menu should occupy each slot at a time."
-        )
+            'Assign this promo menu to a homepage display slot. '
+            'Slot 1 appears left of the hero banner, Slot 2 appears right. '
+            'Only one menu should occupy each slot at a time.'
+        ),
     )
 
     HOMEPAGE_CARD_IMAGE_CHOICES = [
-        ('image',       'Item photo (emoji if missing)'),
+        ('image', 'Item photo (emoji if missing)'),
         ('placeholder', 'Emoji placeholder'),
-        ('text',        'Text only'),
+        ('text', 'Text only'),
     ]
 
     homepage_card_image = models.CharField(
@@ -774,26 +754,23 @@ class Menu(RecurrenceMixin, ScheduledModel):
         choices=HOMEPAGE_CARD_IMAGE_CHOICES,
         default='image',
         help_text=(
-            "What the card beside the hero shows: the item photo "
-            "(an emoji if the item has none), an emoji only, or text only."
-        )
+            'What the card beside the hero shows: the item photo '
+            '(an emoji if the item has none), an emoji only, or text only.'
+        ),
     )
 
     homepage_grid_images = models.BooleanField(
         default=True,
-        help_text=(
-            "Show small item photos in this slot's 3x3 homepage grid. "
-            "Turn off to make the grid text-only."
-        )
+        help_text=("Show small item photos in this slot's 3x3 homepage grid. Turn off to make the grid text-only."),
     )
 
     # ── Role ──────────────────────────────────────────────────────────────────
     ROLE_CHOICES = [
-        ('none',          'No special role'),
-        ('default_food',  'Default Food Menu'),
-        ('default_drinks','Default Drinks Menu'),
-        ('event_food',    'Event Food Menu'),
-        ('event_drinks',  'Event Drinks Menu'),
+        ('none', 'No special role'),
+        ('default_food', 'Default Food Menu'),
+        ('default_drinks', 'Default Drinks Menu'),
+        ('event_food', 'Event Food Menu'),
+        ('event_drinks', 'Event Drinks Menu'),
     ]
 
     role = models.CharField(
@@ -801,20 +778,18 @@ class Menu(RecurrenceMixin, ScheduledModel):
         choices=ROLE_CHOICES,
         default='none',
         help_text=(
-            "Functional role used by views to select the correct menu. "
+            'Functional role used by views to select the correct menu. '
             "Only one menu may hold each non-'none' role at a time — "
-            "assigning a role here automatically removes it from any other menu."
-        )
+            'assigning a role here automatically removes it from any other menu.'
+        ),
     )
 
     # ── Weekly specials date bounds ───────────────────────────────────────────
     valid_from = models.DateField(
-        null=True, blank=True,
-        help_text="First day this specials menu is valid. Leave blank for non-specials menus."
+        null=True, blank=True, help_text='First day this specials menu is valid. Leave blank for non-specials menus.'
     )
     valid_until = models.DateField(
-        null=True, blank=True,
-        help_text="Last day this specials menu is valid. Menu auto-hides after this date."
+        null=True, blank=True, help_text='Last day this specials menu is valid. Menu auto-hides after this date.'
     )
 
     # ── Categories (declared via through table) ───────────────────────────────
@@ -832,7 +807,7 @@ class Menu(RecurrenceMixin, ScheduledModel):
 
     def __str__(self):
         marker = ' (default)' if self.is_default else ''
-        return f"{self.title}{marker}"
+        return f'{self.title}{marker}'
 
     def save(self, *args, **kwargs):
         if self.role != 'none':
@@ -868,9 +843,9 @@ class Menu(RecurrenceMixin, ScheduledModel):
         defaults = PromoSettings.load()
         return {
             'primary': defaults.promo_primary_color,
-            'accent':  defaults.promo_accent_color,
-            'text':    defaults.promo_text_color,
-            'bg':      defaults.promo_bg_color,
+            'accent': defaults.promo_accent_color,
+            'text': defaults.promo_text_color,
+            'bg': defaults.promo_bg_color,
         }
 
     def get_categories(self, category_type=None):
@@ -878,11 +853,11 @@ class Menu(RecurrenceMixin, ScheduledModel):
         Returns assigned categories ordered by their MenuCategoryAssignment
         display_order. Optionally filter by category_type ('food'/'drinks').
         """
-        qs = self.menu_category_assignments.select_related(
-            'category'
-        ).filter(
-            category__is_active=True
-        ).order_by('display_order')
+        qs = (
+            self.menu_category_assignments.select_related('category')
+            .filter(category__is_active=True)
+            .order_by('display_order')
+        )
         if category_type:
             qs = qs.filter(category__category_type=category_type)
         return [a.category for a in qs]
@@ -890,6 +865,7 @@ class Menu(RecurrenceMixin, ScheduledModel):
     @classmethod
     def get_current_specials(cls):
         from django.utils import timezone
+
         today = timezone.localdate()
         return cls.objects.filter(
             menu_type='weekly_specials',
@@ -904,6 +880,7 @@ class Menu(RecurrenceMixin, ScheduledModel):
 # (Menu declares which categories it uses, and in what order)
 # =============================================================================
 
+
 class MenuCategoryAssignment(models.Model):
     """
     Declares that a Menu uses a specific MenuCategory, and at what display order.
@@ -911,19 +888,11 @@ class MenuCategoryAssignment(models.Model):
     This is the menu's scope declaration — "this menu shows these categories."
     Item placement within a category is handled by MenuItemCategoryAssignment.
     """
-    menu = models.ForeignKey(
-        Menu,
-        on_delete=models.CASCADE,
-        related_name='menu_category_assignments'
-    )
-    category = models.ForeignKey(
-        MenuCategory,
-        on_delete=models.CASCADE,
-        related_name='menu_assignments'
-    )
+
+    menu = models.ForeignKey(Menu, on_delete=models.CASCADE, related_name='menu_category_assignments')
+    category = models.ForeignKey(MenuCategory, on_delete=models.CASCADE, related_name='menu_assignments')
     display_order = models.PositiveIntegerField(
-        default=0,
-        help_text="Order in which this category appears within this menu."
+        default=0, help_text='Order in which this category appears within this menu.'
     )
 
     class Meta:
@@ -933,13 +902,14 @@ class MenuCategoryAssignment(models.Model):
         verbose_name_plural = 'Menu Category Assignments'
 
     def __str__(self):
-        return f"{self.menu.title} → {self.category.name} (order {self.display_order})"
+        return f'{self.menu.title} → {self.category.name} (order {self.display_order})'
 
 
 # =============================================================================
 # MENU ITEM CATEGORY ASSIGNMENT
 # (Places an item into a category, with per-placement order and overrides)
 # =============================================================================
+
 
 class MenuItemCategoryAssignment(models.Model):
     """
@@ -956,27 +926,19 @@ class MenuItemCategoryAssignment(models.Model):
     - Event menu visibility is controlled by role-based menu switching
       (Menu.role = event_food / event_drinks) — not per-item flags.
     """
-    menu_item = models.ForeignKey(
-        MenuItem,
-        on_delete=models.CASCADE,
-        related_name='category_assignments'
-    )
-    category = models.ForeignKey(
-        MenuCategory,
-        on_delete=models.CASCADE,
-        related_name='item_assignments'
-    )
+
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='category_assignments')
+    category = models.ForeignKey(MenuCategory, on_delete=models.CASCADE, related_name='item_assignments')
     subcategory = models.ForeignKey(
         MenuSubCategory,
         on_delete=models.SET_NULL,
         related_name='item_assignments',
         null=True,
         blank=True,
-        help_text="Optional sub-grouping within the category (e.g. On Tap, Bottles & Cans)."
+        help_text='Optional sub-grouping within the category (e.g. On Tap, Bottles & Cans).',
     )
     order = models.PositiveIntegerField(
-        default=0,
-        help_text="Display order within this category. Independent per placement."
+        default=0, help_text='Display order within this category. Independent per placement.'
     )
     override_price = models.DecimalField(
         max_digits=8,
@@ -986,21 +948,20 @@ class MenuItemCategoryAssignment(models.Model):
         validators=[MinValueValidator(Decimal('0.00'))],
         help_text=(
             "Price for this placement only — overrides the item's base price. "
-            "Used for Happy Hour, specials pricing, etc. "
+            'Used for Happy Hour, specials pricing, etc. '
             "Leave blank to use the item's standard price."
-        )
+        ),
     )
     note = models.CharField(
         max_length=200,
         blank=True,
         help_text=(
-            "Short callout shown on this item in this placement only, "
+            'Short callout shown on this item in this placement only, '
             "e.g. 'Half price during Happy Hour' or 'Limited time!'."
-        )
+        ),
     )
     is_active = models.BooleanField(
-        default=True,
-        help_text="Uncheck to hide this item from this category without removing the assignment."
+        default=True, help_text='Uncheck to hide this item from this category without removing the assignment.'
     )
 
     class Meta:
@@ -1011,7 +972,7 @@ class MenuItemCategoryAssignment(models.Model):
 
     def __str__(self):
         price_note = f' (override ${self.override_price})' if self.override_price else ''
-        return f"{self.menu_item.name} → {self.category.name}{price_note}"
+        return f'{self.menu_item.name} → {self.category.name}{price_note}'
 
     @property
     def display_price(self):
@@ -1021,5 +982,6 @@ class MenuItemCategoryAssignment(models.Model):
         """
         if self.override_price is not None:
             from apps.menu.templatetags.menu_filters import currency
+
             return currency(self.override_price)
         return self.menu_item.display_price

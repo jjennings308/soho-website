@@ -9,15 +9,19 @@ A row finds an existing event by `id` (written by export), else by the same
 date + event_type + team + label. No match → a new event. Changing the date of
 an existing event therefore needs its id, i.e. edit an export.
 """
+
 from apps.menu import importers
-from apps.menu.importers import CLEAR, CellError, Column as C, Kind
+from apps.menu.importers import CLEAR, CellError, Kind
+from apps.menu.importers import Column as C
 
 from .models import EventDay
 
 NAME = 'events'
 LABEL = 'Events'
-DESCRIPTION = ('Calendar events: games, private parties, live music, holidays. '
-               'Leave id blank for new events; keep it (from an export) to change an existing one.')
+DESCRIPTION = (
+    'Calendar events: games, private parties, live music, holidays. '
+    'Leave id blank for new events; keep it (from an export) to change an existing one.'
+)
 
 
 def _value(row, col, default=''):
@@ -37,14 +41,16 @@ def _find(kind, row):
     day = _value(row, 'date')
     if not day:
         if row.raw.get('date'):
-            return None                     # the unreadable date is reported
+            return None  # the unreadable date is reported
         raise CellError('date: needed for a new event (or give the id of an existing one)')
-    matches = list(EventDay.objects.filter(
-        date=importers.parse_date(day),
-        event_type=_value(row, 'event_type', 'game'),
-        team=_value(row, 'team'),
-        label__iexact=_value(row, 'label'),
-    )[:2])
+    matches = list(
+        EventDay.objects.filter(
+            date=importers.parse_date(day),
+            event_type=_value(row, 'event_type', 'game'),
+            team=_value(row, 'team'),
+            label__iexact=_value(row, 'label'),
+        )[:2]
+    )
     if len(matches) > 1:
         raise CellError('matches more than one event on that date — use the id column from an export')
     return matches[0] if matches else None
@@ -77,10 +83,12 @@ def _check(result):
         default = 'yes' if side == 'home' else 'no'
         given = _value(row, 'limited_menu')
         if not given:
-            row.notes.append(f"limited menu {'on' if default == 'yes' else 'off'} — the {side}-game default")
+            row.notes.append(f'limited menu {"on" if default == "yes" else "off"} — the {side}-game default')
         elif given != default:
-            row.notes.append(f"limited menu {'on' if given == 'yes' else 'off'} as given, "
-                             f"although {side} games default to {'on' if default == 'yes' else 'off'}")
+            row.notes.append(
+                f'limited menu {"on" if given == "yes" else "off"} as given, '
+                f'although {side} games default to {"on" if default == "yes" else "off"}'
+            )
 
 
 def _after_save(row):
@@ -92,11 +100,36 @@ def _after_save(row):
         row.instance.save(update_fields=['limited_menu', 'updated_at'])
 
 
-KIND = Kind(NAME, EventDay, [
-    C('id', type='key'), C('date'), C('event_type'), C('label'), C('team'), C('home_away'),
-    C('game_time'), C('limited_menu'), C('limited_menu_lead_hours'), C('is_active'),
-], key=('date', 'event_type', 'team', 'label'), export_order=('date', 'game_time', 'pk'),
-    find=_find, label=_label, check=_check, after_save=_after_save,
-    example={'date': '4/3/2027', 'event_type': 'game', 'label': 'Pirates vs. Cubs', 'team': 'pirates',
-             'home_away': 'home', 'game_time': '18:40', 'limited_menu': 'yes',
-             'limited_menu_lead_hours': '2', 'is_active': 'yes'})
+KIND = Kind(
+    NAME,
+    EventDay,
+    [
+        C('id', type='key'),
+        C('date'),
+        C('event_type'),
+        C('label'),
+        C('team'),
+        C('home_away'),
+        C('game_time'),
+        C('limited_menu'),
+        C('limited_menu_lead_hours'),
+        C('is_active'),
+    ],
+    key=('date', 'event_type', 'team', 'label'),
+    export_order=('date', 'game_time', 'pk'),
+    find=_find,
+    label=_label,
+    check=_check,
+    after_save=_after_save,
+    example={
+        'date': '4/3/2027',
+        'event_type': 'game',
+        'label': 'Pirates vs. Cubs',
+        'team': 'pirates',
+        'home_away': 'home',
+        'game_time': '18:40',
+        'limited_menu': 'yes',
+        'limited_menu_lead_hours': '2',
+        'is_active': 'yes',
+    },
+)

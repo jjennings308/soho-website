@@ -1,5 +1,6 @@
-from .models import SiteSettings
 from django.conf import settings
+
+from .models import SiteSettings
 
 
 def site_settings(request):
@@ -15,21 +16,24 @@ def site_settings(request):
         {{ current_specials }}        — active weekly specials Menu, or None
     """
     from apps.menu.models import Menu
-    settings_obj = SiteSettings.load()
-    address_parts = filter(None, [
-        settings_obj.address_line1,
-        settings_obj.city,
-        f"{settings_obj.state} {settings_obj.zip_code}".strip(),
-    ])
-    return {
-        'site_settings':      settings_obj,
-        'restaurant_name':    settings_obj.restaurant_name,
-        'restaurant_phone':   settings_obj.phone,
-        'restaurant_email':   settings_obj.email,
-        'restaurant_address': ', '.join(address_parts),
-        'current_specials':   Menu.get_current_specials(),
-    }
 
+    settings_obj = SiteSettings.load()
+    address_parts = filter(
+        None,
+        [
+            settings_obj.address_line1,
+            settings_obj.city,
+            f'{settings_obj.state} {settings_obj.zip_code}'.strip(),
+        ],
+    )
+    return {
+        'site_settings': settings_obj,
+        'restaurant_name': settings_obj.restaurant_name,
+        'restaurant_phone': settings_obj.phone,
+        'restaurant_email': settings_obj.email,
+        'restaurant_address': ', '.join(address_parts),
+        'current_specials': Menu.get_current_specials(),
+    }
 
 
 def site_version(request):
@@ -39,5 +43,7 @@ def site_version(request):
 def opening_hours(request):
     """`opening_hours` — an OpeningWeek, loaded only if a template uses it."""
     from django.utils.functional import SimpleLazyObject
+
     from .hours import OpeningWeek
+
     return {'opening_hours': SimpleLazyObject(OpeningWeek.load)}

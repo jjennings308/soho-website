@@ -1,15 +1,17 @@
 import csv
 import io
+
 from django import forms
 from django.contrib import admin, messages
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 from django.utils.html import format_html, mark_safe
-from .models import ContentGroup, ContentSlot, ContentBlock
 
+from .models import ContentBlock, ContentGroup, ContentSlot
 
 # ---------------------------------------------------------------------------
 # CSV import form
 # ---------------------------------------------------------------------------
+
 
 class ContentGroupCSVImportForm(forms.Form):
     csv_file = forms.FileField(
@@ -19,13 +21,14 @@ class ContentGroupCSVImportForm(forms.Form):
             'Optional columns: description, component_type, order. '
             'Rows with type="group" define groups; rows with type="slot" '
             'belong to the most recent group row above them.'
-        )
+        ),
     )
 
 
 # ---------------------------------------------------------------------------
 # ContentBlock inline — used under ContentSlot
 # ---------------------------------------------------------------------------
+
 
 class ContentBlockInline(admin.StackedInline):
     model = ContentBlock
@@ -38,6 +41,7 @@ class ContentBlockInline(admin.StackedInline):
 # ---------------------------------------------------------------------------
 # ContentSlot inline — used under ContentGroup
 # ---------------------------------------------------------------------------
+
 
 class ContentSlotInline(admin.TabularInline):
     model = ContentSlot
@@ -55,12 +59,14 @@ class ContentSlotInline(admin.TabularInline):
             label = block.label or str(block.created_at.date()) if block.created_at else 'active'
             return format_html('<span style="color: #2d7a2d;">&#10003; {}</span>', label)
         return mark_safe('<span style="color: #999;">no active block</span>')
+
     active_block_summary.short_description = 'Active Block'
 
 
 # ---------------------------------------------------------------------------
 # ContentGroup
 # ---------------------------------------------------------------------------
+
 
 @admin.register(ContentGroup)
 class ContentGroupAdmin(admin.ModelAdmin):
@@ -81,18 +87,21 @@ class ContentGroupAdmin(admin.ModelAdmin):
 
     def slot_count(self, obj):
         return obj.slots.count()
+
     slot_count.short_description = '# Slots'
 
     def description_summary(self, obj):
         if obj.description:
             return obj.description[:80] + ('…' if len(obj.description) > 80 else '')
         return mark_safe('<span style="color: #999;">—</span>')
+
     description_summary.short_description = 'Description'
 
     # ── CSV import ────────────────────────────────────────────────────────────
 
     def get_urls(self):
         from django.urls import path
+
         urls = super().get_urls()
         custom = [
             path(
@@ -107,8 +116,9 @@ class ContentGroupAdmin(admin.ModelAdmin):
         if request.method == 'POST':
             form = ContentGroupCSVImportForm(request.POST, request.FILES)
             if form.is_valid():
-                groups_created, groups_skipped, slots_created, slots_skipped, errors = \
-                    self._process_csv(request.FILES['csv_file'])
+                groups_created, groups_skipped, slots_created, slots_skipped, errors = self._process_csv(
+                    request.FILES['csv_file']
+                )
 
                 summary = (
                     f'Groups: {groups_created} created, {groups_skipped} already existed. '
@@ -163,8 +173,7 @@ class ContentGroupAdmin(admin.ModelAdmin):
                 try:
                     if row_type == 'group':
                         group, created = ContentGroup.objects.get_or_create(
-                            slug=slug,
-                            defaults={'label': label, 'description': description}
+                            slug=slug, defaults={'label': label, 'description': description}
                         )
                         current_group = group
                         if created:
@@ -194,7 +203,7 @@ class ContentGroupAdmin(admin.ModelAdmin):
                                 'group': current_group,
                                 'component_type': component_type,
                                 'order': order,
-                            }
+                            },
                         )
                         if created:
                             slots_created += 1
@@ -214,6 +223,7 @@ class ContentGroupAdmin(admin.ModelAdmin):
 # ContentSlot
 # ---------------------------------------------------------------------------
 
+
 @admin.register(ContentSlot)
 class ContentSlotAdmin(admin.ModelAdmin):
     list_display = ['label', 'slug', 'group_link', 'component_type', 'order', 'active_block_label', 'block_count']
@@ -223,16 +233,22 @@ class ContentSlotAdmin(admin.ModelAdmin):
     ordering = ['group__slug', 'order', 'slug']
 
     fieldsets = (
-        (None, {
-            'fields': ('slug', 'label', 'description'),
-        }),
-        ('Group membership', {
-            'fields': ('group', 'component_type', 'order'),
-            'description': (
-                'Assign this slot to a ContentGroup to make it part of a structured output '
-                '(banner, panel, etc.). Leave blank to keep it as a standalone slot.'
-            ),
-        }),
+        (
+            None,
+            {
+                'fields': ('slug', 'label', 'description'),
+            },
+        ),
+        (
+            'Group membership',
+            {
+                'fields': ('group', 'component_type', 'order'),
+                'description': (
+                    'Assign this slot to a ContentGroup to make it part of a structured output '
+                    '(banner, panel, etc.). Leave blank to keep it as a standalone slot.'
+                ),
+            },
+        ),
     )
 
     def get_prepopulated_fields(self, request, obj=None):
@@ -251,10 +267,12 @@ class ContentSlotAdmin(admin.ModelAdmin):
             label = block.label or str(block.created_at.date()) if block.created_at else 'active'
             return format_html('<span style="color: #2d7a2d;">&#10003; {}</span>', label)
         return mark_safe('<span style="color: #999;">— none —</span>')
+
     active_block_label.short_description = 'Active Block'
 
     def block_count(self, obj):
         return obj.blocks.count()
+
     block_count.short_description = '# Versions'
 
     def group_link(self, obj):
@@ -262,6 +280,7 @@ class ContentSlotAdmin(admin.ModelAdmin):
             url = f'/admin/content/contentgroup/{obj.group.pk}/change/'
             return format_html('<a href="{}">{}</a>', url, obj.group.label)
         return mark_safe('<span style="color: #999;">standalone</span>')
+
     group_link.short_description = 'Group'
 
 
@@ -269,18 +288,26 @@ class ContentSlotAdmin(admin.ModelAdmin):
 # ContentBlock
 # ---------------------------------------------------------------------------
 
+
 @admin.register(ContentBlock)
 class ContentBlockAdmin(admin.ModelAdmin):
     """
     Standalone view for browsing all blocks across all slots.
     Primary editing is done via ContentSlotAdmin inlines.
     """
+
     list_display = ['__str__', 'slot', 'is_active', 'updated_at']
     list_filter = ['slot__group', 'slot', 'is_active']
     search_fields = ['label', 'slot__slug', 'slot__label', 'slot__group__slug']
     readonly_fields = ['created_at', 'updated_at']
     fields = [
-        'slot', 'label', 'body', 'image',
-        'button_label', 'button_url',
-        'is_active', 'created_at', 'updated_at',
+        'slot',
+        'label',
+        'body',
+        'image',
+        'button_label',
+        'button_url',
+        'is_active',
+        'created_at',
+        'updated_at',
     ]

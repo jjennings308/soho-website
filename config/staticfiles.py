@@ -5,6 +5,7 @@ Tailwind is built only on dev machines (npm run build → static/dist/output.css
 committed to git). Production never runs Tailwind: collectstatic copies the
 committed files into staticfiles/ and nginx serves them from there.
 """
+
 import logging
 
 from django.contrib.staticfiles.apps import StaticFilesConfig as BaseStaticFilesConfig

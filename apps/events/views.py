@@ -49,16 +49,18 @@ def events_calendar(request):
         week_days = []
         for d in week:
             in_month = d.month == current_month.month
-            week_days.append({
-                'date': d,
-                'in_month': in_month,
-                'is_today': d == today,
-                'events': events_by_date.get(d, []) if in_month else [],
-            })
+            week_days.append(
+                {
+                    'date': d,
+                    'in_month': in_month,
+                    'is_today': d == today,
+                    'events': events_by_date.get(d, []) if in_month else [],
+                }
+            )
         weeks.append(week_days)
 
     # Agenda: upcoming from today if current month, otherwise all in month
-    is_current_month = (current_month.year == today.year and current_month.month == today.month)
+    is_current_month = current_month.year == today.year and current_month.month == today.month
     if is_current_month:
         agenda_events = [e for e in events_qs if e.date >= today]
     else:
@@ -68,10 +70,7 @@ def events_calendar(request):
     agenda_by_date = {}
     for event in agenda_events:
         agenda_by_date.setdefault(event.date, []).append(event)
-    agenda_groups = [
-        {'date': d, 'events': evts, 'is_today': d == today}
-        for d, evts in agenda_by_date.items()
-    ]
+    agenda_groups = [{'date': d, 'events': evts, 'is_today': d == today} for d, evts in agenda_by_date.items()]
 
     seen_legend = set()
     legend_items = []
@@ -81,10 +80,7 @@ def events_calendar(request):
             seen_legend.add(key)
             legend_items.append({'label': event.type_label, 'color': event.color})
 
-    has_limited_menu = any(
-        e.limited_menu and e.home_away != 'away'
-        for e in events_qs
-    )
+    has_limited_menu = any(e.limited_menu and e.home_away != 'away' for e in events_qs)
 
     context = {
         'current_month': current_month,

@@ -9,9 +9,17 @@ from django.test import TestCase
 from apps.core.models import ColorScheme
 from apps.menu import importers as im
 from apps.menu.models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemAddon,
-    MenuItemCategoryAssignment, MenuItemVariation, MenuSubCategory,
-    CategoryOptionGroup, OptionChoice, OptionGroup,
+    CategoryOptionGroup,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemCategoryAssignment,
+    MenuItemVariation,
+    MenuSubCategory,
+    OptionChoice,
+    OptionGroup,
 )
 
 
@@ -34,21 +42,26 @@ class MenuFixture(TestCase):
         self.beer = MenuCategory.objects.create(name='Beer', slug='beer', category_type='drinks', order=2)
         self.on_tap = MenuSubCategory.objects.create(category=self.beer, name='On Tap', slug='beer-on-tap')
         self.burger = MenuItem.objects.create(
-            name='Classic Burger', slug='classic-burger', price=Decimal('14.00'),
-            short_description='Half-pound patty', description='<p>Our <strong>classic</strong>.</p>')
+            name='Classic Burger',
+            slug='classic-burger',
+            price=Decimal('14.00'),
+            short_description='Half-pound patty',
+            description='<p>Our <strong>classic</strong>.</p>',
+        )
         self.lager = MenuItem.objects.create(name='Lager', slug='lager', price=Decimal('6.00'))
         MenuItemVariation.objects.create(menu_item=self.lager, name='Pint', price=Decimal('6.00'))
         MenuItemAddon.objects.create(menu_item=self.burger, name='Bacon', price=Decimal('2.00'))
-        self.food = Menu.objects.create(title='Food Menu', slug='food-menu', menu_type='food',
-                                        role='default_food', color_scheme=self.scheme)
+        self.food = Menu.objects.create(
+            title='Food Menu', slug='food-menu', menu_type='food', role='default_food', color_scheme=self.scheme
+        )
         MenuCategoryAssignment.objects.create(menu=self.food, category=self.burgers, display_order=1)
         MenuItemCategoryAssignment.objects.create(menu_item=self.burger, category=self.burgers, order=1)
-        MenuItemCategoryAssignment.objects.create(menu_item=self.lager, category=self.beer,
-                                                  subcategory=self.on_tap)
+        MenuItemCategoryAssignment.objects.create(menu_item=self.lager, category=self.beer, subcategory=self.on_tap)
         self.sauces = OptionGroup.objects.create(name='Signature Sauces', slug='sauces')
         OptionChoice.objects.create(group=self.sauces, name='Buffalo', order=1)
-        OptionChoice.objects.create(group=self.sauces, name='Ghost Pepper', upcharge=Decimal('1.00'),
-                                    order=2, cooked_to_order=True)
+        OptionChoice.objects.create(
+            group=self.sauces, name='Ghost Pepper', upcharge=Decimal('1.00'), order=2, cooked_to_order=True
+        )
         CategoryOptionGroup.objects.create(category=self.burgers, group=self.sauces, order=1)
 
 
@@ -84,8 +97,10 @@ class CreateUpdateTests(MenuFixture):
             ('addons', {'item': 'Cheesecake', 'name': 'Berries', 'price': '1.5'}),
             ('menus', {'title': 'Dessert Menu', 'menu_type': 'Promotion', 'color_scheme': 'black & gold'}),
             ('menu_categories', {'menu': 'dessert-menu', 'category': 'Desserts', 'display_order': '1'}),
-            ('placements', {'item': 'cheesecake', 'category': 'desserts', 'subcategory': 'Cakes',
-                            'override_price': '7.50'}),
+            (
+                'placements',
+                {'item': 'cheesecake', 'category': 'desserts', 'subcategory': 'Cakes', 'override_price': '7.50'},
+            ),
         ]
         for kind, row in steps:
             with self.subTest(kind=kind):
@@ -165,37 +180,65 @@ class CellFormatTests(MenuFixture):
             with self.subTest(value=no):
                 row = im.parse('items', make_csv({'slug': 'classic-burger', 'is_available': no})).rows[0]
                 self.assertEqual(row.changes['is_available'], ('yes', 'no'))
-        self.assertIn('not yes/no', im.parse('items', make_csv({'slug': 'lager', 'is_vegan': 'maybe'})).rows[0].errors[0])
+        self.assertIn(
+            'not yes/no', im.parse('items', make_csv({'slug': 'lager', 'is_vegan': 'maybe'})).rows[0].errors[0]
+        )
 
     def test_numbers_dates_and_times(self):
-        result = im.apply('items', make_csv({
-            'slug': 'lager', 'price': '6.5', 'calories': '180', 'available_from': '16:00', 'available_until': '23:30',
-        }))
+        result = im.apply(
+            'items',
+            make_csv(
+                {
+                    'slug': 'lager',
+                    'price': '6.5',
+                    'calories': '180',
+                    'available_from': '16:00',
+                    'available_until': '23:30',
+                }
+            ),
+        )
         self.assertTrue(result.ok)
         self.lager.refresh_from_db()
         self.assertEqual((self.lager.price, self.lager.calories), (Decimal('6.50'), 180))
         self.assertEqual(self.lager.available_from.strftime('%H:%M'), '16:00')
-        bad = im.parse('items', make_csv({'slug': 'lager', 'price': '$6', 'available_from': '25:00', 'calories': '1.5'}))
+        bad = im.parse(
+            'items', make_csv({'slug': 'lager', 'price': '$6', 'available_from': '25:00', 'calories': '1.5'})
+        )
         self.assertEqual(len(bad.rows[0].errors), 3)
         # 12-hour times, as Excel saves a time cell
         for cell in ('4pm', '4:00 PM', '4:00PM'):
             self.assertEqual(im.KINDS['items'].by_name['available_from'].canonical(cell), '16:00', cell)
 
     def test_homepage_image_settings(self):
-        im.apply('menus', make_csv({
-            'slug': 'food-menu', 'homepage_card_image': 'Text only', 'homepage_grid_images': 'no',
-        }))
+        im.apply(
+            'menus',
+            make_csv(
+                {
+                    'slug': 'food-menu',
+                    'homepage_card_image': 'Text only',
+                    'homepage_grid_images': 'no',
+                }
+            ),
+        )
         self.food.refresh_from_db()
         self.assertEqual((self.food.homepage_card_image, self.food.homepage_grid_images), ('text', False))
-        im.apply('menus', make_csv({
-            'slug': 'food-menu', 'homepage_card_image': 'placeholder', 'homepage_grid_images': 'yes',
-        }))
+        im.apply(
+            'menus',
+            make_csv(
+                {
+                    'slug': 'food-menu',
+                    'homepage_card_image': 'placeholder',
+                    'homepage_grid_images': 'yes',
+                }
+            ),
+        )
         self.food.refresh_from_db()
-        self.assertEqual((self.food.homepage_card_image, self.food.homepage_grid_images),
-                         ('placeholder', True))
+        self.assertEqual((self.food.homepage_card_image, self.food.homepage_grid_images), ('placeholder', True))
 
     def test_menu_datetimes_are_eastern(self):
-        im.apply('menus', make_csv({'slug': 'food-menu', 'active_from': '2026-11-01 17:00', 'valid_from': '2026-11-01'}))
+        im.apply(
+            'menus', make_csv({'slug': 'food-menu', 'active_from': '2026-11-01 17:00', 'valid_from': '2026-11-01'})
+        )
         self.food.refresh_from_db()
         local = self.food.active_from.astimezone(ZoneInfo('America/New_York'))
         self.assertEqual((local.hour, local.minute), (17, 0))
@@ -235,8 +278,12 @@ class DateFormatTests(MenuFixture):
             valid_from=date(2027, 9, 8),
             active_from=datetime(2027, 9, 8, 17, 30, tzinfo=ZoneInfo('America/New_York')),
         )
-        row = dict(zip([c.name for c in im.KINDS['menus'].columns],
-                       next(r for r in im.export_rows('menus') if 'food-menu' in r)))
+        row = dict(
+            zip(
+                [c.name for c in im.KINDS['menus'].columns],
+                next(r for r in im.export_rows('menus') if 'food-menu' in r),
+            )
+        )
         self.assertEqual(row['valid_from'], '9/8/2027')
         self.assertEqual(row['active_from'], '9/8/2027 17:30')
 
@@ -292,7 +339,9 @@ class FileErrorTests(MenuFixture):
         self.assertTrue(im.parse('variations', make_csv({'item': 'lager1', 'name': 'Pitcher', 'price': '20'})).ok)
 
     def test_subcategory_must_belong_to_the_placement_category(self):
-        result = im.parse('placements', make_csv({'item': 'classic-burger', 'category': 'burgers', 'subcategory': 'On Tap'}))
+        result = im.parse(
+            'placements', make_csv({'item': 'classic-burger', 'category': 'burgers', 'subcategory': 'On Tap'})
+        )
         self.assertIn('no subcategory in "burgers"', result.rows[0].errors[0])
 
     def test_one_bad_row_refuses_the_whole_file(self):
@@ -330,10 +379,13 @@ class FileErrorTests(MenuFixture):
 
 class MenuRoleTests(MenuFixture):
     def test_same_role_twice_in_file_is_an_error(self):
-        result = im.parse('menus', make_csv(
-            {'slug': 'food-menu', 'role': 'default_food'},
-            {'title': 'New Food', 'menu_type': 'food', 'role': 'Default Food Menu'},
-        ))
+        result = im.parse(
+            'menus',
+            make_csv(
+                {'slug': 'food-menu', 'role': 'default_food'},
+                {'title': 'New Food', 'menu_type': 'food', 'role': 'Default Food Menu'},
+            ),
+        )
         self.assertIn('also set on line 2', result.rows[1].errors[0])
 
     def test_taking_a_role_from_a_menu_not_in_the_file_is_noted_and_applied(self):
@@ -345,30 +397,48 @@ class MenuRoleTests(MenuFixture):
 
     def test_swapping_roles_within_one_file(self):
         Menu.objects.create(title='Event Food', slug='event-food', menu_type='food', role='event_food')
-        result = im.apply('menus', make_csv(
-            {'slug': 'food-menu', 'role': 'event_food'},
-            {'slug': 'event-food', 'role': 'default_food'},
-        ))
+        result = im.apply(
+            'menus',
+            make_csv(
+                {'slug': 'food-menu', 'role': 'event_food'},
+                {'slug': 'event-food', 'role': 'default_food'},
+            ),
+        )
         self.assertTrue(result.ok)
-        self.assertEqual(dict(Menu.objects.values_list('slug', 'role')),
-                         {'food-menu': 'event_food', 'event-food': 'default_food'})
+        self.assertEqual(
+            dict(Menu.objects.values_list('slug', 'role')), {'food-menu': 'event_food', 'event-food': 'default_food'}
+        )
 
 
 class OptionGroupImportTests(MenuFixture):
     def test_create_group_choices_and_link_in_order(self):
-        im.apply('option_groups', make_csv(
-            {'name': 'Add to Any Salad', 'is_add_on': 'yes', 'note': 'Add a protein'}))
+        im.apply('option_groups', make_csv({'name': 'Add to Any Salad', 'is_add_on': 'yes', 'note': 'Add a protein'}))
         group = OptionGroup.objects.get(slug='add-to-any-salad')
         self.assertTrue(group.is_add_on)
-        im.apply('option_choices', make_csv(
-            {'group': 'add-to-any-salad', 'name': 'Steak', 'upcharge': '8', 'cooked_to_order': 'yes', 'order': '2'},
-            {'group': 'Add to Any Salad', 'name': 'Chicken', 'upcharge': '7', 'order': '1'},
-        ))
-        self.assertEqual([(c.name, c.display_upcharge, c.cooked_to_order) for c in group.choices.all()],
-                         [('Chicken', '+7', False), ('Steak', '+8', True)])
-        im.apply('category_option_groups', make_csv({'category': 'burgers', 'group': 'add-to-any-salad', 'order': '2'}))
-        self.assertEqual([g.slug for g in self.burgers.option_groups.order_by('category_links__order')],
-                         ['sauces', 'add-to-any-salad'])
+        im.apply(
+            'option_choices',
+            make_csv(
+                {
+                    'group': 'add-to-any-salad',
+                    'name': 'Steak',
+                    'upcharge': '8',
+                    'cooked_to_order': 'yes',
+                    'order': '2',
+                },
+                {'group': 'Add to Any Salad', 'name': 'Chicken', 'upcharge': '7', 'order': '1'},
+            ),
+        )
+        self.assertEqual(
+            [(c.name, c.display_upcharge, c.cooked_to_order) for c in group.choices.all()],
+            [('Chicken', '+7', False), ('Steak', '+8', True)],
+        )
+        im.apply(
+            'category_option_groups', make_csv({'category': 'burgers', 'group': 'add-to-any-salad', 'order': '2'})
+        )
+        self.assertEqual(
+            [g.slug for g in self.burgers.option_groups.order_by('category_links__order')],
+            ['sauces', 'add-to-any-salad'],
+        )
 
     def test_reimport_updates_in_place(self):
         im.apply('option_groups', make_csv({'slug': 'sauces', 'name': 'Signature Sauces & Dry Rubs'}))
@@ -380,7 +450,7 @@ class OptionGroupImportTests(MenuFixture):
 
     def test_missing_rows_are_kept_and_is_active_deactivates(self):
         im.apply('option_choices', make_csv({'group': 'sauces', 'name': 'Buffalo', 'is_active': 'no'}))
-        self.assertEqual(self.sauces.choices.count(), 2)            # Ghost Pepper not in file: kept
+        self.assertEqual(self.sauces.choices.count(), 2)  # Ghost Pepper not in file: kept
         self.assertFalse(self.sauces.choices.get(name='Buffalo').is_active)
         im.apply('category_option_groups', make_csv({'category': 'burgers', 'group': 'sauces', 'is_active': 'no'}))
         self.assertFalse(CategoryOptionGroup.objects.get().is_active)
@@ -396,25 +466,35 @@ class OptionGroupImportTests(MenuFixture):
         self.assertIn('upcharge', result.rows[0].errors[0])
 
     def test_same_link_twice_in_file_refused(self):
-        result = im.parse('category_option_groups', make_csv(
-            {'category': 'burgers', 'group': 'sauces'}, {'category': 'Burgers', 'group': 'Signature Sauces'}))
+        result = im.parse(
+            'category_option_groups',
+            make_csv({'category': 'burgers', 'group': 'sauces'}, {'category': 'Burgers', 'group': 'Signature Sauces'}),
+        )
         self.assertFalse(result.ok)
 
     def test_round_trip_into_empty_tables(self):
         files = {k: im.export_csv(k) for k in ('option_groups', 'option_choices', 'category_option_groups')}
-        before = (list(OptionGroup.objects.values_list('name', 'slug', 'note', 'is_add_on', 'is_active')),
-                  list(OptionChoice.objects.values_list('group__slug', 'name', 'upcharge', 'cooked_to_order',
-                                                        'order', 'is_active')),
-                  list(CategoryOptionGroup.objects.values_list('category__slug', 'group__slug', 'order',
-                                                               'is_active')))
+        before = (
+            list(OptionGroup.objects.values_list('name', 'slug', 'note', 'is_add_on', 'is_active')),
+            list(
+                OptionChoice.objects.values_list(
+                    'group__slug', 'name', 'upcharge', 'cooked_to_order', 'order', 'is_active'
+                )
+            ),
+            list(CategoryOptionGroup.objects.values_list('category__slug', 'group__slug', 'order', 'is_active')),
+        )
         OptionGroup.objects.all().delete()
         for kind, text in files.items():
             im.apply(kind, text)
-        after = (list(OptionGroup.objects.values_list('name', 'slug', 'note', 'is_add_on', 'is_active')),
-                 list(OptionChoice.objects.values_list('group__slug', 'name', 'upcharge', 'cooked_to_order',
-                                                       'order', 'is_active')),
-                 list(CategoryOptionGroup.objects.values_list('category__slug', 'group__slug', 'order',
-                                                              'is_active')))
+        after = (
+            list(OptionGroup.objects.values_list('name', 'slug', 'note', 'is_add_on', 'is_active')),
+            list(
+                OptionChoice.objects.values_list(
+                    'group__slug', 'name', 'upcharge', 'cooked_to_order', 'order', 'is_active'
+                )
+            ),
+            list(CategoryOptionGroup.objects.values_list('category__slug', 'group__slug', 'order', 'is_active')),
+        )
         self.assertEqual(before, after)
         for kind, text in files.items():
             self.assertEqual({r.action for r in im.parse(kind, text).rows}, {'unchanged'}, kind)
@@ -428,8 +508,16 @@ class CategorySubtitleImportTests(MenuFixture):
         self.assertEqual(self.burgers.subtitle, 'Includes your choice of side')
 
     def test_old_file_without_subtitle_column_imports(self):
-        old_header = ['name', 'display_name', 'slug', 'category_type', 'description', 'order', 'is_active',
-                      'show_disclaimer']
+        old_header = [
+            'name',
+            'display_name',
+            'slug',
+            'category_type',
+            'description',
+            'order',
+            'is_active',
+            'show_disclaimer',
+        ]
         rows = list(csv.DictReader(io.StringIO(im.export_csv('categories').lstrip('\ufeff'))))
         out = io.StringIO()
         writer = csv.DictWriter(out, fieldnames=old_header, extrasaction='ignore')

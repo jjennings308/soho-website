@@ -1,17 +1,18 @@
 # core/views.py
 from django.core.cache import cache
-from django.core.mail import send_mail, EmailMessage
+from django.core.mail import send_mail
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.views import View
 from django.views.generic import TemplateView
-from django.db.models import Prefetch
+
+from apps.content.models import ContentGroup
+from apps.menu.models import Menu, MenuCategoryAssignment, MenuItemCategoryAssignment, available_now_q
+
 from .forms import ContactForm, EventInquiryForm
 from .models import Review, SitePopup, SiteSettings
 from .spam import spam_reasons
 from .utils import client_ip, get_banner, get_panel_side, honeypot_tripped, is_throttled
-from apps.content.models import ContentGroup
-from apps.menu.models import Menu, MenuCategoryAssignment, MenuItemCategoryAssignment, available_now_q
 
 
 def get_content_group(slug):
@@ -21,11 +22,7 @@ def get_content_group(slug):
     Mirrors the template tag but for use in views.
     """
     try:
-        group = (
-            ContentGroup.objects
-            .prefetch_related('slots', 'slots__blocks')
-            .get(slug=slug)
-        )
+        group = ContentGroup.objects.prefetch_related('slots', 'slots__blocks').get(slug=slug)
     except ContentGroup.DoesNotExist:
         return None
     if not any(slot.get_active_block() for slot in group.slots.all()):
@@ -33,8 +30,8 @@ def get_content_group(slug):
     return group
 
 
-PROMO_GRID_LIMIT = 9          # grid slots: a plain item or a whole subcategory box takes one
-PROMO_SUBCATEGORY_LIMIT = 3   # subcategory boxes across the whole grid
+PROMO_GRID_LIMIT = 9  # grid slots: a plain item or a whole subcategory box takes one
+PROMO_SUBCATEGORY_LIMIT = 3  # subcategory boxes across the whole grid
 
 
 def _pick_promo_items(assignments, slots, subcategory_slots):
@@ -101,8 +98,7 @@ def _build_promo_grid(menu):
         return []
 
     category_assignments = (
-        MenuCategoryAssignment.objects
-        .filter(menu=menu, category__is_active=True)
+        MenuCategoryAssignment.objects.filter(menu=menu, category__is_active=True)
         .select_related('category')
         .order_by('display_order')
     )
@@ -117,8 +113,7 @@ def _build_promo_grid(menu):
 
         remaining = PROMO_GRID_LIMIT - slots_used
         item_assignments = (
-            MenuItemCategoryAssignment.objects
-            .filter(
+            MenuItemCategoryAssignment.objects.filter(
                 available_now_q('menu_item__', check_days=False),
                 category=cat_assignment.category,
                 is_active=True,
@@ -131,14 +126,17 @@ def _build_promo_grid(menu):
         items, slots, boxes = _pick_promo_items(item_assignments, remaining, subcategory_slots)
         items.sort(key=_promo_grid_sort_key)
         if items:
-            result.append({
-                'category': cat_assignment.category,
-                'assignments': items,
-            })
+            result.append(
+                {
+                    'category': cat_assignment.category,
+                    'assignments': items,
+                }
+            )
             slots_used += slots
             subcategories_used += boxes
 
     return result
+
 
 def _get_random_promo_item(menu):
     """
@@ -150,8 +148,7 @@ def _get_random_promo_item(menu):
         return None
 
     qs = (
-        MenuItemCategoryAssignment.objects
-        .filter(
+        MenuItemCategoryAssignment.objects.filter(
             available_now_q('menu_item__', check_days=False),
             category__menu_assignments__menu=menu,
             is_active=True,
@@ -160,6 +157,7 @@ def _get_random_promo_item(menu):
         .order_by('?')
     )
     return qs.first()
+
 
 class HomeView(TemplateView):
     template_name = 'core/home.html'
@@ -172,7 +170,7 @@ class HomeView(TemplateView):
         context['hero_banner'] = get_banner('hero')
 
         # ── Catering & Events 50/50 ───────────────────────────────────────────
-        context['catering_left']  = get_panel_side('home-events-image')
+        context['catering_left'] = get_panel_side('home-events-image')
         context['catering_right'] = get_panel_side('home-events-text')
 
         # ── Middle Banner ───────────────────────────────────────────────────
@@ -191,27 +189,26 @@ class HomeView(TemplateView):
         promo_slot_1 = promo_qs.filter(homepage_slot='slot_1').first()
         promo_slot_2 = promo_qs.filter(homepage_slot='slot_2').first()
 
-        context['promo_slot_1']      = promo_slot_1
-        context['promo_slot_2']      = promo_slot_2
+        context['promo_slot_1'] = promo_slot_1
+        context['promo_slot_2'] = promo_slot_2
         context['promo_slot_1_grid'] = _build_promo_grid(promo_slot_1)
-        context['promo_slot_2_grid'] = promo_slot_2_grid = _build_promo_grid(promo_slot_2)
+        context['promo_slot_2_grid'] = _build_promo_grid(promo_slot_2)
         context['promo_slot_1_item'] = _get_random_promo_item(promo_slot_1)
         context['promo_slot_2_item'] = _get_random_promo_item(promo_slot_2)
         context['site_popup'] = SitePopup.get_active()
-        context['featured_reviews'] = list(
-            Review.objects.filter(is_active=True, is_featured=True)[:3]
-        )
+        context['featured_reviews'] = list(Review.objects.filter(is_active=True, is_featured=True)[:3])
 
         return context
 
+
 def about(request):
     context = {
-        'about_banner':  get_content_group('about_page_banner'),
+        'about_banner': get_content_group('about_page_banner'),
         'about_mission': get_content_group('about_page_mission'),
-        'about_vision':  get_content_group('about_page_vision'),
-        'about_values':  get_content_group('about_page_values'),
-        'about_info':    get_content_group('about_page_info'),
-        'left_contact':  get_panel_side('contact-text'),
+        'about_vision': get_content_group('about_page_vision'),
+        'about_values': get_content_group('about_page_values'),
+        'about_info': get_content_group('about_page_info'),
+        'left_contact': get_panel_side('contact-text'),
         'right_contact': get_panel_side('contact-map'),
         'bottom_banner': get_banner('t'),
     }
@@ -220,7 +217,9 @@ def about(request):
 
 def contact(request):
     from django.shortcuts import redirect
+
     return redirect('/about/#contact')
+
 
 def online_delivery(request):
     return render(request, 'core/online_delivery.html')
@@ -252,14 +251,8 @@ FORM_SUBMISSIONS_PER_HOUR = 5
 # Sitewide caps per hour, for floods spread across many IPs.
 SITEWIDE_INQUIRY_EMAILS_PER_HOUR = 30
 SITEWIDE_CONTACT_EMAILS_PER_HOUR = 30
-THROTTLED_MESSAGE = (
-    "We've received several messages from you recently. "
-    "Please try again later, or give us a call."
-)
-BUSY_MESSAGE = (
-    "We're receiving an unusual number of messages right now. "
-    "Please try again later, or give us a call."
-)
+THROTTLED_MESSAGE = "We've received several messages from you recently. Please try again later, or give us a call."
+BUSY_MESSAGE = "We're receiving an unusual number of messages right now. Please try again later, or give us a call."
 
 
 def _first_errors(form):
@@ -274,19 +267,34 @@ class ContactFormView(View):
 
         form = ContactForm(request.POST)
         if not form.is_valid():
-            return render(request, 'core/partials/contact_form.html', {
-                'errors': _first_errors(form), 'data': request.POST,
-            })
+            return render(
+                request,
+                'core/partials/contact_form.html',
+                {
+                    'errors': _first_errors(form),
+                    'data': request.POST,
+                },
+            )
         if is_throttled(f'contact:{client_ip(request)}', FORM_SUBMISSIONS_PER_HOUR, 3600):
-            return render(request, 'core/partials/contact_form.html', {
-                'errors': {'form': THROTTLED_MESSAGE}, 'data': request.POST,
-            })
+            return render(
+                request,
+                'core/partials/contact_form.html',
+                {
+                    'errors': {'form': THROTTLED_MESSAGE},
+                    'data': request.POST,
+                },
+            )
         # Contact messages aren't stored, so over the cap tell the visitor
         # rather than silently dropping their message.
         if is_throttled('contact:sitewide', SITEWIDE_CONTACT_EMAILS_PER_HOUR, 3600):
-            return render(request, 'core/partials/contact_form.html', {
-                'errors': {'form': BUSY_MESSAGE}, 'data': request.POST,
-            })
+            return render(
+                request,
+                'core/partials/contact_form.html',
+                {
+                    'errors': {'form': BUSY_MESSAGE},
+                    'data': request.POST,
+                },
+            )
         data = form.cleaned_data
         reasons = spam_reasons(request, data['name'], data['message'])
 
@@ -319,14 +327,24 @@ class EventInquiryView(View):
 
         form = EventInquiryForm(request.POST)
         if not form.is_valid():
-            return render(request, 'core/partials/event_inquiry_form.html', {
-                'errors': _first_errors(form), 'data': request.POST,
-            })
+            return render(
+                request,
+                'core/partials/event_inquiry_form.html',
+                {
+                    'errors': _first_errors(form),
+                    'data': request.POST,
+                },
+            )
 
         if is_throttled(f'inquiry:{client_ip(request)}', FORM_SUBMISSIONS_PER_HOUR, 3600):
-            return render(request, 'core/partials/event_inquiry_form.html', {
-                'errors': {'form': THROTTLED_MESSAGE}, 'data': request.POST,
-            })
+            return render(
+                request,
+                'core/partials/event_inquiry_form.html',
+                {
+                    'errors': {'form': THROTTLED_MESSAGE},
+                    'data': request.POST,
+                },
+            )
 
         inquiry = form.save(commit=False)
         reasons = spam_reasons(request, inquiry.name, inquiry.message)
@@ -335,17 +353,29 @@ class EventInquiryView(View):
             inquiry.status = 'spam'
             inquiry.spam_reason = '; '.join(reasons)[:200]
             inquiry.save()
-            return render(request, 'core/partials/event_inquiry_form.html', {
-                'success': True, 'inquiry': inquiry, 'confirmation_sent': False,
-            })
+            return render(
+                request,
+                'core/partials/event_inquiry_form.html',
+                {
+                    'success': True,
+                    'inquiry': inquiry,
+                    'confirmation_sent': False,
+                },
+            )
         inquiry.save()
 
         if is_throttled('inquiry:sitewide', SITEWIDE_INQUIRY_EMAILS_PER_HOUR, 3600):
             # Flood: the inquiry is saved, but pause emails until the hour resets.
             _alert_inquiry_emails_paused()
-            return render(request, 'core/partials/event_inquiry_form.html', {
-                'success': True, 'inquiry': inquiry, 'confirmation_sent': False,
-            })
+            return render(
+                request,
+                'core/partials/event_inquiry_form.html',
+                {
+                    'success': True,
+                    'inquiry': inquiry,
+                    'confirmation_sent': False,
+                },
+            )
 
         site = SiteSettings.load()
         restaurant_email = site.notification_email or site.email
@@ -375,9 +405,15 @@ class EventInquiryView(View):
             fail_silently=True,
         )
 
-        return render(request, 'core/partials/event_inquiry_form.html', {
-            'success': True, 'inquiry': inquiry, 'confirmation_sent': True,
-        })
+        return render(
+            request,
+            'core/partials/event_inquiry_form.html',
+            {
+                'success': True,
+                'inquiry': inquiry,
+                'confirmation_sent': True,
+            },
+        )
 
 
 def _alert_inquiry_emails_paused():

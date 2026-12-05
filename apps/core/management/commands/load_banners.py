@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
-from apps.core.models import Banner
 
+from apps.core.models import Banner
 
 BANNERS = [
     {

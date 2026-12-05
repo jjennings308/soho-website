@@ -3,6 +3,12 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S2 (James)
+
+- Ruff ignores E501 (as in ShareBucketList) and the whole codebase was formatted in one commit.
+- `node_modules/` is no longer tracked in git.
+- GLightbox is vendored (3.3.1) instead of loaded unpinned from a CDN.
+
 ## 2026-12-05 — Shared standard v2 (James)
 
 - This project follows the shared web standard (`AGENTS.md`, master copy in `jjennings308/web-standards`).

@@ -8,6 +8,7 @@ class DaysOfWeekWidget(forms.Widget):
     Stores values as a JSON list of integers matching Python's weekday():
         0=Monday, 1=Tuesday, ... 6=Sunday
     """
+
     DAYS = [
         (0, 'Mon'),
         (1, 'Tue'),
@@ -21,6 +22,7 @@ class DaysOfWeekWidget(forms.Widget):
     def render(self, name, value, attrs=None, renderer=None):
         if isinstance(value, str):
             import json
+
             try:
                 value = json.loads(value)
             except (ValueError, TypeError):
@@ -40,11 +42,11 @@ class DaysOfWeekWidget(forms.Widget):
 
         return mark_safe(
             '<div style="padding:8px 0;">'
-            + ''.join(checkboxes) +
-            '<p class="help" style="margin-top:6px; color:#999;">'
+            + ''.join(checkboxes)
+            + '<p class="help" style="margin-top:6px; color:#999;">'
             'Leave all unchecked for every day.</p>'
             '</div>'
         )
-        
+
     def value_from_datadict(self, data, files, name):
         return data.getlist(name)

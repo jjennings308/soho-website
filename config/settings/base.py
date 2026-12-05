@@ -4,8 +4,8 @@ Base settings shared across all environments.
 """
 
 from pathlib import Path
-from decouple import config
 
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 # decouple's config() reads BASE_DIR/.env (and real environment variables).
@@ -26,7 +26,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'config.staticfiles.StaticFilesConfig',  # django.contrib.staticfiles, minus static/src/
-
     # Third party apps
     'adminsortable2',
     'django_ckeditor_5',
@@ -34,7 +33,6 @@ INSTALLED_APPS = [
     'crispy_tailwind',
     'easy_thumbnails',
     'taggit',
-    
     # Local apps
     'apps.core',
     'apps.menu',
@@ -135,24 +133,32 @@ CACHES = {
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Crispy Forms with Tailwind
-CRISPY_ALLOWED_TEMPLATE_PACKS = "tailwind"
-CRISPY_TEMPLATE_PACK = "tailwind"
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'tailwind'
+CRISPY_TEMPLATE_PACK = 'tailwind'
 
 # CKEditor Configuration
 CKEDITOR_5_CONFIGS = {
     'default': {
-        'toolbar': ['bold', 'italic', 'underline', '|',
-                    'numberedList', 'bulletedList', '|',
-                    'link', 'removeFormat'],
+        'toolbar': ['bold', 'italic', 'underline', '|', 'numberedList', 'bulletedList', '|', 'link', 'removeFormat'],
         'height': 200,
     },
     'newsletter': {
         'toolbar': [
-            'heading', '|',
-            'bold', 'italic', 'underline', '|',
-            'numberedList', 'bulletedList', '|',
-            'link', 'uploadImage', '|',
-            'blockQuote', 'horizontalLine', '|',
+            'heading',
+            '|',
+            'bold',
+            'italic',
+            'underline',
+            '|',
+            'numberedList',
+            'bulletedList',
+            '|',
+            'link',
+            'uploadImage',
+            '|',
+            'blockQuote',
+            'horizontalLine',
+            '|',
             'removeFormat',
         ],
         'heading': {
@@ -163,13 +169,19 @@ CKEDITOR_5_CONFIGS = {
             ],
         },
         'image': {
-            'toolbar': ['imageTextAlternative', '|', 'imageStyle:alignLeft', 'imageStyle:alignCenter', 'imageStyle:alignRight'],
+            'toolbar': [
+                'imageTextAlternative',
+                '|',
+                'imageStyle:alignLeft',
+                'imageStyle:alignCenter',
+                'imageStyle:alignRight',
+            ],
         },
         'height': 420,
     },
 }
 
-CKEDITOR_5_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+CKEDITOR_5_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 
 # Easy Thumbnails
 THUMBNAIL_ALIASES = {

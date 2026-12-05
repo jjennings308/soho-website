@@ -19,39 +19,46 @@ from apps.menu.models import (
 class HomePromoGridTests(TestCase):
     def setUp(self):
         self.menu = Menu.objects.create(
-            title='Happy Hour', slug='happy-hour', menu_type='promo',
+            title='Happy Hour',
+            slug='happy-hour',
+            menu_type='promo',
             homepage_slot='slot_1',
         )
         self.category = MenuCategory.objects.create(
-            name='Happy Hour Drinks', slug='happy-hour-drinks',
+            name='Happy Hour Drinks',
+            slug='happy-hour-drinks',
             display_name='From the Bar',
         )
         MenuCategoryAssignment.objects.create(menu=self.menu, category=self.category)
 
         self.drafts = MenuSubCategory.objects.create(
-            category=self.category, name='Half-Price Drafts for Happy Hour',
-            display_name='Half-Price Drafts', slug='half-price-drafts', order=0,
+            category=self.category,
+            name='Half-Price Drafts for Happy Hour',
+            display_name='Half-Price Drafts',
+            slug='half-price-drafts',
+            order=0,
         )
         self.well_spirits = MenuSubCategory.objects.create(
-            category=self.category, name='Half-Price Well Spirits for Happy Hour',
-            display_name='Half-Price Well Spirits', slug='half-price-well-spirits',
+            category=self.category,
+            name='Half-Price Well Spirits for Happy Hour',
+            display_name='Half-Price Well Spirits',
+            slug='half-price-well-spirits',
             order=1,
         )
-        self.draft_items = [
-            self.make_item('Draft', number, self.drafts) for number in range(6)
-        ]
-        self.well_items = [
-            self.make_item('Well', number, self.well_spirits) for number in range(6)
-        ]
+        self.draft_items = [self.make_item('Draft', number, self.drafts) for number in range(6)]
+        self.well_items = [self.make_item('Well', number, self.well_spirits) for number in range(6)]
 
     def make_item(self, prefix, number, subcategory):
         item = MenuItem.objects.create(
-            name=f'{prefix} {number}', slug=f'{prefix.lower()}-{number}',
+            name=f'{prefix} {number}',
+            slug=f'{prefix.lower()}-{number}',
             price=Decimal('5.00'),
         )
         return MenuItemCategoryAssignment.objects.create(
-            menu_item=item, category=self.category,
-            subcategory=subcategory, order=number,
+            menu_item=item,
+            category=self.category,
+            subcategory=subcategory,
+            order=number,
         )
 
     def grid_assignments(self):
@@ -68,10 +75,16 @@ class HomePromoGridTests(TestCase):
 
     def test_grid_uses_at_most_three_subcategories(self):
         extra_1 = MenuSubCategory.objects.create(
-            category=self.category, name='Extra One', slug='extra-one', order=2,
+            category=self.category,
+            name='Extra One',
+            slug='extra-one',
+            order=2,
         )
         extra_2 = MenuSubCategory.objects.create(
-            category=self.category, name='Extra Two', slug='extra-two', order=3,
+            category=self.category,
+            name='Extra Two',
+            slug='extra-two',
+            order=3,
         )
         for subcategory in (extra_1, extra_2):
             for number in range(3):
@@ -119,8 +132,8 @@ class HomePromoGridTests(TestCase):
 
         plain = [assignment for assignment in assignments if assignment.subcategory_id is None]
         boxed = [assignment for assignment in assignments if assignment.subcategory_id]
-        self.assertEqual(len(plain), 7)          # 9 slots − 2 boxes
-        self.assertEqual(len(boxed), 12)         # both boxes, all their items
+        self.assertEqual(len(plain), 7)  # 9 slots − 2 boxes
+        self.assertEqual(len(boxed), 12)  # both boxes, all their items
 
     def test_featured_card_shows_subcategory_above_item_name(self):
         assignment = self.draft_items[0]

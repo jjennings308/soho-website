@@ -9,7 +9,8 @@ from apps.menu.importers import KIND_ORDER, ImportRefused, apply, parse, read_cs
 class Command(BaseCommand):
     help = (
         'Import one menu CSV. Without --apply this is a dry run that prints '
-        'what would change. Kinds, in dependency order: ' + ', '.join(KIND_ORDER)
+        'what would change. Kinds, in dependency order: '
+        + ', '.join(KIND_ORDER)
         + f'; or {whole_menu.KIND} for the one-sheet whole menu.'
     )
 
@@ -33,8 +34,9 @@ class Command(BaseCommand):
                 self._report(exc.result)
                 raise CommandError('Nothing was saved — fix the errors above and run again.')
             self._report(result)
-            self.stdout.write(self.style.SUCCESS(
-                f"Saved: {result.count('new')} new, {result.count('update')} updated."))
+            self.stdout.write(
+                self.style.SUCCESS(f'Saved: {result.count("new")} new, {result.count("update")} updated.')
+            )
             return
 
         result = parse(kind, text)
@@ -51,8 +53,9 @@ class Command(BaseCommand):
                 self._report_sheet(exc.result)
                 raise CommandError('Nothing was saved — fix the errors above and run again.')
             self._report_sheet(result)
-            self.stdout.write(self.style.SUCCESS(
-                f"Saved: {result.count('new')} new, {result.count('update')} updated."))
+            self.stdout.write(
+                self.style.SUCCESS(f'Saved: {result.count("new")} new, {result.count("update")} updated.')
+            )
             return
         result = whole_menu.parse_sheet(text)
         self._report_sheet(result)
@@ -70,8 +73,9 @@ class Command(BaseCommand):
             self.stdout.write(self.style.MIGRATE_HEADING(f'— {stage.kind} —'))
             self._report(stage.result, sheet=True)
         if result.stopped_at:
-            self.stdout.write(self.style.ERROR(
-                f'Stopped at {result.stopped_at}: later parts of the sheet were not checked.'))
+            self.stdout.write(
+                self.style.ERROR(f'Stopped at {result.stopped_at}: later parts of the sheet were not checked.')
+            )
 
     def _report(self, result, sheet=False):
         for err in result.errors:
@@ -80,7 +84,7 @@ class Command(BaseCommand):
             if row.action == 'unchanged':
                 continue
             style = self.style.ERROR if row.action == 'error' else (lambda s: s)
-            where = f"line {', '.join(map(str, row.sheet_lines))}" if sheet else f'line {row.line:>4}'
+            where = f'line {", ".join(map(str, row.sheet_lines))}' if sheet else f'line {row.line:>4}'
             self.stdout.write(style(f'{where}  {row.action.upper():<8} {row.label}'))
             for col, (old, new) in row.changes.items():
                 if row.action == 'update':
@@ -90,10 +94,11 @@ class Command(BaseCommand):
             for err in row.errors:
                 self.stdout.write(self.style.ERROR(f'            {err}'))
         self.stdout.write(
-            f"{result.kind}: {result.count('new')} new, {result.count('update')} to update, "
-            f"{result.count('unchanged')} unchanged, {result.count('error')} with errors.")
+            f'{result.kind}: {result.count("new")} new, {result.count("update")} to update, '
+            f'{result.count("unchanged")} unchanged, {result.count("error")} with errors.'
+        )
 
 
 def _short(value, limit=60):
     value = (value or '∅').replace('\n', ' ⏎ ')
-    return value if len(value) <= limit else value[:limit - 1] + '…'
+    return value if len(value) <= limit else value[: limit - 1] + '…'

@@ -13,6 +13,7 @@ Values repeated across rows (an item in several categories, a category on
 several menus) must agree; blank cells never conflict. Cell rules are the
 engine's: blank keeps, '-' clears, codes or labels, yes/no.
 """
+
 import csv
 import io
 from dataclasses import dataclass, field
@@ -49,34 +50,64 @@ COLUMN_MAP = {
     'nut_free': ('items', 'is_nut_free'),
     'shown': ('placements', 'is_active'),
 }
-COLUMNS = ['menu', 'menu_type', 'category', 'category_type', 'category_order', 'subcategory', 'item',
-           'price', 'special_price', 'item_order', 'short_description', 'note', 'available',
-           'featured', 'new', 'chef_special', 'seasonal', 'vegan', 'gluten_free', 'dairy_free',
-           'nut_free', 'shown']
+COLUMNS = [
+    'menu',
+    'menu_type',
+    'category',
+    'category_type',
+    'category_order',
+    'subcategory',
+    'item',
+    'price',
+    'special_price',
+    'item_order',
+    'short_description',
+    'note',
+    'available',
+    'featured',
+    'new',
+    'chef_special',
+    'seasonal',
+    'vegan',
+    'gluten_free',
+    'dairy_free',
+    'nut_free',
+    'shown',
+]
 STAGES = ['categories', 'items', 'menus', 'menu_categories', 'placements']
 
-DESCRIPTION = ('Everything on one sheet: one row per item on a menu — creates or updates menus, '
-               'categories, items and placements together.')
+DESCRIPTION = (
+    'Everything on one sheet: one row per item on a menu — creates or updates menus, '
+    'categories, items and placements together.'
+)
 EXAMPLE = {
-    'menu': 'food-menu', 'menu_type': 'food', 'category': 'burgers', 'category_type': 'food',
-    'category_order': '1', 'item': 'classic-burger', 'price': '14.50', 'item_order': '1',
-    'short_description': 'Half-pound patty, cheddar, house sauce', 'available': 'yes', 'shown': 'yes',
+    'menu': 'food-menu',
+    'menu_type': 'food',
+    'category': 'burgers',
+    'category_type': 'food',
+    'category_order': '1',
+    'item': 'classic-burger',
+    'price': '14.50',
+    'item_order': '1',
+    'short_description': 'Half-pound patty, cheddar, house sauce',
+    'available': 'yes',
+    'shown': 'yes',
 }
 
 
 @dataclass
 class Stage:
     kind: str
-    result: object                                   # importers.Result
+    result: object  # importers.Result
     sheet_lines: dict = field(default_factory=dict)  # stage CSV line → [sheet lines]
 
 
 @dataclass
 class SheetResult:
-    errors: list = field(default_factory=list)       # file-level
-    row_errors: dict = field(default_factory=dict)   # sheet line → [messages]
+    errors: list = field(default_factory=list)  # file-level
+    row_errors: dict = field(default_factory=dict)  # sheet line → [messages]
     stages: list = field(default_factory=list)
-    stopped_at: str = ''                             # stage with errors; later stages not checked
+    stopped_at: str = ''  # stage with errors; later stages not checked
 
     @property
     def ok(self):
@@ -93,6 +124,7 @@ class SheetRefused(Exception):
 
 
 # ── Splitting the sheet ──────────────────────────────────────────────────────
+
 
 def _resolve(model, name_field, cell):
     """('existing', obj) / ('new', slug) for a menu, category or item cell; raises CellError."""
@@ -128,9 +160,9 @@ class _StageRows:
 
     def __init__(self, kind):
         self.kind = kind
-        self.rows = {}        # key → {column: value}
-        self.lines = {}       # key → [sheet lines]
-        self.sources = {}     # (key, column) → (sheet line, sheet column)
+        self.rows = {}  # key → {column: value}
+        self.lines = {}  # key → [sheet lines]
+        self.sources = {}  # (key, column) → (sheet line, sheet column)
 
     def add(self, key, values, line, sheet_columns, conflicts):
         row = self.rows.setdefault(key, {})
@@ -141,7 +173,8 @@ class _StageRows:
             if column in row and _canonical(self.kind, column, row[column]) != _canonical(self.kind, column, value):
                 first_line, sheet_col = self.sources[(key, column)]
                 conflicts.setdefault(line, []).append(
-                    f'{sheet_columns.get(column, column)}: "{value}" here but "{row[column]}" on line {first_line}')
+                    f'{sheet_columns.get(column, column)}: "{value}" here but "{row[column]}" on line {first_line}'
+                )
                 continue
             row.setdefault(column, value)
             self.sources.setdefault((key, column), (line, sheet_columns.get(column, column)))
@@ -186,8 +219,11 @@ def _split(csv_text, result):
             continue
         errors = []
         keys = {}
-        for col, model, name_field in (('menu', Menu, 'title'), ('category', MenuCategory, 'name'),
-                                       ('item', MenuItem, 'name')):
+        for col, model, name_field in (
+            ('menu', Menu, 'title'),
+            ('category', MenuCategory, 'name'),
+            ('item', MenuItem, 'name'),
+        ):
             cell = cells.get(col, '')
             if not cell or cell == im.CLEAR:
                 errors.append(f'{col}: required')
@@ -202,7 +238,8 @@ def _split(csv_text, result):
         (menu_slug, menu), (cat_slug, category), (item_slug, item) = keys['menu'], keys['category'], keys['item']
         if menu is None and not cells.get('menu_type'):
             result.row_errors.setdefault(line, []).append(
-                f'menu_type: required to create the new menu "{cells["menu"]}"')
+                f'menu_type: required to create the new menu "{cells["menu"]}"'
+            )
             continue
 
         per_stage = {kind: {} for kind in STAGES}
@@ -218,14 +255,16 @@ def _split(csv_text, result):
         stages['categories'].add(cat_slug, per_stage['categories'], line, names['categories'], conflicts)
         stages['items'].add(item_slug, per_stage['items'], line, names['items'], conflicts)
         stages['menus'].add(menu_slug, per_stage['menus'], line, names['menus'], conflicts)
-        stages['menu_categories'].add((menu_slug, cat_slug), per_stage['menu_categories'], line,
-                                      names['menu_categories'], conflicts)
-        stages['placements'].add((item_slug, cat_slug), per_stage['placements'], line,
-                                 names['placements'], conflicts)
+        stages['menu_categories'].add(
+            (menu_slug, cat_slug), per_stage['menu_categories'], line, names['menu_categories'], conflicts
+        )
+        stages['placements'].add((item_slug, cat_slug), per_stage['placements'], line, names['placements'], conflicts)
 
         if not (menu and category and MenuCategoryAssignment.objects.filter(menu=menu, category=category).exists()):
             new_links['menu_categories'].append((menu_slug, cat_slug, menu))
-        if not (item and category and MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category).exists()):
+        if not (
+            item and category and MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category).exists()
+        ):
             new_links['placements'].append((item_slug, cat_slug, category))
 
     _append_orders(stages, new_links)
@@ -240,7 +279,11 @@ def _append_orders(stages, new_links):
         if row.get('display_order'):
             continue
         if menu_slug not in next_order:
-            existing = MenuCategoryAssignment.objects.filter(menu=menu).aggregate(m=Max('display_order'))['m'] if menu else None
+            existing = (
+                MenuCategoryAssignment.objects.filter(menu=menu).aggregate(m=Max('display_order'))['m']
+                if menu
+                else None
+            )
             next_order[menu_slug] = (existing or 0) + 1
         row['display_order'] = str(next_order[menu_slug])
         next_order[menu_slug] += 1
@@ -250,14 +293,18 @@ def _append_orders(stages, new_links):
         if row.get('order'):
             continue
         if cat_slug not in next_order:
-            existing = (MenuItemCategoryAssignment.objects.filter(category=category).aggregate(m=Max('order'))['m']
-                        if category else None)
+            existing = (
+                MenuItemCategoryAssignment.objects.filter(category=category).aggregate(m=Max('order'))['m']
+                if category
+                else None
+            )
             next_order[cat_slug] = (existing or 0) + 1
         row['order'] = str(next_order[cat_slug])
         next_order[cat_slug] += 1
 
 
 # ── Running the stages ───────────────────────────────────────────────────────
+
 
 def _run(csv_text, keep):
     result = SheetResult()
@@ -298,21 +345,30 @@ def apply_sheet(csv_text):
 
 # ── Export / template ────────────────────────────────────────────────────────
 
+
 def _export_value(kind, column, obj):
     return im.KINDS[kind].by_name[column].export(obj)
 
 
 def export_rows():
     """One row per item placement in each category on each menu, in display order."""
-    links = (MenuCategoryAssignment.objects.select_related('menu', 'category')
-             .order_by('menu__menu_type', 'menu__title', 'display_order', 'category__name'))
+    links = MenuCategoryAssignment.objects.select_related('menu', 'category').order_by(
+        'menu__menu_type', 'menu__title', 'display_order', 'category__name'
+    )
     for link in links:
-        placements = (MenuItemCategoryAssignment.objects.filter(category=link.category)
-                      .select_related('menu_item', 'subcategory')
-                      .order_by('subcategory__order', 'order', 'menu_item__name'))
+        placements = (
+            MenuItemCategoryAssignment.objects.filter(category=link.category)
+            .select_related('menu_item', 'subcategory')
+            .order_by('subcategory__order', 'order', 'menu_item__name')
+        )
         for placement in placements:
-            sources = {'menus': link.menu, 'categories': link.category, 'menu_categories': link,
-                       'items': placement.menu_item, 'placements': placement}
+            sources = {
+                'menus': link.menu,
+                'categories': link.category,
+                'menu_categories': link,
+                'items': placement.menu_item,
+                'placements': placement,
+            }
             row = {'menu': link.menu.slug, 'category': link.category.slug, 'item': placement.menu_item.slug}
             for sheet_col, (kind, column) in COLUMN_MAP.items():
                 row[sheet_col] = _export_value(kind, column, sources[kind])

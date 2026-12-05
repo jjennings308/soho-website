@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import Count, Max, Prefetch
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.text import slugify
@@ -19,23 +19,44 @@ from django.views import View
 
 from apps.core.hours import OpeningWeek
 from apps.core.models import ColorScheme, EventInquiry, OpeningHours, Review, SitePopup, SiteSettings
+from apps.events import importers as event_importers
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.members.models import Newsletter, SoHoMember
 from apps.members.newsletter import send_newsletter
-from apps.events import importers as event_importers
 from apps.menu import importers as menu_importers
 from apps.menu import whole_menu
 from apps.menu.models import (
-    CategoryOptionGroup, Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment,
-    OptionChoice, OptionGroup,
+    CategoryOptionGroup,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemCategoryAssignment,
+    OptionChoice,
+    OptionGroup,
 )
 
 from .forms import (
-    AddonFormSet, CategoryForm, ColorSchemeForm, EventForm, OptionChoiceFormSet, OptionGroupForm,
-    OptionGroupNewForm, MediaItemEditForm, MediaItemUploadForm, MenuCategoryAddForm,
-    MenuCategoryNewForm, MenuForm, MenuItemForm,
-    NewsletterForm, OpeningHoursFormSet, PlacementAddForm, PlacementForm, PopupForm, SiteSettingsForm,
+    AddonFormSet,
+    CategoryForm,
+    ColorSchemeForm,
+    EventForm,
+    MediaItemEditForm,
+    MediaItemUploadForm,
+    MenuCategoryAddForm,
+    MenuCategoryNewForm,
+    MenuForm,
+    MenuItemForm,
+    NewsletterForm,
+    OpeningHoursFormSet,
+    OptionChoiceFormSet,
+    OptionGroupForm,
+    OptionGroupNewForm,
+    PlacementAddForm,
+    PlacementForm,
+    PopupForm,
+    SiteSettingsForm,
     VariationFormSet,
 )
 from .help import TOPICS
@@ -49,7 +70,9 @@ def _safe_next(request, *candidates, default):
     """
     for url in candidates:
         if url and url_has_allowed_host_and_scheme(
-            url, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+            url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
         ):
             return url
     return default
@@ -71,6 +94,7 @@ class StaffRequiredMixin(LoginRequiredMixin):
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 
+
 class StaffLoginView(LoginView):
     template_name = 'staff/login.html'
     redirect_authenticated_user = True
@@ -84,6 +108,7 @@ class StaffLogoutView(LogoutView):
 
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
+
 
 def _with_freshness_badge(menu):
     """Dashboard row for a menu: green ≤7 days since update, gold ≤14, red after."""
@@ -103,11 +128,9 @@ class DashboardView(StaffRequiredMixin, View):
     def get(self, request):
         menu_mode = EventDay.get_current_menu_mode()
         today_events = EventDay.get_todays_events()
-        upcoming = (
-            EventDay.objects
-            .filter(date__gt=timezone.localdate(), is_active=True)
-            .order_by('date', 'game_time')[:5]
-        )
+        upcoming = EventDay.objects.filter(date__gt=timezone.localdate(), is_active=True).order_by(
+            'date', 'game_time'
+        )[:5]
         site = SiteSettings.load()
         subscriber_count = SoHoMember.objects.filter(is_active=True, is_email_subscribed=True).count()
         draft_count = Newsletter.objects.filter(sent_at__isnull=True).count()
@@ -119,26 +142,30 @@ class DashboardView(StaffRequiredMixin, View):
             for m in Menu.objects.filter(menu_type='promo').select_related('color_scheme').order_by('title')
         ]
         specials_menus = [
-            _with_freshness_badge(m)
-            for m in Menu.objects.filter(menu_type='weekly_specials').order_by('-valid_from')
+            _with_freshness_badge(m) for m in Menu.objects.filter(menu_type='weekly_specials').order_by('-valid_from')
         ]
 
-        return render(request, 'staff/dashboard.html', {
-            'menu_mode': menu_mode,
-            'today_events': today_events,
-            'upcoming': upcoming,
-            'site': site,
-            'subscriber_count': subscriber_count,
-            'draft_count': draft_count,
-            'unpublished_count': unpublished_count,
-            'new_inquiry_count': new_inquiry_count,
-            'active_popup': active_popup,
-            'promo_menus': promo_menus,
-            'specials_menus': specials_menus,
-        })
+        return render(
+            request,
+            'staff/dashboard.html',
+            {
+                'menu_mode': menu_mode,
+                'today_events': today_events,
+                'upcoming': upcoming,
+                'site': site,
+                'subscriber_count': subscriber_count,
+                'draft_count': draft_count,
+                'unpublished_count': unpublished_count,
+                'new_inquiry_count': new_inquiry_count,
+                'active_popup': active_popup,
+                'promo_menus': promo_menus,
+                'specials_menus': specials_menus,
+            },
+        )
 
 
 # ── Menu Mode ─────────────────────────────────────────────────────────────────
+
 
 class MenuModeView(StaffRequiredMixin, View):
     staff_access = STAFF
@@ -146,10 +173,14 @@ class MenuModeView(StaffRequiredMixin, View):
     def get(self, request):
         site = SiteSettings.load()
         menu_mode = EventDay.get_current_menu_mode()
-        return render(request, 'staff/menu_mode.html', {
-            'site': site,
-            'menu_mode': menu_mode,
-        })
+        return render(
+            request,
+            'staff/menu_mode.html',
+            {
+                'site': site,
+                'menu_mode': menu_mode,
+            },
+        )
 
     def post(self, request):
         site = SiteSettings.load()
@@ -169,15 +200,21 @@ class MenuModeView(StaffRequiredMixin, View):
 
 # ── Opening hours ─────────────────────────────────────────────────────────────
 
+
 class OpeningHoursView(StaffRequiredMixin, View):
     """The weekly hours — the one place the site's hours are set (docs/architecture/README.md *Opening hours*)."""
+
     staff_access = STAFF
 
     def render_page(self, request, formset):
-        return render(request, 'staff/hours.html', {
-            'formset': formset,
-            'week': OpeningWeek.load(),
-        })
+        return render(
+            request,
+            'staff/hours.html',
+            {
+                'formset': formset,
+                'week': OpeningWeek.load(),
+            },
+        )
 
     def get(self, request):
         formset = OpeningHoursFormSet(
@@ -198,24 +235,21 @@ class OpeningHoursView(StaffRequiredMixin, View):
 
 # ── Events ────────────────────────────────────────────────────────────────────
 
+
 class EventListView(StaffRequiredMixin, View):
     staff_access = STAFF
 
     def get(self, request):
-        upcoming = (
-            EventDay.objects
-            .filter(date__gt=timezone.localdate())
-            .order_by('date', 'game_time')
+        upcoming = EventDay.objects.filter(date__gt=timezone.localdate()).order_by('date', 'game_time')
+        past = EventDay.objects.filter(date__lt=timezone.localdate()).order_by('-date', 'game_time')[:20]
+        return render(
+            request,
+            'staff/events/list.html',
+            {
+                'upcoming': upcoming,
+                'past': past,
+            },
         )
-        past = (
-            EventDay.objects
-            .filter(date__lt=timezone.localdate())
-            .order_by('-date', 'game_time')[:20]
-        )
-        return render(request, 'staff/events/list.html', {
-            'upcoming': upcoming,
-            'past': past,
-        })
 
 
 class EventAddView(StaffRequiredMixin, View):
@@ -233,11 +267,15 @@ class EventAddView(StaffRequiredMixin, View):
 class EventEditView(StaffRequiredMixin, View):
     def get(self, request, pk):
         event = get_object_or_404(EventDay, pk=pk)
-        return render(request, 'staff/events/form.html', {
-            'form': EventForm(instance=event),
-            'event': event,
-            'title': 'Edit Event',
-        })
+        return render(
+            request,
+            'staff/events/form.html',
+            {
+                'form': EventForm(instance=event),
+                'event': event,
+                'title': 'Edit Event',
+            },
+        )
 
     def post(self, request, pk):
         event = get_object_or_404(EventDay, pk=pk)
@@ -245,11 +283,15 @@ class EventEditView(StaffRequiredMixin, View):
         if form.is_valid():
             form.save()
             return redirect('staff:events')
-        return render(request, 'staff/events/form.html', {
-            'form': form,
-            'event': event,
-            'title': 'Edit Event',
-        })
+        return render(
+            request,
+            'staff/events/form.html',
+            {
+                'form': form,
+                'event': event,
+                'title': 'Edit Event',
+            },
+        )
 
 
 class EventToggleView(StaffRequiredMixin, View):
@@ -278,8 +320,8 @@ class MediaLibraryView(StaffRequiredMixin, View):
 
         # Filters
         category_slug = request.GET.get('category', '')
-        pub_filter    = request.GET.get('pub', '')
-        search        = request.GET.get('q', '').strip()
+        pub_filter = request.GET.get('pub', '')
+        search = request.GET.get('q', '').strip()
 
         if category_slug == 'none':
             qs = qs.filter(category__isnull=True)
@@ -299,23 +341,27 @@ class MediaLibraryView(StaffRequiredMixin, View):
             page = max(1, int(request.GET.get('page', 1)))
         except (ValueError, TypeError):
             page = 1
-        total   = qs.count()
-        offset  = (page - 1) * MEDIA_PAGE_SIZE
-        items   = qs[offset: offset + MEDIA_PAGE_SIZE]
-        pages   = max(1, (total + MEDIA_PAGE_SIZE - 1) // MEDIA_PAGE_SIZE)
+        total = qs.count()
+        offset = (page - 1) * MEDIA_PAGE_SIZE
+        items = qs[offset : offset + MEDIA_PAGE_SIZE]
+        pages = max(1, (total + MEDIA_PAGE_SIZE - 1) // MEDIA_PAGE_SIZE)
 
         categories = MediaCategory.objects.order_by('display_order', 'name')
 
-        return render(request, 'staff/media/list.html', {
-            'items':         items,
-            'categories':    categories,
-            'category_slug': category_slug,
-            'pub_filter':    pub_filter,
-            'search':        search,
-            'page':          page,
-            'pages':         pages,
-            'total':         total,
-        })
+        return render(
+            request,
+            'staff/media/list.html',
+            {
+                'items': items,
+                'categories': categories,
+                'category_slug': category_slug,
+                'pub_filter': pub_filter,
+                'search': search,
+                'page': page,
+                'pages': pages,
+                'total': total,
+            },
+        )
 
 
 class MediaUploadView(StaffRequiredMixin, View):
@@ -326,10 +372,10 @@ class MediaUploadView(StaffRequiredMixin, View):
         form = MediaItemUploadForm(request.POST, request.FILES)
         if form.is_valid():
             item = form.save(commit=False)
-            item.owner_type   = 'staff'
-            item.media_type   = 'image'
-            item.is_approved  = True
-            item.uploaded_by  = request.user
+            item.owner_type = 'staff'
+            item.media_type = 'image'
+            item.is_approved = True
+            item.uploaded_by = request.user
             item.save()
             messages.success(request, f'"{item.name}" uploaded successfully.')
             return redirect('staff:media_library')
@@ -340,7 +386,7 @@ class MediaImportView(StaffRequiredMixin, View):
     def post(self, request):
         out = StringIO()
         call_command('import_media_files', stdout=out)
-        lines = [l for l in out.getvalue().strip().splitlines() if l.strip()]
+        lines = [line for line in out.getvalue().strip().splitlines() if line.strip()]
         messages.success(request, lines[-1] if lines else 'Import complete.')
         return redirect('staff:media_library')
 
@@ -351,8 +397,9 @@ class MediaToggleView(StaffRequiredMixin, View):
         item.is_published = not item.is_published
         item.save(update_fields=['is_published'])
         # Return to the same page the user was on
-        next_url = _safe_next(request, request.POST.get('next'), request.META.get('HTTP_REFERER'),
-                              default=reverse('staff:media_library'))
+        next_url = _safe_next(
+            request, request.POST.get('next'), request.META.get('HTTP_REFERER'), default=reverse('staff:media_library')
+        )
         return redirect(next_url)
 
 
@@ -360,6 +407,7 @@ class MediaDeleteView(StaffRequiredMixin, View):
     def post(self, request, pk):
         from django.conf import settings
         from django.db.models import ProtectedError
+
         item = get_object_or_404(MediaItem, pk=pk, owner_type='staff')
         try:
             # Move file to deleted archive before removing the DB record.
@@ -374,20 +422,16 @@ class MediaDeleteView(StaffRequiredMixin, View):
                     dest = deleted_dir / src.name
                     # Avoid overwriting a file with the same name
                     if dest.exists():
-                        dest = deleted_dir / f"{src.stem}_{item.pk}{src.suffix}"
+                        dest = deleted_dir / f'{src.stem}_{item.pk}{src.suffix}'
                     shutil.move(str(src), str(dest))
             item.delete()
             messages.success(request, f'"{item.name}" moved to deleted archive and removed from library.')
         except ProtectedError as exc:
             # Build a human-readable list of what's referencing this item
-            refs = ', '.join(
-                f"{obj._meta.verbose_name} #{obj.pk}"
-                for obj in list(exc.protected_objects)[:5]
-            )
+            refs = ', '.join(f'{obj._meta.verbose_name} #{obj.pk}' for obj in list(exc.protected_objects)[:5])
             messages.error(
                 request,
-                f'Cannot delete "{item.name}" — it is used by: {refs}. '
-                'Remove those assignments first, then delete.'
+                f'Cannot delete "{item.name}" — it is used by: {refs}. Remove those assignments first, then delete.',
             )
         next_url = _safe_next(request, request.POST.get('next'), default=reverse('staff:media_library'))
         return redirect(next_url)
@@ -415,6 +459,7 @@ class MediaEditView(StaffRequiredMixin, View):
 
 # ── Newsletter ────────────────────────────────────────────────────────────────
 
+
 class NewsletterListView(StaffRequiredMixin, View):
     def get(self, request):
         newsletters = Newsletter.objects.order_by('-created_at')
@@ -437,20 +482,28 @@ class NewsletterDetailView(StaffRequiredMixin, View):
     def get(self, request, pk):
         newsletter = get_object_or_404(Newsletter, pk=pk)
         subscriber_count = SoHoMember.objects.filter(is_active=True, is_email_subscribed=True).count()
-        return render(request, 'staff/newsletter/detail.html', {
-            'newsletter': newsletter,
-            'subscriber_count': subscriber_count,
-        })
+        return render(
+            request,
+            'staff/newsletter/detail.html',
+            {
+                'newsletter': newsletter,
+                'subscriber_count': subscriber_count,
+            },
+        )
 
 
 class NewsletterEditView(StaffRequiredMixin, View):
     def get(self, request, pk):
         newsletter = get_object_or_404(Newsletter, pk=pk, sent_at__isnull=True)
-        return render(request, 'staff/newsletter/compose.html', {
-            'form': NewsletterForm(instance=newsletter),
-            'newsletter': newsletter,
-            'title': 'Edit Draft',
-        })
+        return render(
+            request,
+            'staff/newsletter/compose.html',
+            {
+                'form': NewsletterForm(instance=newsletter),
+                'newsletter': newsletter,
+                'title': 'Edit Draft',
+            },
+        )
 
     def post(self, request, pk):
         newsletter = get_object_or_404(Newsletter, pk=pk, sent_at__isnull=True)
@@ -458,11 +511,15 @@ class NewsletterEditView(StaffRequiredMixin, View):
         if form.is_valid():
             form.save()
             return redirect('staff:newsletter_detail', pk=newsletter.pk)
-        return render(request, 'staff/newsletter/compose.html', {
-            'form': form,
-            'newsletter': newsletter,
-            'title': 'Edit Draft',
-        })
+        return render(
+            request,
+            'staff/newsletter/compose.html',
+            {
+                'form': form,
+                'newsletter': newsletter,
+                'title': 'Edit Draft',
+            },
+        )
 
 
 class NewsletterSendView(StaffRequiredMixin, View):
@@ -474,8 +531,11 @@ class NewsletterSendView(StaffRequiredMixin, View):
         elif result.sent == 0 and result.failed == 0:
             messages.warning(request, 'There are no active subscribers — nothing was sent.')
         elif result.sent == 0:
-            messages.error(request, 'Sending failed for every subscriber — the newsletter is still a draft. '
-                                    'Check the mail settings and try again.')
+            messages.error(
+                request,
+                'Sending failed for every subscriber — the newsletter is still a draft. '
+                'Check the mail settings and try again.',
+            )
         elif result.failed:
             messages.warning(request, f'Sent to {result.sent} subscriber(s); {result.failed} failed (see error log).')
         else:
@@ -502,6 +562,7 @@ class NewsletterDeleteView(StaffRequiredMixin, View):
 
 # ── Event Inquiries ───────────────────────────────────────────────────────────
 
+
 class InquiryListView(StaffRequiredMixin, View):
     def get(self, request):
         status_filter = request.GET.get('status', '')
@@ -515,11 +576,15 @@ class InquiryListView(StaffRequiredMixin, View):
             'closed': EventInquiry.objects.filter(status='closed').count(),
             'spam': EventInquiry.objects.filter(status='spam').count(),
         }
-        return render(request, 'staff/inquiries/list.html', {
-            'inquiries': qs,
-            'status_filter': status_filter,
-            'counts': counts,
-        })
+        return render(
+            request,
+            'staff/inquiries/list.html',
+            {
+                'inquiries': qs,
+                'status_filter': status_filter,
+                'counts': counts,
+            },
+        )
 
 
 class InquiryStatusView(StaffRequiredMixin, View):
@@ -541,15 +606,20 @@ class InquiryDeleteView(StaffRequiredMixin, View):
 
 # ── Popups ────────────────────────────────────────────────────────────────────
 
+
 class StaffSettingsView(StaffRequiredMixin, View):
     staff_access = SUPERUSER
 
     def get(self, request):
         site = SiteSettings.load()
-        return render(request, 'staff/settings.html', {
-            'form': SiteSettingsForm(instance=site),
-            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
-        })
+        return render(
+            request,
+            'staff/settings.html',
+            {
+                'form': SiteSettingsForm(instance=site),
+                'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
+            },
+        )
 
     def post(self, request):
         site = SiteSettings.load()
@@ -558,17 +628,23 @@ class StaffSettingsView(StaffRequiredMixin, View):
             form.save()
             messages.success(request, 'Settings saved.')
             return redirect('staff:settings')
-        return render(request, 'staff/settings.html', {
-            'form': form,
-            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
-        })
+        return render(
+            request,
+            'staff/settings.html',
+            {
+                'form': form,
+                'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
+            },
+        )
 
 
 class ColorSchemeAddView(StaffRequiredMixin, View):
     staff_access = SUPERUSER
 
     def get(self, request):
-        return render(request, 'staff/color_scheme_form.html', {'form': ColorSchemeForm(), 'title': 'Add Color Scheme'})
+        return render(
+            request, 'staff/color_scheme_form.html', {'form': ColorSchemeForm(), 'title': 'Add Color Scheme'}
+        )
 
     def post(self, request):
         form = ColorSchemeForm(request.POST)
@@ -583,7 +659,11 @@ class ColorSchemeEditView(StaffRequiredMixin, View):
 
     def get(self, request, pk):
         scheme = get_object_or_404(ColorScheme, pk=pk)
-        return render(request, 'staff/color_scheme_form.html', {'form': ColorSchemeForm(instance=scheme), 'scheme': scheme, 'title': f'Edit — {scheme.name}'})
+        return render(
+            request,
+            'staff/color_scheme_form.html',
+            {'form': ColorSchemeForm(instance=scheme), 'scheme': scheme, 'title': f'Edit — {scheme.name}'},
+        )
 
     def post(self, request, pk):
         scheme = get_object_or_404(ColorScheme, pk=pk)
@@ -591,7 +671,9 @@ class ColorSchemeEditView(StaffRequiredMixin, View):
         if form.is_valid():
             form.save()
             return redirect('staff:settings')
-        return render(request, 'staff/color_scheme_form.html', {'form': form, 'scheme': scheme, 'title': f'Edit — {scheme.name}'})
+        return render(
+            request, 'staff/color_scheme_form.html', {'form': form, 'scheme': scheme, 'title': f'Edit — {scheme.name}'}
+        )
 
 
 class ColorSchemeDeleteView(StaffRequiredMixin, View):
@@ -610,7 +692,11 @@ class PopupListView(StaffRequiredMixin, View):
 
 class PopupAddView(StaffRequiredMixin, View):
     def _ctx(self, form):
-        return {'form': form, 'title': 'Add Popup', 'color_schemes': ColorScheme.objects.order_by('-is_default', 'name')}
+        return {
+            'form': form,
+            'title': 'Add Popup',
+            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
+        }
 
     def get(self, request):
         return render(request, 'staff/popup/form.html', self._ctx(PopupForm()))
@@ -625,7 +711,12 @@ class PopupAddView(StaffRequiredMixin, View):
 
 class PopupEditView(StaffRequiredMixin, View):
     def _ctx(self, form, popup):
-        return {'form': form, 'popup': popup, 'title': 'Edit Popup', 'color_schemes': ColorScheme.objects.order_by('-is_default', 'name')}
+        return {
+            'form': form,
+            'popup': popup,
+            'title': 'Edit Popup',
+            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
+        }
 
     def get(self, request, pk):
         popup = get_object_or_404(SitePopup, pk=pk)
@@ -686,32 +777,57 @@ def _csv_download(text, filename):
 
 class MenuImportView(StaffRequiredMixin, View):
     """Choose a kind and upload a CSV; it waits in the session for the preview."""
+
     staff_access = MANAGER
 
     def _render(self, request, error=None, selected=''):
-        kinds = [{
-            'name': whole_menu.KIND, 'step': 0, 'label': 'Whole menu',
-            'description': whole_menu.DESCRIPTION,
-            'columns': [(c, whole_menu.EXAMPLE.get(c, '')) for c in whole_menu.COLUMNS],
-        }] + [{
-            'name': k, 'step': n, 'label': f'{n}. {k}',
-            'description': menu_importers.KIND_DESCRIPTIONS[k],
-            'columns': [(c.name, menu_importers.KIND_EXAMPLES[k].get(c.name, ''))
-                        for c in menu_importers.KINDS[k].columns],
-        } for n, k in enumerate(menu_importers.KIND_ORDER, start=1)] + [{
-            'name': event_importers.NAME, 'step': 0, 'label': event_importers.LABEL,
-            'description': event_importers.DESCRIPTION,
-            'columns': [(c.name, event_importers.KIND.example.get(c.name, ''))
-                        for c in event_importers.KIND.columns],
-        }]
+        kinds = (
+            [
+                {
+                    'name': whole_menu.KIND,
+                    'step': 0,
+                    'label': 'Whole menu',
+                    'description': whole_menu.DESCRIPTION,
+                    'columns': [(c, whole_menu.EXAMPLE.get(c, '')) for c in whole_menu.COLUMNS],
+                }
+            ]
+            + [
+                {
+                    'name': k,
+                    'step': n,
+                    'label': f'{n}. {k}',
+                    'description': menu_importers.KIND_DESCRIPTIONS[k],
+                    'columns': [
+                        (c.name, menu_importers.KIND_EXAMPLES[k].get(c.name, ''))
+                        for c in menu_importers.KINDS[k].columns
+                    ],
+                }
+                for n, k in enumerate(menu_importers.KIND_ORDER, start=1)
+            ]
+            + [
+                {
+                    'name': event_importers.NAME,
+                    'step': 0,
+                    'label': event_importers.LABEL,
+                    'description': event_importers.DESCRIPTION,
+                    'columns': [
+                        (c.name, event_importers.KIND.example.get(c.name, '')) for c in event_importers.KIND.columns
+                    ],
+                }
+            ]
+        )
         if selected not in {k['name'] for k in kinds}:
             selected = whole_menu.KIND
-        return render(request, 'staff/menu_import/upload.html', {
-            'kinds': kinds,
-            'error': error,
-            'selected': selected,
-            'pending': request.session.get(MENU_IMPORT_SESSION_KEY),
-        })
+        return render(
+            request,
+            'staff/menu_import/upload.html',
+            {
+                'kinds': kinds,
+                'error': error,
+                'selected': selected,
+                'pending': request.session.get(MENU_IMPORT_SESSION_KEY),
+            },
+        )
 
     def get(self, request):
         return self._render(request, selected=request.GET.get('kind', ''))
@@ -732,27 +848,41 @@ class MenuImportView(StaffRequiredMixin, View):
 
 class MenuImportPreviewView(StaffRequiredMixin, View):
     """Show what the upload would change; Confirm saves it all, or nothing."""
+
     staff_access = MANAGER
 
     def _render(self, request, pending, result):
         if pending['kind'] == whole_menu.KIND:
-            return render(request, 'staff/menu_import/preview_sheet.html', {
+            return render(
+                request,
+                'staff/menu_import/preview_sheet.html',
+                {
+                    'pending': pending,
+                    'result': result,
+                    'stages': [
+                        {
+                            'kind': s.kind,
+                            'result': s.result,
+                            'rows': [r for r in s.result.rows if r.action != 'unchanged'],
+                            'counts': {a: s.result.count(a) for a in ('new', 'update', 'unchanged', 'error')},
+                        }
+                        for s in result.stages
+                    ],
+                    'row_errors': sorted(result.row_errors.items()),
+                    'counts': {a: result.count(a) for a in ('new', 'update', 'unchanged', 'error')},
+                },
+            )
+        rows = [r for r in result.rows if r.action != 'unchanged']
+        return render(
+            request,
+            'staff/menu_import/preview.html',
+            {
                 'pending': pending,
                 'result': result,
-                'stages': [{'kind': s.kind, 'result': s.result,
-                            'rows': [r for r in s.result.rows if r.action != 'unchanged'],
-                            'counts': {a: s.result.count(a) for a in ('new', 'update', 'unchanged', 'error')}}
-                           for s in result.stages],
-                'row_errors': sorted(result.row_errors.items()),
+                'rows': rows,
                 'counts': {a: result.count(a) for a in ('new', 'update', 'unchanged', 'error')},
-            })
-        rows = [r for r in result.rows if r.action != 'unchanged']
-        return render(request, 'staff/menu_import/preview.html', {
-            'pending': pending,
-            'result': result,
-            'rows': rows,
-            'counts': {a: result.count(a) for a in ('new', 'update', 'unchanged', 'error')},
-        })
+            },
+        )
 
     def get(self, request):
         pending = request.session.get(MENU_IMPORT_SESSION_KEY)
@@ -781,8 +911,8 @@ class MenuImportPreviewView(StaffRequiredMixin, View):
         request.session.pop(MENU_IMPORT_SESSION_KEY, None)
         messages.success(
             request,
-            f"Imported {pending['filename']}: {result.count('new')} added, "
-            f"{result.count('update')} updated, {result.count('unchanged')} unchanged.",
+            f'Imported {pending["filename"]}: {result.count("new")} added, '
+            f'{result.count("update")} updated, {result.count("unchanged")} unchanged.',
         )
         if pending['kind'] == event_importers.NAME:
             return redirect('staff:events')
@@ -794,7 +924,9 @@ class MenuImportTemplateView(StaffRequiredMixin, View):
 
     def get(self, request, kind):
         kind = _menu_kind_or_404(kind)
-        text = whole_menu.template_csv() if kind == whole_menu.KIND else menu_importers.template_csv(_engine_kind(kind))
+        text = (
+            whole_menu.template_csv() if kind == whole_menu.KIND else menu_importers.template_csv(_engine_kind(kind))
+        )
         return _csv_download(text, f'{kind}-template.csv')
 
 
@@ -809,6 +941,7 @@ class MenuExportView(StaffRequiredMixin, View):
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 
+
 class StaffHelpView(StaffRequiredMixin, View):
     staff_access = STAFF
 
@@ -818,62 +951,72 @@ class StaffHelpView(StaffRequiredMixin, View):
             for topic_id, title, level in TOPICS
             if has_access(request.user, level, 'GET')  # topics for pages this user can open
         ]
-        return render(request, 'staff/help.html', {
-            'topics': topics,
-            'visible': {t['id'] for t in topics},
-        })
+        return render(
+            request,
+            'staff/help.html',
+            {
+                'topics': topics,
+                'visible': {t['id'] for t in topics},
+            },
+        )
 
 
 # ── Color Reference ───────────────────────────────────────────────────────────
+
 
 class ColorReferenceView(StaffRequiredMixin, View):
     staff_access = STAFF
 
     def get(self, request):
         backgrounds = [
-            {'var': '--color-bg-primary',           'label': 'Page background'},
-            {'var': '--color-bg-secondary',          'label': 'Cards / panels'},
-            {'var': '--color-bg-tertiary',           'label': 'Section backgrounds'},
-            {'var': '--color-bg-accent',             'label': 'CTA / buttons'},
-            {'var': '--color-bg-surface-light',      'label': 'Light surface'},
-            {'var': '--color-bg-surface-light-raised','label': 'Light surface raised'},
-            {'var': '--color-footer-bg',             'label': 'Footer background'},
+            {'var': '--color-bg-primary', 'label': 'Page background'},
+            {'var': '--color-bg-secondary', 'label': 'Cards / panels'},
+            {'var': '--color-bg-tertiary', 'label': 'Section backgrounds'},
+            {'var': '--color-bg-accent', 'label': 'CTA / buttons'},
+            {'var': '--color-bg-surface-light', 'label': 'Light surface'},
+            {'var': '--color-bg-surface-light-raised', 'label': 'Light surface raised'},
+            {'var': '--color-footer-bg', 'label': 'Footer background'},
         ]
         texts = [
-            {'var': '--color-text-primary',   'label': 'Main body text'},
+            {'var': '--color-text-primary', 'label': 'Main body text'},
             {'var': '--color-text-secondary', 'label': 'Supporting text'},
-            {'var': '--color-text-tertiary',  'label': 'Text on light bg'},
-            {'var': '--color-text-accent',    'label': 'Links / prices'},
-            {'var': '--color-text-heading',   'label': 'Headings'},
-            {'var': '--color-footer-text',    'label': 'Footer primary'},
-            {'var': '--color-footer-muted',   'label': 'Footer muted'},
-            {'var': '--color-footer-subtle',  'label': 'Footer subtle'},
+            {'var': '--color-text-tertiary', 'label': 'Text on light bg'},
+            {'var': '--color-text-accent', 'label': 'Links / prices'},
+            {'var': '--color-text-heading', 'label': 'Headings'},
+            {'var': '--color-footer-text', 'label': 'Footer primary'},
+            {'var': '--color-footer-muted', 'label': 'Footer muted'},
+            {'var': '--color-footer-subtle', 'label': 'Footer subtle'},
         ]
         golds = [
-            {'var': '--color-gold-primary',  'label': 'Sandy gold (brand)'},
-            {'var': '--color-gold-bright',   'label': 'Gold bright / hover'},
-            {'var': '--color-gold-deep',     'label': 'Gold deep / borders'},
-            {'var': '--color-gold-light',    'label': 'Gold light / tint'},
-            {'var': '--color-accent-red',       'label': 'Brand red'},
-            {'var': '--color-accent-red-deep',  'label': 'Red deep / hover'},
+            {'var': '--color-gold-primary', 'label': 'Sandy gold (brand)'},
+            {'var': '--color-gold-bright', 'label': 'Gold bright / hover'},
+            {'var': '--color-gold-deep', 'label': 'Gold deep / borders'},
+            {'var': '--color-gold-light', 'label': 'Gold light / tint'},
+            {'var': '--color-accent-red', 'label': 'Brand red'},
+            {'var': '--color-accent-red-deep', 'label': 'Red deep / hover'},
             {'var': '--color-accent-red-light', 'label': 'Red light / tint'},
         ]
         combos = [
-            {'bg': '--color-bg-primary',   'text': '--color-text-primary'},
+            {'bg': '--color-bg-primary', 'text': '--color-text-primary'},
             {'bg': '--color-bg-secondary', 'text': '--color-text-primary'},
-            {'bg': '--color-bg-tertiary',  'text': '--color-text-tertiary'},
-            {'bg': '--color-bg-accent',    'text': '--color-text-heading'},
-            {'bg': '--color-footer-bg',    'text': '--color-footer-text'},
+            {'bg': '--color-bg-tertiary', 'text': '--color-text-tertiary'},
+            {'bg': '--color-bg-accent', 'text': '--color-text-heading'},
+            {'bg': '--color-footer-bg', 'text': '--color-footer-text'},
         ]
-        return render(request, 'staff/colors.html', {
-            'backgrounds': backgrounds,
-            'texts': texts,
-            'golds': golds,
-            'combos': combos,
-        })
+        return render(
+            request,
+            'staff/colors.html',
+            {
+                'backgrounds': backgrounds,
+                'texts': texts,
+                'golds': golds,
+                'combos': combos,
+            },
+        )
 
 
 # ── Reviews ───────────────────────────────────────────────────────────────────
+
 
 class ReviewListView(StaffRequiredMixin, View):
     def get(self, request):
@@ -891,7 +1034,7 @@ class ReviewImportView(StaffRequiredMixin, View):
         out = StringIO()
         try:
             call_command('import_reviews', f'--source={source}', stdout=out)
-            lines = [l for l in out.getvalue().strip().splitlines() if l.strip()]
+            lines = [line for line in out.getvalue().strip().splitlines() if line.strip()]
             messages.success(request, lines[-1] if lines else 'Import complete.')
         except Exception as e:
             messages.error(request, f'Import failed: {e}')
@@ -925,6 +1068,7 @@ class ReviewDeleteView(StaffRequiredMixin, View):
 
 # ── Menu Items ────────────────────────────────────────────────────────────────
 
+
 class MenuItemListView(StaffRequiredMixin, View):
     staff_access = STAFF
 
@@ -954,13 +1098,17 @@ class MenuItemListView(StaffRequiredMixin, View):
 
         total = qs.count()
 
-        return render(request, 'staff/menu/item_list.html', {
-            'items': qs,
-            'total': total,
-            'search': search,
-            'avail_filter': avail_filter,
-            'flag_filter': flag_filter,
-        })
+        return render(
+            request,
+            'staff/menu/item_list.html',
+            {
+                'items': qs,
+                'total': total,
+                'search': search,
+                'avail_filter': avail_filter,
+                'flag_filter': flag_filter,
+            },
+        )
 
 
 def _placements_context(item, can_edit, row_forms=None, add_form=None, notice=''):
@@ -971,8 +1119,7 @@ def _placements_context(item, can_edit, row_forms=None, add_form=None, notice=''
     from apps.menu.models import MenuItemCategoryAssignment
 
     placements = (
-        MenuItemCategoryAssignment.objects
-        .filter(menu_item=item)
+        MenuItemCategoryAssignment.objects.filter(menu_item=item)
         .select_related('category', 'subcategory')
         .prefetch_related('category__menu_assignments__menu')
         .order_by('category__name')
@@ -981,17 +1128,23 @@ def _placements_context(item, can_edit, row_forms=None, add_form=None, notice=''
     for placement in placements:
         form = None
         if can_edit:
-            form = (row_forms or {}).get(placement.pk) or PlacementForm(
-                instance=placement, prefix=f'p{placement.pk}')
-        rows.append({
-            'placement': placement,
-            'form': form,
-            'menus': sorted(a.menu.title for a in placement.category.menu_assignments.all()),
-        })
+            form = (row_forms or {}).get(placement.pk) or PlacementForm(instance=placement, prefix=f'p{placement.pk}')
+        rows.append(
+            {
+                'placement': placement,
+                'form': form,
+                'menus': sorted(a.menu.title for a in placement.category.menu_assignments.all()),
+            }
+        )
     if can_edit and add_form is None:
         add_form = PlacementAddForm(item=item, prefix='new')
-    return {'item': item, 'can_edit': can_edit, 'placement_rows': rows, 'add_form': add_form,
-            'placement_notice': notice}
+    return {
+        'item': item,
+        'can_edit': can_edit,
+        'placement_rows': rows,
+        'add_form': add_form,
+        'placement_notice': notice,
+    }
 
 
 def _item_url(item, back_url):
@@ -1004,7 +1157,7 @@ def _item_url(item, back_url):
 
 def _unique_slug(model, name, fallback):
     """Slug from the name; -2, -3 … if taken (two records may share a name)."""
-    base = slugify(name)[:model._meta.get_field('slug').max_length - 10] or fallback
+    base = slugify(name)[: model._meta.get_field('slug').max_length - 10] or fallback
     slug, n = base, 1
     while model.objects.filter(slug=slug).exists():
         n += 1
@@ -1018,6 +1171,7 @@ class MenuItemDetailView(StaffRequiredMixin, View):
     POST saves Details + Sizes & add-ons together and needs a manager
     (StaffRequiredMixin).
     """
+
     staff_access = STAFF
 
     def _render(self, request, item, form, back_url, variations=None, addons=None):
@@ -1026,33 +1180,40 @@ class MenuItemDetailView(StaffRequiredMixin, View):
             variations = VariationFormSet(instance=item, prefix='variations')
             addons = AddonFormSet(instance=item, prefix='addons')
         # After a failed save, open on Sizes & add-ons if that's the only part with errors.
-        options_invalid = (can_edit and variations.is_bound and form.is_valid()
-                           and not (variations.is_valid() and addons.is_valid()))
-        return render(request, 'staff/menu/item.html', {
-            'item': item,
-            'form': form,
-            'variations': variations,
-            'addons': addons,
-            'back_url': back_url,
-            'can_edit': can_edit,
-            'initial_tab': 'sizes' if options_invalid else 'details',
-            **_placements_context(item, can_edit),
-            'pictures': _item_pictures(item),
-            'picture_categories': MediaCategory.objects.all() if can_edit else [],
-            'picker_category': getattr(_picker_default_category(item), 'slug', '') if can_edit else '',
-        })
+        options_invalid = (
+            can_edit and variations.is_bound and form.is_valid() and not (variations.is_valid() and addons.is_valid())
+        )
+        return render(
+            request,
+            'staff/menu/item.html',
+            {
+                'item': item,
+                'form': form,
+                'variations': variations,
+                'addons': addons,
+                'back_url': back_url,
+                'can_edit': can_edit,
+                'initial_tab': 'sizes' if options_invalid else 'details',
+                **_placements_context(item, can_edit),
+                'pictures': _item_pictures(item),
+                'picture_categories': MediaCategory.objects.all() if can_edit else [],
+                'picker_category': getattr(_picker_default_category(item), 'slug', '') if can_edit else '',
+            },
+        )
 
     def _back_url(self, request, data):
         return _safe_next(request, data.get('next'), default=reverse('staff:menu_item_list'))
 
     def get(self, request, pk):
         from apps.menu.models import MenuItem
+
         item = get_object_or_404(MenuItem, pk=pk)
         form = MenuItemForm(instance=item, read_only=not is_manager(request.user))
         return self._render(request, item, form, self._back_url(request, request.GET))
 
     def post(self, request, pk):
         from apps.menu.models import MenuItem
+
         item = get_object_or_404(MenuItem, pk=pk)
         back_url = self._back_url(request, request.POST)
         form = MenuItemForm(request.POST, instance=item)
@@ -1079,10 +1240,13 @@ class MenuListView(StaffRequiredMixin, View):
 
 class MenuAddView(StaffRequiredMixin, View):
     """New menu: the Settings form. Saving opens its page."""
+
     staff_access = MANAGER
 
     def get(self, request):
-        return render(request, 'staff/menu/menu_form.html', {'form': MenuForm(), 'title': 'Add Menu', 'can_edit': True})
+        return render(
+            request, 'staff/menu/menu_form.html', {'form': MenuForm(), 'title': 'Add Menu', 'can_edit': True}
+        )
 
     def post(self, request):
         form = MenuForm(request.POST)
@@ -1092,20 +1256,27 @@ class MenuAddView(StaffRequiredMixin, View):
         menu.slug = _unique_slug(Menu, menu.title, 'menu')
         menu.save()
         form.save_m2m()
-        form.save()                     # empties the homepage slot's previous holder
+        form.save()  # empties the homepage slot's previous holder
         messages.success(request, f'Added "{menu.title}". Now add its categories.')
         return redirect(reverse('staff:menu_detail', args=[menu.pk]) + '#categories')
 
 
 class MenuDetailView(StaffRequiredMixin, View):
     """One menu. GET is open to every staff tier (read-only for Tier 2); POST needs a manager."""
+
     staff_access = STAFF
 
     def _render(self, request, menu, form):
         can_edit = is_manager(request.user)
-        return render(request, 'staff/menu/menu_form.html', {
-            'form': form, 'title': menu.title, **_menu_categories_context(menu, can_edit),
-        })
+        return render(
+            request,
+            'staff/menu/menu_form.html',
+            {
+                'form': form,
+                'title': menu.title,
+                **_menu_categories_context(menu, can_edit),
+            },
+        )
 
     def get(self, request, pk):
         menu = get_object_or_404(Menu, pk=pk)
@@ -1123,15 +1294,18 @@ class MenuDetailView(StaffRequiredMixin, View):
 
 class CategoryListView(StaffRequiredMixin, View):
     """Every category, including inactive ones and ones on no menu."""
+
     staff_access = STAFF
 
     def get(self, request):
         categories = (
-            MenuCategory.objects
-            .annotate(item_count=Count('item_assignments', distinct=True))
-            .prefetch_related(Prefetch('menu_assignments',
-                                       queryset=MenuCategoryAssignment.objects.select_related('menu')
-                                       .order_by('menu__title')))
+            MenuCategory.objects.annotate(item_count=Count('item_assignments', distinct=True))
+            .prefetch_related(
+                Prefetch(
+                    'menu_assignments',
+                    queryset=MenuCategoryAssignment.objects.select_related('menu').order_by('menu__title'),
+                )
+            )
             .order_by('category_type', 'order', 'name')
         )
         return render(request, 'staff/menu/category_list.html', {'categories': categories})
@@ -1139,14 +1313,22 @@ class CategoryListView(StaffRequiredMixin, View):
 
 class CategoryAddView(StaffRequiredMixin, View):
     """New category: the full settings form. Saving opens its page; it isn't on any menu yet."""
+
     staff_access = MANAGER
 
     def _render(self, request, form):
         # Blank display name would hide the heading, so on create it defaults to the name (as B2's + New category).
         form.fields['display_name'].help_text = 'Blank uses the name.'
-        return render(request, 'staff/menu/category_form.html', {
-            'category': None, 'form': form, 'can_edit': True, 'back_url': reverse('staff:categories'),
-        })
+        return render(
+            request,
+            'staff/menu/category_form.html',
+            {
+                'category': None,
+                'form': form,
+                'can_edit': True,
+                'back_url': reverse('staff:categories'),
+            },
+        )
 
     def get(self, request):
         return self._render(request, CategoryForm())
@@ -1165,17 +1347,25 @@ class CategoryAddView(StaffRequiredMixin, View):
 
 class CategoryDetailView(StaffRequiredMixin, View):
     """A category's settings. GET is open to every staff tier (read-only for Tier 2); POST needs a manager."""
+
     staff_access = STAFF
 
     def _render(self, request, category, form, back_url):
         menus = Menu.objects.filter(menu_category_assignments__category=category).order_by('title')
         can_edit = is_manager(request.user)
-        return render(request, 'staff/menu/category_form.html', {
-            'category': category, 'form': form, 'menus': menus, 'back_url': back_url,
-            'can_edit': can_edit,
-            'item_count': category.item_assignments.count(),
-            **_category_groups_context(category, can_edit),
-        })
+        return render(
+            request,
+            'staff/menu/category_form.html',
+            {
+                'category': category,
+                'form': form,
+                'menus': menus,
+                'back_url': back_url,
+                'can_edit': can_edit,
+                'item_count': category.item_assignments.count(),
+                **_category_groups_context(category, can_edit),
+            },
+        )
 
     def _back_url(self, request, data):
         return _safe_next(request, data.get('next'), default=reverse('staff:categories'))
@@ -1222,15 +1412,28 @@ def _category_groups_context(category, can_edit, notice='', new_form=None, attac
     for choice in OptionChoice.objects.filter(group_id__in=group_ids, is_active=True).order_by('order', 'id'):
         choices.setdefault(choice.group_id, []).append(choice)
     also_in = {}
-    others = (CategoryOptionGroup.objects.filter(group_id__in=group_ids, is_active=True)
-              .exclude(category=category).select_related('category').order_by('category__name'))
+    others = (
+        CategoryOptionGroup.objects.filter(group_id__in=group_ids, is_active=True)
+        .exclude(category=category)
+        .select_related('category')
+        .order_by('category__name')
+    )
     for link in others:
         also_in.setdefault(link.group_id, []).append(link.category.name)
-    rows = [{'link': link, 'group': link.group, 'choices': choices.get(link.group_id, []),
-             'also_in': also_in.get(link.group_id, [])} for link in links]
-    attachable = (OptionGroup.objects.exclude(pk__in=group_ids).order_by('name') if can_edit else [])
+    rows = [
+        {
+            'link': link,
+            'group': link.group,
+            'choices': choices.get(link.group_id, []),
+            'also_in': also_in.get(link.group_id, []),
+        }
+        for link in links
+    ]
+    attachable = OptionGroup.objects.exclude(pk__in=group_ids).order_by('name') if can_edit else []
     return {
-        'group_rows': rows, 'attachable_groups': attachable, 'groups_notice': notice,
+        'group_rows': rows,
+        'attachable_groups': attachable,
+        'groups_notice': notice,
         'group_new_form': new_form or (OptionGroupNewForm(prefix='newgroup') if can_edit else None),
         'attach_error': attach_error,
         'category_url': reverse('staff:category', args=[category.pk]),
@@ -1244,14 +1447,20 @@ class CategoryOptionGroupsView(StaffRequiredMixin, View):
     redirected to the category page. Detach switches the link off (CSV imports never
     delete, so the portal doesn't either); attaching the same group again switches it back on.
     """
+
     staff_access = MANAGER
 
     def _respond(self, request, category, notice='', invalid=False, **kwargs):
         if request.headers.get('X-Requested-With') == 'fetch':
-            return render(request, 'staff/menu/_category_option_groups.html', {
-                'category': category, 'can_edit': True,
-                **_category_groups_context(category, True, notice=notice, **kwargs),
-            })
+            return render(
+                request,
+                'staff/menu/_category_option_groups.html',
+                {
+                    'category': category,
+                    'can_edit': True,
+                    **_category_groups_context(category, True, notice=notice, **kwargs),
+                },
+            )
         if invalid:
             messages.error(request, 'Nothing was saved — please check that entry and try again.')
         elif notice:
@@ -1272,8 +1481,11 @@ class CategoryOptionGroupsView(StaffRequiredMixin, View):
 
     def get(self, request, pk):
         category = get_object_or_404(MenuCategory, pk=pk)
-        return render(request, 'staff/menu/_category_option_groups.html', {
-            'category': category, 'can_edit': True, **_category_groups_context(category, True)})
+        return render(
+            request,
+            'staff/menu/_category_option_groups.html',
+            {'category': category, 'can_edit': True, **_category_groups_context(category, True)},
+        )
 
     def post(self, request, pk):
         category = get_object_or_404(MenuCategory, pk=pk)
@@ -1297,8 +1509,9 @@ class CategoryOptionGroupsView(StaffRequiredMixin, View):
         if action not in ('up', 'down', 'detach'):
             return HttpResponse('Unknown action', status=400)
         link_id = request.POST.get('link', '')
-        link = get_object_or_404(CategoryOptionGroup, pk=link_id if link_id.isdigit() else 0,
-                                 category=category, is_active=True)
+        link = get_object_or_404(
+            CategoryOptionGroup, pk=link_id if link_id.isdigit() else 0, category=category, is_active=True
+        )
         with transaction.atomic():
             if action == 'detach':
                 link.is_active = False
@@ -1318,19 +1531,29 @@ class CategoryOptionGroupsView(StaffRequiredMixin, View):
 
 class OptionGroupDetailView(StaffRequiredMixin, View):
     """An option group and its choices. GET is open to every staff tier (read-only for Tier 2); POST needs a manager."""
+
     staff_access = STAFF
 
     def _back_url(self, request, data):
         return _safe_next(request, data.get('next'), default=reverse('staff:categories'))
 
     def _render(self, request, group, form, choices, back_url):
-        categories = (MenuCategory.objects.filter(option_group_links__group=group, option_group_links__is_active=True)
-                      .order_by('name'))
-        return render(request, 'staff/menu/option_group_form.html', {
-            'group': group, 'form': form, 'choices': choices, 'back_url': back_url,
-            'can_edit': is_manager(request.user), 'used_in': categories,
-            'saved_choices': group.choices.order_by('order', 'id'),
-        })
+        categories = MenuCategory.objects.filter(
+            option_group_links__group=group, option_group_links__is_active=True
+        ).order_by('name')
+        return render(
+            request,
+            'staff/menu/option_group_form.html',
+            {
+                'group': group,
+                'form': form,
+                'choices': choices,
+                'back_url': back_url,
+                'can_edit': is_manager(request.user),
+                'used_in': categories,
+                'saved_choices': group.choices.order_by('order', 'id'),
+            },
+        )
 
     def get(self, request, pk):
         group = get_object_or_404(OptionGroup, pk=pk)
@@ -1392,14 +1615,12 @@ def _tidy_category_items(category):
 def _menu_categories_context(menu, can_edit, add_form=None, new_form=None, notice='', new_form_open=False):
     """Context for staff/menu/_menu_categories.html: each category on the menu with its items."""
     placements = (
-        MenuItemCategoryAssignment.objects
-        .select_related('menu_item', 'subcategory')
+        MenuItemCategoryAssignment.objects.select_related('menu_item', 'subcategory')
         .prefetch_related('menu_item__variations')
         .order_by('subcategory__order', 'order', 'menu_item__name', 'pk')
     )
     assignments = (
-        menu.menu_category_assignments
-        .select_related('category')
+        menu.menu_category_assignments.select_related('category')
         .prefetch_related(
             Prefetch('category__item_assignments', queryset=placements, to_attr='staff_placements'),
             'category__menu_assignments__menu',
@@ -1413,21 +1634,30 @@ def _menu_categories_context(menu, can_edit, add_form=None, new_form=None, notic
         for i, placement in enumerate(items):
             placement.can_up = i > 0 and items[i - 1].subcategory_id == placement.subcategory_id
             placement.can_down = i + 1 < len(items) and items[i + 1].subcategory_id == placement.subcategory_id
-    rows = [{
-        'assignment': a,
-        'category': a.category,
-        'placements': a.category.staff_placements,
-        'has_groups': any(p.subcategory_id for p in a.category.staff_placements),
-        'also_on': sorted(x.menu.title for x in a.category.menu_assignments.all() if x.menu_id != menu.pk),
-    } for a in assignments]
+    rows = [
+        {
+            'assignment': a,
+            'category': a.category,
+            'placements': a.category.staff_placements,
+            'has_groups': any(p.subcategory_id for p in a.category.staff_placements),
+            'also_on': sorted(x.menu.title for x in a.category.menu_assignments.all() if x.menu_id != menu.pk),
+        }
+        for a in assignments
+    ]
     if can_edit:
         add_form = add_form or MenuCategoryAddForm(menu=menu, prefix='add')
         new_form = new_form or MenuCategoryNewForm(
-            prefix='newcat', initial={'category_type': 'drinks' if menu.menu_type == 'drinks' else 'food'})
+            prefix='newcat', initial={'category_type': 'drinks' if menu.menu_type == 'drinks' else 'food'}
+        )
     return {
-        'menu': menu, 'can_edit': can_edit, 'category_rows': rows, 'add_form': add_form, 'new_form': new_form,
+        'menu': menu,
+        'can_edit': can_edit,
+        'category_rows': rows,
+        'add_form': add_form,
+        'new_form': new_form,
         'menu_url': reverse('staff:menu_detail', args=[menu.pk]) + '#categories',
-        'categories_notice': notice, 'new_form_open': new_form_open,
+        'categories_notice': notice,
+        'new_form_open': new_form_open,
     }
 
 
@@ -1438,12 +1668,16 @@ class MenuCategoriesView(StaffRequiredMixin, View):
     away; a fetch() request gets the partial back, a plain form post is redirected to
     the menu page. Removing only unlinks: categories and items are never deleted.
     """
+
     staff_access = MANAGER
 
     def _respond(self, request, menu, notice='', invalid=False, **kwargs):
         if request.headers.get('X-Requested-With') == 'fetch':
-            return render(request, 'staff/menu/_menu_categories.html',
-                          _menu_categories_context(menu, True, notice=notice, **kwargs))
+            return render(
+                request,
+                'staff/menu/_menu_categories.html',
+                _menu_categories_context(menu, True, notice=notice, **kwargs),
+            )
         if invalid:
             messages.error(request, 'Nothing was saved — please check that entry and try again.')
         elif notice:
@@ -1469,7 +1703,8 @@ class MenuCategoriesView(StaffRequiredMixin, View):
                 return HttpResponse('Unknown action', status=400)
             assignment_id = request.POST.get('assignment', '')
             assignment = get_object_or_404(
-                MenuCategoryAssignment, pk=assignment_id if assignment_id.isdigit() else 0, menu=menu)
+                MenuCategoryAssignment, pk=assignment_id if assignment_id.isdigit() else 0, menu=menu
+            )
             name = assignment.category.name
             if action == 'remove':
                 assignment.delete()
@@ -1491,7 +1726,9 @@ class MenuCategoriesView(StaffRequiredMixin, View):
         placement_id = request.POST.get('placement', '')
         placement = get_object_or_404(
             MenuItemCategoryAssignment.objects.select_related('category', 'menu_item'),
-            pk=placement_id if placement_id.isdigit() else 0, category__menu_assignments__menu=menu)
+            pk=placement_id if placement_id.isdigit() else 0,
+            category__menu_assignments__menu=menu,
+        )
         if action == 'item_remove':
             placement.delete()
             return self._respond(request, menu, f'Took {placement.menu_item.name} out of {placement.category.name}.')
@@ -1508,10 +1745,12 @@ class MenuCategoriesView(StaffRequiredMixin, View):
         assignment_id = request.POST.get('assignment', '')
         return get_object_or_404(
             MenuCategoryAssignment.objects.select_related('category'),
-            pk=assignment_id if assignment_id.isdigit() else 0, menu=menu)
+            pk=assignment_id if assignment_id.isdigit() else 0,
+            menu=menu,
+        )
 
     def _add_items(self, category, ids):
-        ids = list(dict.fromkeys(int(i) for i in ids if str(i).isdigit()))     # in the order picked
+        ids = list(dict.fromkeys(int(i) for i in ids if str(i).isdigit()))  # in the order picked
         items = {i.pk: i for i in MenuItem.objects.filter(pk__in=ids).exclude(category_assignments__category=category)}
         order = category.item_assignments.aggregate(last=Max('order'))['last'] or 0
         added = 0
@@ -1522,7 +1761,7 @@ class MenuCategoriesView(StaffRequiredMixin, View):
                 MenuItemCategoryAssignment.objects.create(menu_item=items[pk], category=category, order=order)
         if not added:
             return 'No new items added.'
-        return f"Added {added} item{'' if added == 1 else 's'} to {category.name}."
+        return f'Added {added} item{"" if added == 1 else "s"} to {category.name}.'
 
     def _add(self, request, menu, assignments):
         form = MenuCategoryAddForm(request.POST, menu=menu, prefix='add')
@@ -1531,7 +1770,7 @@ class MenuCategoriesView(StaffRequiredMixin, View):
         category = get_object_or_404(MenuCategory, pk=form.cleaned_data['category'])
         MenuCategoryAssignment.objects.create(menu=menu, category=category, display_order=len(assignments) + 1)
         count = category.item_assignments.count()
-        return self._respond(request, menu, f"Added {category.name} with {count} item{'' if count == 1 else 's'}.")
+        return self._respond(request, menu, f'Added {category.name} with {count} item{"" if count == 1 else "s"}.')
 
     def _new(self, request, menu, assignments):
         form = MenuCategoryNewForm(request.POST, prefix='newcat')
@@ -1549,12 +1788,14 @@ ITEM_PICKER_PAGE_SIZE = 48
 
 class MenuCategoryItemPickerView(StaffRequiredMixin, View):
     """GET ?assignment=&q=&page= → a page of the item library for a category on this menu."""
+
     staff_access = MANAGER
 
     def get(self, request, pk):
         assignment_id = request.GET.get('assignment', '')
         assignment = get_object_or_404(
-            MenuCategoryAssignment, pk=assignment_id if assignment_id.isdigit() else 0, menu_id=pk)
+            MenuCategoryAssignment, pk=assignment_id if assignment_id.isdigit() else 0, menu_id=pk
+        )
         items = MenuItem.objects.prefetch_related('variations').order_by('name', 'pk')
         q = request.GET.get('q', '').strip()
         if q:
@@ -1564,18 +1805,23 @@ class MenuCategoryItemPickerView(StaffRequiredMixin, View):
         except ValueError:
             page = 1
         start = (page - 1) * ITEM_PICKER_PAGE_SIZE
-        found = list(items[start:start + ITEM_PICKER_PAGE_SIZE + 1])
+        found = list(items[start : start + ITEM_PICKER_PAGE_SIZE + 1])
         placed = set(assignment.category.item_assignments.values_list('menu_item_id', flat=True))
         for item in found:
             item.added = item.pk in placed
-        return render(request, 'staff/menu/_item_picker_grid.html', {
-            'items': found[:ITEM_PICKER_PAGE_SIZE],
-            'next_page': page + 1 if len(found) > ITEM_PICKER_PAGE_SIZE else None,
-        })
+        return render(
+            request,
+            'staff/menu/_item_picker_grid.html',
+            {
+                'items': found[:ITEM_PICKER_PAGE_SIZE],
+                'next_page': page + 1 if len(found) > ITEM_PICKER_PAGE_SIZE else None,
+            },
+        )
 
 
 class MenuItemAddView(StaffRequiredMixin, View):
     """New item: the Details form. Saving opens its item page for sizes and pictures."""
+
     staff_access = MANAGER
 
     def _render(self, request, form, back_url):
@@ -1608,10 +1854,12 @@ class MenuItemPlacementsView(StaffRequiredMixin, View):
     away; a fetch() request gets the re-rendered partial back, a plain form post
     is redirected to the item page. Remove deletes the placement only.
     """
+
     staff_access = MANAGER
 
     def _item(self, pk):
         from apps.menu.models import MenuItem
+
         return get_object_or_404(MenuItem, pk=pk)
 
     def _partial(self, request, item, **kwargs):
@@ -1631,6 +1879,7 @@ class MenuItemPlacementsView(StaffRequiredMixin, View):
 
     def post(self, request, pk):
         from apps.menu.models import MenuItemCategoryAssignment
+
         item = self._item(pk)
         action = request.POST.get('action')
         if action == 'add':
@@ -1643,7 +1892,8 @@ class MenuItemPlacementsView(StaffRequiredMixin, View):
             return HttpResponse('Unknown action', status=400)
         placement_id = request.POST.get('placement', '')
         placement = get_object_or_404(
-            MenuItemCategoryAssignment, pk=placement_id if placement_id.isdigit() else 0, menu_item=item)
+            MenuItemCategoryAssignment, pk=placement_id if placement_id.isdigit() else 0, menu_item=item
+        )
         if action == 'remove':
             name = placement.category.name
             placement.delete()
@@ -1699,29 +1949,45 @@ class MenuItemPicturesView(StaffRequiredMixin, View):
     back, a plain form post is redirected to the item page.
     Removing only unlinks the picture — the MediaItem and its file stay.
     """
+
     staff_access = MANAGER
 
     def _item(self, pk):
         from apps.menu.models import MenuItem
+
         return get_object_or_404(MenuItem, pk=pk)
 
     def _respond(self, request, item, notice=''):
         if request.headers.get('X-Requested-With') == 'fetch':
-            return render(request, 'staff/menu/_item_pictures.html', {
-                'item': item, 'pictures': _item_pictures(item), 'can_edit': True, 'notice': notice,
-            })
+            return render(
+                request,
+                'staff/menu/_item_pictures.html',
+                {
+                    'item': item,
+                    'pictures': _item_pictures(item),
+                    'can_edit': True,
+                    'notice': notice,
+                },
+            )
         if notice:
             messages.success(request, notice)
         return redirect(reverse('staff:menu_item', args=[item.pk]) + '#pictures')
 
     def get(self, request, pk):
         item = self._item(pk)
-        return render(request, 'staff/menu/_item_pictures.html', {
-            'item': item, 'pictures': _item_pictures(item), 'can_edit': True,
-        })
+        return render(
+            request,
+            'staff/menu/_item_pictures.html',
+            {
+                'item': item,
+                'pictures': _item_pictures(item),
+                'can_edit': True,
+            },
+        )
 
     def post(self, request, pk):
         from apps.menu.models import MenuItemImage
+
         item = self._item(pk)
         action = request.POST.get('action')
         with transaction.atomic():
@@ -1755,35 +2021,37 @@ class MenuItemPicturesView(StaffRequiredMixin, View):
 
     def _add(self, item, pictures, ids):
         from apps.menu.models import MenuItemImage
+
         ids = [i for i in ids if str(i).isdigit()]
         attached = {p.media_item_id for p in pictures}
-        media = (MediaItem.objects
-                 .filter(pk__in=ids, owner_type='staff', media_type='image')
-                 .exclude(pk__in=attached))
+        media = MediaItem.objects.filter(pk__in=ids, owner_type='staff', media_type='image').exclude(pk__in=attached)
         by_pk = {m.pk: m for m in media}
         order = len(pictures)
         added = 0
-        for pk in dict.fromkeys(int(i) for i in ids):       # keep the order they were picked in
+        for pk in dict.fromkeys(int(i) for i in ids):  # keep the order they were picked in
             if pk in by_pk:
                 order += 1
                 MenuItemImage.objects.create(menu_item=item, media_item=by_pk[pk], display_order=order)
                 added += 1
         _tidy_pictures(item)
-        return f"Added {added} picture{'' if added == 1 else 's'}." if added else 'No new pictures added.'
+        return f'Added {added} picture{"" if added == 1 else "s"}.' if added else 'No new pictures added.'
 
 
 class MenuItemPickerView(StaffRequiredMixin, View):
     """GET ?q=&category=&page= → a page of the picture picker grid."""
+
     staff_access = MANAGER
 
     def get(self, request, pk):
         from apps.menu.models import MenuItem
+
         item = get_object_or_404(MenuItem, pk=pk)
-        qs = (MediaItem.objects
-              .filter(owner_type='staff', media_type='image')
-              .exclude(file='')
-              .select_related('category')
-              .order_by('name', 'pk'))
+        qs = (
+            MediaItem.objects.filter(owner_type='staff', media_type='image')
+            .exclude(file='')
+            .select_related('category')
+            .order_by('name', 'pk')
+        )
         q = request.GET.get('q', '').strip()
         if q:
             qs = qs.filter(name__icontains=q)
@@ -1799,11 +2067,15 @@ class MenuItemPickerView(StaffRequiredMixin, View):
         except ValueError:
             page = 1
         start = (page - 1) * PICKER_PAGE_SIZE
-        media = list(qs[start:start + PICKER_PAGE_SIZE + 1])
+        media = list(qs[start : start + PICKER_PAGE_SIZE + 1])
         attached = set(item.images.values_list('media_item_id', flat=True))
         for m in media:
             m.added = m.pk in attached
-        return render(request, 'staff/menu/_picker_grid.html', {
-            'media': media[:PICKER_PAGE_SIZE],
-            'next_page': page + 1 if len(media) > PICKER_PAGE_SIZE else None,
-        })
+        return render(
+            request,
+            'staff/menu/_picker_grid.html',
+            {
+                'media': media[:PICKER_PAGE_SIZE],
+                'next_page': page + 1 if len(media) > PICKER_PAGE_SIZE else None,
+            },
+        )

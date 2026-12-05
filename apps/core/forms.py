@@ -1,4 +1,5 @@
 from django import forms
+
 from .models import EventInquiry
 from .widgets import DaysOfWeekWidget
 
@@ -10,10 +11,12 @@ def _single_line(value):
 
 class ContactForm(forms.Form):
     name = forms.CharField(max_length=200, error_messages={'required': 'Please enter your name.'})
-    email = forms.EmailField(error_messages={
-        'required': 'Please enter your email.',
-        'invalid': 'Please enter a valid email address.',
-    })
+    email = forms.EmailField(
+        error_messages={
+            'required': 'Please enter your email.',
+            'invalid': 'Please enter a valid email address.',
+        }
+    )
     phone = forms.CharField(max_length=30, required=False)
     message = forms.CharField(max_length=5000, error_messages={'required': 'Please enter a message.'})
 
@@ -27,7 +30,9 @@ class EventInquiryForm(forms.ModelForm):
     OPTIONAL_CHOICE_FIELDS = ('preferred_contact', 'event_type', 'menu_preference')
 
     guest_count = forms.IntegerField(
-        required=False, min_value=1, max_value=10000,
+        required=False,
+        min_value=1,
+        max_value=10000,
         error_messages={'invalid': 'Please enter a number of guests.'},
     )
     message = forms.CharField(required=False, max_length=5000)
@@ -35,14 +40,20 @@ class EventInquiryForm(forms.ModelForm):
     class Meta:
         model = EventInquiry
         fields = [
-            'name', 'email', 'phone', 'preferred_contact', 'event_type',
-            'guest_count', 'preferred_date', 'menu_preference', 'message',
+            'name',
+            'email',
+            'phone',
+            'preferred_contact',
+            'event_type',
+            'guest_count',
+            'preferred_date',
+            'menu_preference',
+            'message',
         ]
         error_messages = {
-            'name':           {'required': 'Please enter your name.'},
-            'email':          {'required': 'Please enter your email.',
-                               'invalid': 'Please enter a valid email address.'},
-            'phone':          {'required': 'Please enter your phone number.'},
+            'name': {'required': 'Please enter your name.'},
+            'email': {'required': 'Please enter your email.', 'invalid': 'Please enter a valid email address.'},
+            'phone': {'required': 'Please enter your phone number.'},
             'preferred_date': {'invalid': 'Please enter a valid date.'},
         }
 
@@ -68,6 +79,7 @@ class DaysOfWeekField(forms.Field):
     Converts checkbox POST values (list of strings) to a list of integers,
     and back again for rendering.
     """
+
     widget = DaysOfWeekWidget
 
     def prepare_value(self, value):

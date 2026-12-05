@@ -3,7 +3,12 @@ from django.urls import reverse
 
 from apps.media.models import MediaItem
 from apps.menu.models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment, MenuItemImage,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemCategoryAssignment,
+    MenuItemImage,
 )
 
 IMAGE_PATH = 'media/library/lager.jpg'
@@ -13,14 +18,13 @@ class HomePromoImageTests(TestCase):
     """The two per-promo homepage image settings: hero card and 3x3 grid."""
 
     def setUp(self):
-        self.photo = MediaItem.objects.create(
-            name='Lager photo', owner_type='staff', file=IMAGE_PATH)
+        self.photo = MediaItem.objects.create(name='Lager photo', owner_type='staff', file=IMAGE_PATH)
         self.menu = Menu.objects.create(
-            title='Happy Hour', slug='happy-hour', menu_type='promo', homepage_slot='slot_1')
+            title='Happy Hour', slug='happy-hour', menu_type='promo', homepage_slot='slot_1'
+        )
         self.category = MenuCategory.objects.create(name='Drafts', slug='drafts')
         MenuCategoryAssignment.objects.create(menu=self.menu, category=self.category)
-        self.item = MenuItem.objects.create(
-            name='Lager', slug='lager', short_description='Crisp and cold')
+        self.item = MenuItem.objects.create(name='Lager', slug='lager', short_description='Crisp and cold')
         MenuItemImage.objects.create(menu_item=self.item, media_item=self.photo, is_primary=True)
         MenuItemCategoryAssignment.objects.create(menu_item=self.item, category=self.category)
 
@@ -48,8 +52,7 @@ class HomePromoImageTests(TestCase):
         self.assert_images(card_images=1, grid_images=0, emoji=0)
 
     def test_both_off_is_text_only(self):
-        Menu.objects.filter(pk=self.menu.pk).update(
-            homepage_card_image='text', homepage_grid_images=False)
+        Menu.objects.filter(pk=self.menu.pk).update(homepage_card_image='text', homepage_grid_images=False)
         self.assert_images(card_images=0, grid_images=0, emoji=0)
 
     def test_item_without_a_photo_falls_back_to_the_emoji_in_the_card(self):
@@ -58,7 +61,12 @@ class HomePromoImageTests(TestCase):
 
     def test_slots_can_use_different_settings(self):
         other = Menu.objects.create(
-            title='Late Night', slug='late-night', menu_type='promo',
-            homepage_slot='slot_2', homepage_card_image='text', homepage_grid_images=False)
+            title='Late Night',
+            slug='late-night',
+            menu_type='promo',
+            homepage_slot='slot_2',
+            homepage_card_image='text',
+            homepage_grid_images=False,
+        )
         MenuCategoryAssignment.objects.create(menu=other, category=self.category)
         self.assert_images(card_images=1, grid_images=1, emoji=0)

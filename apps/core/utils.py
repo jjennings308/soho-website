@@ -22,8 +22,7 @@ def get_banner(slug):
     from apps.core.models import Banner
 
     return (
-        Banner.objects
-        .filter(slug=slug, is_active=True)
+        Banner.objects.filter(slug=slug, is_active=True)
         .select_related('content_group')
         .prefetch_related('content_group__slots__blocks', 'images__media_item')
         .first()
@@ -38,8 +37,7 @@ def get_panel_side(slug):
     from apps.core.models import PanelSide
 
     return (
-        PanelSide.objects
-        .filter(slug=slug, is_active=True)
+        PanelSide.objects.filter(slug=slug, is_active=True)
         .select_related('content_group', 'image')
         .prefetch_related('content_group__slots__blocks')
         .first()

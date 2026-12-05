@@ -13,7 +13,7 @@ class NavSocialIconsTests(TestCase):
         site.yelp_url = ''
         site.save()
         html = self.client.get(reverse('core:privacy')).content.decode()
-        nav = html[html.index('<nav class="site-nav"'):html.index('</nav>')]
+        nav = html[html.index('<nav class="site-nav"') : html.index('</nav>')]
         self.assertIn('site-nav__social--desktop', nav)
         self.assertIn('site-nav__social--mobile', nav)
         self.assertEqual(nav.count('aria-label="Instagram"'), 2)
@@ -24,5 +24,5 @@ class NavSocialIconsTests(TestCase):
         site.instagram_url = site.facebook_url = site.twitter_url = site.yelp_url = ''
         site.save()
         html = self.client.get(reverse('core:privacy')).content.decode()
-        nav = html[html.index('<nav class="site-nav"'):html.index('</nav>')]
+        nav = html[html.index('<nav class="site-nav"') : html.index('</nav>')]
         self.assertNotIn('site-nav__social', nav)

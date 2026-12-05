@@ -23,8 +23,10 @@ def upload(text, name='items.csv'):
 
 class MenuImportAccessTests(TestCase):
     URLS = [
-        ('get', 'staff:menu_import', []), ('get', 'staff:menu_import_preview', []),
-        ('get', 'staff:menu_import_template', ['items']), ('get', 'staff:menu_export', ['items']),
+        ('get', 'staff:menu_import', []),
+        ('get', 'staff:menu_import_preview', []),
+        ('get', 'staff:menu_import_template', ['items']),
+        ('get', 'staff:menu_export', ['items']),
     ]
 
     def test_read_only_staff_get_403_and_see_no_link(self):
@@ -65,8 +67,11 @@ class MenuImportFlowTests(TestCase):
         self.assertContains(response, 'How this page works')  # page tip
 
     def test_preview_shows_changes_and_saves_nothing(self):
-        response = self.client.post(self.url, {'kind': 'items', 'file': upload('name,slug,price\n,lager,7\nNew Beer,new-beer,5\n')},
-                                     follow=True)
+        response = self.client.post(
+            self.url,
+            {'kind': 'items', 'file': upload('name,slug,price\n,lager,7\nNew Beer,new-beer,5\n')},
+            follow=True,
+        )
         self.assertRedirects(response, self.preview)
         self.assertEqual(response.context['counts'], {'new': 1, 'update': 1, 'unchanged': 0, 'error': 0})
         self.assertContains(response, '6.00')

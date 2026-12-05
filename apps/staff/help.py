@@ -5,6 +5,7 @@ top of each portal page (staff/partials/_page_tip.html).
 The full help text lives in templates/staff/help.html, one <section> per topic
 id below. Keep the two in sync when adding a topic or a portal page.
 """
+
 from .permissions import MANAGER, STAFF, SUPERUSER
 
 # (topic id, title, minimum tier) in the order shown on the help page.
@@ -29,37 +30,109 @@ TOPICS = [
 # url_name → (topic id, one-line tip). Every portal page should have an entry.
 PAGE_TIPS = {
     'dashboard': ('dashboard', "Today's status at a glance — menu mode, events, and anything waiting on you."),
-    'menu_mode': ('menu-mode', 'Automatic follows the events calendar. Use a Force option only to override it, and switch back to Automatic afterwards.'),
-    'hours': ('hours', 'The one place to set opening hours. Saving updates the footer, the About page and the hours given to Google. Closing at or before the opening time means after midnight.'),
-    'events': ('events', 'Home games switch the site to the limited menu automatically. Away games stay on the full menu unless you turn limited menu on.'),
-    'event_add': ('events', 'Set a game time so the limited menu starts a couple of hours before kickoff; leave it blank for all day.'),
-    'event_edit': ('events', 'Untick “Limited menu” for events that keep full service; untick “Active” to hide an event without deleting it.'),
-    'menus': ('menus-explained', 'Every menu, what it does on the site and whether it is on. Open one to change it, or use + Add Menu.'),
-    'menu_add': ('menus-explained', 'Give the menu a title and type and save it. It then opens on its Categories tab, so you can add what it shows.'),
-    'menu_detail': ('menus-explained', 'Settings: changing the live role or a homepage slot affects the site straight away, so the page asks first. The Promotion settings also choose whether the homepage card and grid show item photos. Categories: each change saves on its own, and items belong to the category, so they change on every menu showing it.'),
-    'categories': ('menus-explained', 'Every category, including ones that are switched off or on no menu. Open one to change its heading, subtitle, description, background photo or disclaimer, or use + Add Category.'),
-    'category_add': ('menus-explained', 'Fill in the settings and save. A new category is on no menu: put it on one from the menu\'s Categories tab, then add its items.'),
-    'category': ('menus-explained', 'A category is shared: changes here show on every menu listed at the top. Switching Shown off hides it on all of them, so the page asks first. Option groups (sauces, dressings, add-ons) save each change on their own.'),
-    'option_group': ('menus-explained', 'A list of choices shown at the end of a category. If it is in several categories, a change here shows in all of them. Press Save once for the name and every choice.'),
+    'menu_mode': (
+        'menu-mode',
+        'Automatic follows the events calendar. Use a Force option only to override it, and switch back to Automatic afterwards.',
+    ),
+    'hours': (
+        'hours',
+        'The one place to set opening hours. Saving updates the footer, the About page and the hours given to Google. Closing at or before the opening time means after midnight.',
+    ),
+    'events': (
+        'events',
+        'Home games switch the site to the limited menu automatically. Away games stay on the full menu unless you turn limited menu on.',
+    ),
+    'event_add': (
+        'events',
+        'Set a game time so the limited menu starts a couple of hours before kickoff; leave it blank for all day.',
+    ),
+    'event_edit': (
+        'events',
+        'Untick “Limited menu” for events that keep full service; untick “Active” to hide an event without deleting it.',
+    ),
+    'menus': (
+        'menus-explained',
+        'Every menu, what it does on the site and whether it is on. Open one to change it, or use + Add Menu.',
+    ),
+    'menu_add': (
+        'menus-explained',
+        'Give the menu a title and type and save it. It then opens on its Categories tab, so you can add what it shows.',
+    ),
+    'menu_detail': (
+        'menus-explained',
+        'Settings: changing the live role or a homepage slot affects the site straight away, so the page asks first. The Promotion settings also choose whether the homepage card and grid show item photos. Categories: each change saves on its own, and items belong to the category, so they change on every menu showing it.',
+    ),
+    'categories': (
+        'menus-explained',
+        'Every category, including ones that are switched off or on no menu. Open one to change its heading, subtitle, description, background photo or disclaimer, or use + Add Category.',
+    ),
+    'category_add': (
+        'menus-explained',
+        "Fill in the settings and save. A new category is on no menu: put it on one from the menu's Categories tab, then add its items.",
+    ),
+    'category': (
+        'menus-explained',
+        'A category is shared: changes here show on every menu listed at the top. Switching Shown off hides it on all of them, so the page asks first. Option groups (sauces, dressings, add-ons) save each change on their own.',
+    ),
+    'option_group': (
+        'menus-explained',
+        'A list of choices shown at the end of a category. If it is in several categories, a change here shows in all of them. Press Save once for the name and every choice.',
+    ),
     'menu_item_list': ('menu-items', 'Find an item by name or filter, then tap its name (or Edit) to open it.'),
-    'menu_item_add': ('menu-items', 'Only the name is required. Saving opens the new item on its On menus tab: add it to a category there so customers can see it.'),
-    'menu_item': ('menu-items', 'Everything about one item. Managers change the Details and Sizes & add-ons tabs, then press Save once for both. On menus and Pictures save each change on their own.'),
-    'inquiries': ('inquiries', 'New private-event requests arrive here and by email. Mark them Contacted once you have reached out, Closed when done. Likely spam is filed under Spam.'),
+    'menu_item_add': (
+        'menu-items',
+        'Only the name is required. Saving opens the new item on its On menus tab: add it to a category there so customers can see it.',
+    ),
+    'menu_item': (
+        'menu-items',
+        'Everything about one item. Managers change the Details and Sizes & add-ons tabs, then press Save once for both. On menus and Pictures save each change on their own.',
+    ),
+    'inquiries': (
+        'inquiries',
+        'New private-event requests arrive here and by email. Mark them Contacted once you have reached out, Closed when done. Likely spam is filed under Spam.',
+    ),
     'media_library': ('media', 'New photos start hidden. Click Show on a photo to publish it to the public gallery.'),
-    'media_upload': ('media', 'Give each photo a clear name and a short description (alt text) for visitors using screen readers.'),
-    'media_edit': ('media', 'Name and category are for finding photos; the caption is what visitors see in the gallery.'),
-    'newsletter': ('newsletter', 'Drafts can be edited until they are sent. Use Duplicate on a sent newsletter to start a new one.'),
-    'newsletter_compose': ('newsletter', 'Write and save as a draft first — nothing is sent until you press Send Now on the next page.'),
-    'newsletter_edit': ('newsletter', 'Write and save as a draft first — nothing is sent until you press Send Now on the next page.'),
-    'newsletter_detail': ('newsletter', 'Check the preview carefully. Send Now goes to every confirmed subscriber and cannot be undone.'),
+    'media_upload': (
+        'media',
+        'Give each photo a clear name and a short description (alt text) for visitors using screen readers.',
+    ),
+    'media_edit': (
+        'media',
+        'Name and category are for finding photos; the caption is what visitors see in the gallery.',
+    ),
+    'newsletter': (
+        'newsletter',
+        'Drafts can be edited until they are sent. Use Duplicate on a sent newsletter to start a new one.',
+    ),
+    'newsletter_compose': (
+        'newsletter',
+        'Write and save as a draft first — nothing is sent until you press Send Now on the next page.',
+    ),
+    'newsletter_edit': (
+        'newsletter',
+        'Write and save as a draft first — nothing is sent until you press Send Now on the next page.',
+    ),
+    'newsletter_detail': (
+        'newsletter',
+        'Check the preview carefully. Send Now goes to every confirmed subscriber and cannot be undone.',
+    ),
     'popups': ('popups', 'Only one popup can be live at a time — activating one switches the others off.'),
     'popup_add': ('popups', 'Popups start switched off. Save, then activate it from the list when you are ready.'),
     'popup_edit': ('popups', 'Changes to the live popup show on the site straight away.'),
-    'reviews': ('reviews', 'Imported reviews arrive Hidden. Make the ones to show Active; the first three Featured appear on the homepage.'),
+    'reviews': (
+        'reviews',
+        'Imported reviews arrive Hidden. Make the ones to show Active; the first three Featured appear on the homepage.',
+    ),
     'colors': ('colors', 'The site’s named theme colors, for reference when choosing banner and panel colors.'),
     'settings': ('settings', 'Changes here affect the whole site immediately.'),
     'color_scheme_add': ('settings', 'Color schemes style promo menus and popups. Only one can be the default.'),
     'color_scheme_edit': ('settings', 'Changing a scheme restyles every promo menu and popup that uses it.'),
-    'menu_import': ('menu-import', 'Export a file (Whole menu covers the menu on one sheet; Events is the calendar), edit it in Excel or Google Sheets, save as CSV and upload it here. Nothing is saved until you confirm the preview.'),
-    'menu_import_preview': ('menu-import', 'Check every highlighted change. Confirm saves the whole file at once; any error means nothing is saved.'),
+    'menu_import': (
+        'menu-import',
+        'Export a file (Whole menu covers the menu on one sheet; Events is the calendar), edit it in Excel or Google Sheets, save as CSV and upload it here. Nothing is saved until you confirm the preview.',
+    ),
+    'menu_import_preview': (
+        'menu-import',
+        'Check every highlighted change. Confirm saves the whole file at once; any error means nothing is saved.',
+    ),
 }

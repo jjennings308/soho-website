@@ -35,10 +35,13 @@ class SeedTests(TestCase):
 
     def test_seven_days_with_current_hours(self):
         self.assertEqual(OpeningHours.objects.count(), 7)
-        self.assertEqual(week().lines, [
-            ('Sunday – Thursday', '11 AM – 11 PM'),
-            ('Friday & Saturday', '11 AM – 12 AM'),
-        ])
+        self.assertEqual(
+            week().lines,
+            [
+                ('Sunday – Thursday', '11 AM – 11 PM'),
+                ('Friday & Saturday', '11 AM – 12 AM'),
+            ],
+        )
 
 
 class ModelTests(TestCase):
@@ -68,12 +71,15 @@ class LinesTests(TestCase):
 
     def test_closed_day_splits_the_run(self):
         OpeningHours.objects.filter(weekday=1).update(is_closed=True)  # Tuesday
-        self.assertEqual(week().lines, [
-            ('Sunday & Monday', '11 AM – 11 PM'),
-            ('Tuesday', 'Closed'),
-            ('Wednesday & Thursday', '11 AM – 11 PM'),
-            ('Friday & Saturday', '11 AM – 12 AM'),
-        ])
+        self.assertEqual(
+            week().lines,
+            [
+                ('Sunday & Monday', '11 AM – 11 PM'),
+                ('Tuesday', 'Closed'),
+                ('Wednesday & Thursday', '11 AM – 11 PM'),
+                ('Friday & Saturday', '11 AM – 12 AM'),
+            ],
+        )
 
 
 class SchemaTests(TestCase):
@@ -125,15 +131,21 @@ class PublicPagesTests(TestCase):
         self.assertIn('Friday &amp; Saturday: 11 AM – 1:30 AM', html)
         ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
         spec = json.loads(ld)['openingHoursSpecification']
-        self.assertIn({'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Friday', 'Saturday'],
-                       'opens': '11:00', 'closes': '01:30'}, spec)
+        self.assertIn(
+            {
+                '@type': 'OpeningHoursSpecification',
+                'dayOfWeek': ['Friday', 'Saturday'],
+                'opens': '11:00',
+                'closes': '01:30',
+            },
+            spec,
+        )
 
     def test_hours_slot_renders_the_table(self):
         group = ContentGroup.objects.create(slug='g', label='G')
         ContentSlot.objects.create(slug='g_hours', label='Hours', group=group, component_type='hours')
         request = RequestFactory().get('/')
-        html = render_to_string('core/components/content_section.html',
-                                {'group': group, **opening_hours(request)})
+        html = render_to_string('core/components/content_section.html', {'group': group, **opening_hours(request)})
         self.assertIn('Sunday – Thursday: &nbsp;11 AM – 11 PM', html)
 
 
@@ -165,18 +177,30 @@ class PortalTests(TestCase):
 
     def test_manager_saves_hours(self):
         self.login(manager=True)
-        response = self.client.post(self.url, self.post_data(**{
-            'form-0-closes': '22:00', 'form-1-is_closed': 'on',
-        }))
+        response = self.client.post(
+            self.url,
+            self.post_data(
+                **{
+                    'form-0-closes': '22:00',
+                    'form-1-is_closed': 'on',
+                }
+            ),
+        )
         self.assertRedirects(response, self.url)
         self.assertEqual(OpeningHours.objects.get(weekday=0).closes, T(22))
         self.assertTrue(OpeningHours.objects.get(weekday=1).is_closed)
 
     def test_invalid_day_saves_nothing(self):
         self.login(manager=True)
-        response = self.client.post(self.url, self.post_data(**{
-            'form-0-closes': '20:00', 'form-1-opens': '',
-        }))
+        response = self.client.post(
+            self.url,
+            self.post_data(
+                **{
+                    'form-0-closes': '20:00',
+                    'form-1-opens': '',
+                }
+            ),
+        )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Enter an opening time')
         self.assertEqual(OpeningHours.objects.get(weekday=0).closes, T(23))

@@ -1,5 +1,6 @@
 from django import template
-from apps.content.models import ContentSlot, ContentGroup
+
+from apps.content.models import ContentGroup, ContentSlot
 
 register = template.Library()
 
@@ -108,13 +109,9 @@ def get_content_group(slug):
     per-slot CSS classes or data attributes without any extra queries.
     """
     try:
-        return (
-            ContentGroup.objects
-            .prefetch_related(
-                'slots',
-                'slots__blocks',
-            )
-            .get(slug=slug)
-        )
+        return ContentGroup.objects.prefetch_related(
+            'slots',
+            'slots__blocks',
+        ).get(slug=slug)
     except ContentGroup.DoesNotExist:
         return None

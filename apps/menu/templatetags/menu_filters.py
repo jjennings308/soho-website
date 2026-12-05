@@ -14,10 +14,10 @@ def currency(value):
     try:
         amount = float(value)
         if amount == 0:
-            return ""
+            return ''
         if amount == int(amount):
-            return f"{int(amount):,}"
-        formatted = f"{amount:,.2f}".rstrip('0')
+            return f'{int(amount):,}'
+        formatted = f'{amount:,.2f}'.rstrip('0')
         return formatted
     except (ValueError, TypeError):
         return value
@@ -46,10 +46,11 @@ def without_subcategory(assignments):
     """
     return [a for a in assignments if not a.subcategory_id]
 
+
 @register.filter
 def section_color_key(counter):
     if counter % 3 == 0:
-        return "tertiary"
+        return 'tertiary'
     if counter % 2 == 0:
-        return "secondary"
-    return "primary"
+        return 'secondary'
+    return 'primary'

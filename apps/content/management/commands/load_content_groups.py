@@ -1,6 +1,8 @@
 import csv
 import os
+
 from django.core.management.base import BaseCommand, CommandError
+
 from apps.content.models import ContentGroup, ContentSlot
 
 
@@ -11,15 +13,9 @@ class Command(BaseCommand):
     )
 
     def add_arguments(self, parser):
+        parser.add_argument('csv_file', type=str, help='Path to the CSV file to import')
         parser.add_argument(
-            'csv_file',
-            type=str,
-            help='Path to the CSV file to import'
-        )
-        parser.add_argument(
-            '--list',
-            action='store_true',
-            help='List all current groups and their slots without making changes'
+            '--list', action='store_true', help='List all current groups and their slots without making changes'
         )
 
     def handle(self, *args, **options):
@@ -39,8 +35,7 @@ class Command(BaseCommand):
                     self.stdout.write('    (no slots)')
                 for slot in slots:
                     self.stdout.write(
-                        f'    [{slot.component_type or "—":10}] order={slot.order}  '
-                        f'{slot.slug:<40} {slot.label}'
+                        f'    [{slot.component_type or "—":10}] order={slot.order}  {slot.slug:<40} {slot.label}'
                     )
             return
 
@@ -103,7 +98,9 @@ class Command(BaseCommand):
                         errors.append(f'Line {line_num}: missing label for slug "{slug}" — row skipped')
                         continue
                     if row_type not in ('group', 'slot'):
-                        errors.append(f'Line {line_num}: invalid type "{row_type}" — must be "group" or "slot" — row skipped')
+                        errors.append(
+                            f'Line {line_num}: invalid type "{row_type}" — must be "group" or "slot" — row skipped'
+                        )
                         continue
 
                     # ----------------------------------------------------------
@@ -111,8 +108,7 @@ class Command(BaseCommand):
                     # ----------------------------------------------------------
                     if row_type == 'group':
                         group, created = ContentGroup.objects.get_or_create(
-                            slug=slug,
-                            defaults={'label': label, 'description': description}
+                            slug=slug, defaults={'label': label, 'description': description}
                         )
                         current_group = group
                         if created:
@@ -127,9 +123,7 @@ class Command(BaseCommand):
                     # ----------------------------------------------------------
                     elif row_type == 'slot':
                         if current_group is None:
-                            errors.append(
-                                f'Line {line_num}: slot "{slug}" has no preceding group row — row skipped'
-                            )
+                            errors.append(f'Line {line_num}: slot "{slug}" has no preceding group row — row skipped')
                             continue
 
                         # Validate component_type if provided
@@ -158,19 +152,15 @@ class Command(BaseCommand):
                                 'group': current_group,
                                 'component_type': component_type,
                                 'order': order,
-                            }
+                            },
                         )
                         if created:
                             self.stdout.write(
-                                self.style.SUCCESS(
-                                    f'    ✓ slot created    {slug:<40} [{component_type or "—"}]'
-                                )
+                                self.style.SUCCESS(f'    ✓ slot created    {slug:<40} [{component_type or "—"}]')
                             )
                             slots_created += 1
                         else:
-                            self.stdout.write(
-                                f'    – slot exists     {slug:<40} [{component_type or "—"}]'
-                            )
+                            self.stdout.write(f'    – slot exists     {slug:<40} [{component_type or "—"}]')
                             slots_skipped += 1
 
         except FileNotFoundError:

@@ -78,8 +78,9 @@ class EventInquiryFormTests(PublicFormTestCase):
         self.assertFalse(EventInquiry.objects.exists())
 
     def test_missing_selects_fall_back_to_model_defaults(self):
-        data = {k: v for k, v in VALID_INQUIRY.items()
-                if k not in ('preferred_contact', 'event_type', 'menu_preference')}
+        data = {
+            k: v for k, v in VALID_INQUIRY.items() if k not in ('preferred_contact', 'event_type', 'menu_preference')
+        }
         self.client.post(self.url, data)
         inquiry = EventInquiry.objects.get()
         self.assertEqual(inquiry.preferred_contact, 'email')

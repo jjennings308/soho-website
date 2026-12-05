@@ -25,7 +25,7 @@ class SoHoMember(TimeStampedModel):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.first_name} <{self.email}>"
+        return f'{self.first_name} <{self.email}>'
 
 
 class Newsletter(TimeStampedModel):
@@ -47,8 +47,8 @@ class Newsletter(TimeStampedModel):
         ordering = ['-created_at']
 
     def __str__(self):
-        status = f"Sent {self.sent_at:%Y-%m-%d}" if self.sent_at else "Draft"
-        return f"{self.subject} ({status})"
+        status = f'Sent {self.sent_at:%Y-%m-%d}' if self.sent_at else 'Draft'
+        return f'{self.subject} ({status})'
 
     @property
     def is_draft(self):

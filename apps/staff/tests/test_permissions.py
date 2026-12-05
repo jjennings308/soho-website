@@ -7,9 +7,21 @@ from apps.staff import urls as staff_urls
 from apps.staff.permissions import MANAGER_GROUP
 
 # Pages a read-only (Tier 2) staff user may GET. Everything else is denied.
-TIER2_READABLE = {'dashboard', 'menu_mode', 'hours', 'events', 'menu_item_list', 'menu_item', 'menus', 'menu_detail',
-                  'categories', 'category', 'option_group',
-                  'colors', 'help'}
+TIER2_READABLE = {
+    'dashboard',
+    'menu_mode',
+    'hours',
+    'events',
+    'menu_item_list',
+    'menu_item',
+    'menus',
+    'menu_detail',
+    'categories',
+    'category',
+    'option_group',
+    'colors',
+    'help',
+}
 SUPERUSER_ONLY = {'settings', 'color_scheme_add', 'color_scheme_edit', 'color_scheme_delete'}
 PUBLIC = {'login', 'logout'}
 

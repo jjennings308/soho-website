@@ -14,14 +14,15 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
-from django.urls import path, include
+
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('ckeditor5/', include('django_ckeditor_5.urls')), 
+    path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('', include('apps.core.urls')),
     path('menu/', include('apps.menu.urls')),
     path('events/', include('apps.events.urls')),
@@ -35,8 +36,7 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     # urls.py — temporary local preview only, remove before deploy
-    from django.views.defaults import page_not_found, server_error, permission_denied, bad_request
-    from django.http import HttpRequest
+    from django.views.defaults import bad_request, page_not_found, permission_denied, server_error
 
     def preview_404(request):
         return page_not_found(request, exception=Exception())

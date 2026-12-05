@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
-from apps.core.models import PanelSide
 
+from apps.core.models import PanelSide
 
 PANEL_SIDES = [
     # ── Image panels ──────────────────────────────────────────────────────────
@@ -25,7 +25,6 @@ PANEL_SIDES = [
         'bg_color': 'bg-secondary',
         'image_fallback_url': '/static/img/steelers_game.png',
     },
-
     # ── Content panels ────────────────────────────────────────────────────────
     {
         'slug': 'about-text',

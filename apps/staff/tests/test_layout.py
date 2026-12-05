@@ -1,4 +1,5 @@
 """Portal page layout shared by every page (staff/base.html)."""
+
 import re
 
 from django.contrib.auth import get_user_model
@@ -37,7 +38,7 @@ class HeaderActionsTests(TestCase):
     def test_phone_css_keeps_actions_and_hides_title(self):
         with open('static/src/input.css') as f:
             css = f.read()
-        phone = css[css.index('@media (max-width: 768px)'):]
-        phone = phone[:phone.index('\n}')]
+        phone = css[css.index('@media (max-width: 768px)') :]
+        phone = phone[: phone.index('\n}')]
         self.assertIn('.sp-topbar__title { display: none; }', phone)
         self.assertNotIn('.sp-topbar { display: none; }', phone)

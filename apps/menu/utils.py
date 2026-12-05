@@ -16,11 +16,11 @@ def get_active_menus() -> dict:
 
     event_mode = EventDay.get_current_menu_mode() == 'limited'
 
-    food_role   = 'event_food'   if event_mode else 'default_food'
+    food_role = 'event_food' if event_mode else 'default_food'
     drinks_role = 'event_drinks' if event_mode else 'default_drinks'
 
     return {
-        'food':       Menu.objects.filter(role=food_role).first(),
-        'drinks':     Menu.objects.filter(role=drinks_role).first(),
+        'food': Menu.objects.filter(role=food_role).first(),
+        'drinks': Menu.objects.filter(role=drinks_role).first(),
         'event_mode': event_mode,
     }
