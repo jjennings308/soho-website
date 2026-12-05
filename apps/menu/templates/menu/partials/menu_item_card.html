@@ -42,7 +42,7 @@
     </div>
     {% endif %}
 
-    <div class="flex-1 min-w-0" style="color: var(--color-text-{{ color_key }});">
+    <div class="flex-1 min-w-0{% if not assignment.menu_item.is_available_today %} avail-off{% endif %}" style="color: var(--color-text-{{ color_key }});">
 
       <div class="flex justify-between items-start gap-2 mb-1">
         <h4 class="card__title">
@@ -82,6 +82,8 @@
       {% with addons=assignment.menu_item.addons_display %}
         {% if addons %}<p class="menu-item__addons mt-1">{{ addons }}</p>{% endif %}
       {% endwith %}
+
+      {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="row" %}
 
       <span class="text-eyebrow mt-2 block">View Details →</span>
 

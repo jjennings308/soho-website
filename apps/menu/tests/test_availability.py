@@ -143,23 +143,38 @@ class MenuDaysTests(TestCase):
         with at(23, 30, day=5):                                 # Thursday night: already Friday in UTC
             self.assertTrue(self.menu.is_showing_now)
 
-    def test_promotions_page_and_own_page_follow_the_days(self):
+    def test_promotions_page_and_own_page_show_a_banner_on_off_days(self):
         detail = reverse('menu:menu_detail', args=['happy-hour'])
         with at(12):
-            self.assertContains(self.client.get(reverse('menu:promotions')), 'Happy Hour')
-            self.assertEqual(self.client.get(detail).status_code, 200)
+            for url in (reverse('menu:promotions'), detail):
+                response = self.client.get(url)
+                self.assertContains(response, 'Happy Hour')
+                self.assertNotContains(response, 'Not available today')
         with at(12, day=6):
-            self.assertNotContains(self.client.get(reverse('menu:promotions')), 'Happy Hour')
-            self.assertEqual(self.client.get(detail).status_code, 404)
+            for url in (reverse('menu:promotions'), detail):
+                response = self.client.get(url)
+                self.assertContains(response, 'Happy Hour')
+                self.assertContains(response, 'Not available today')
+                self.assertContains(response, 'Available Monday–Thursday')
 
-    def test_homepage_slot_follows_the_days(self):
+    def test_own_page_still_404s_outside_its_dates(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        self.menu.active_until = timezone.now() - timedelta(days=1)
+        self.menu.save()
+        self.assertEqual(self.client.get(reverse('menu:menu_detail', args=['happy-hour'])).status_code, 404)
+
+    def test_homepage_slot_shows_a_banner_on_off_days(self):
         with at(12):
-            self.assertEqual(self.client.get(reverse('core:home')).context['promo_slot_2'], self.menu)
+            response = self.client.get(reverse('core:home'))
+            self.assertEqual(response.context['promo_slot_2'], self.menu)
+            self.assertNotContains(response, 'Not available today')
         with at(12, day=6):
             response = self.client.get(reverse('core:home'))
-            self.assertEqual(response.status_code, 200)
-            self.assertIsNone(response.context['promo_slot_2'])
-            self.assertNotContains(response, 'House Lager')
+            self.assertEqual(response.context['promo_slot_2'], self.menu)
+            self.assertContains(response, 'House Lager')
+            self.assertContains(response, 'Not available today')
+            self.assertContains(response, 'Available Monday–Thursday')
 
     def test_live_role_menu_ignores_its_days(self):
         self.menu.role, self.menu.menu_type = 'default_food', 'food'
@@ -199,3 +214,65 @@ class DaysDisplayTests(TestCase):
             self.assertTrue(self.days([]).is_available_today)
             self.assertTrue(self.days([0, 5]).is_available_today)
             self.assertFalse(self.days([5, 6]).is_available_today)
+
+
+class OffDayItemTests(TestCase):
+    """Items on an off day stay on public pages with a banner; time bands still hide them."""
+
+    def setUp(self):
+        self.pie = MenuItem.objects.create(name='Pecan Pie', slug='pecan-pie', price=Decimal('8'),
+                                           days_of_week=[5, 6])
+        self.cake = MenuItem.objects.create(name='Lava Cake', slug='lava-cake', price=Decimal('9'))
+        desserts = MenuCategory.objects.create(name='Desserts', slug='desserts', display_name='Desserts')
+        food = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
+        MenuCategoryAssignment.objects.create(menu=food, category=desserts)
+        self.promo = Menu.objects.create(title='Sweets', slug='sweets', menu_type='promo', homepage_slot='slot_1')
+        MenuCategoryAssignment.objects.create(menu=self.promo, category=desserts)
+        for item in (self.pie, self.cake):
+            MenuItemCategoryAssignment.objects.create(menu_item=item, category=desserts)
+
+    def test_public_filter_ignores_days_only(self):
+        with at(12):                                    # Monday
+            public = MenuItem.objects.filter(available_now_q(check_days=False))
+            self.assertIn(self.pie, public)
+            self.assertNotIn(self.pie, MenuItem.objects.filter(available_now_q()))
+            self.pie.available_from = time(13)
+            self.pie.save()
+            self.assertNotIn(self.pie, MenuItem.objects.filter(available_now_q(check_days=False)))
+
+    def test_menu_page_off_day_shows_item_with_banner(self):
+        with at(12):                                    # Monday
+            response = self.client.get(reverse('menu:full'))
+            self.assertContains(response, 'Pecan Pie')
+            self.assertContains(response, 'Not available today')
+            self.assertContains(response, 'Available Saturday and Sunday')
+            self.assertContains(response, 'avail-off', count=1)
+
+    def test_menu_page_on_day_has_no_banner(self):
+        with at(12, day=7):                             # Saturday
+            response = self.client.get(reverse('menu:full'))
+            self.assertContains(response, 'Pecan Pie')
+            self.assertNotContains(response, 'Not available today')
+
+    def test_promo_pages_and_homepage_show_the_banner(self):
+        with at(12):
+            for url in (reverse('menu:promotions'), reverse('menu:menu_detail', args=['sweets']),
+                        reverse('core:home')):
+                with self.subTest(url=url):
+                    response = self.client.get(url)
+                    self.assertContains(response, 'Pecan Pie')
+                    self.assertContains(response, 'Available Saturday and Sunday')
+
+    def test_hero_card_item_banner(self):
+        from django.template.loader import render_to_string
+        pie = MenuItemCategoryAssignment.objects.get(menu_item=self.pie)
+        cake = MenuItemCategoryAssignment.objects.get(menu_item=self.cake)
+        template = 'menu/partials/homepage_promo_card.html'
+        with at(12):
+            html = render_to_string(template, {'menu': self.promo, 'assignment': pie})
+            self.assertIn('Available Saturday and Sunday', html)
+            self.assertIn('avail-off', html)
+            for assignment in (cake, None):
+                html = render_to_string(template, {'menu': self.promo, 'assignment': assignment})
+                self.assertNotIn('Not available today', html)
+                self.assertNotIn('avail-off', html)

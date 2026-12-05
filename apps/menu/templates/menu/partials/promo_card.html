@@ -40,6 +40,7 @@
       {{ menu.description|safe }}
     </p>
   {% endif %}
+  {% include "menu/partials/_availability_banner.html" with item=menu variant="row" extra_class="max-w-xl mx-auto mb-6" %}
 
   {# ── Categories declared for this promo ── #}
   {% for cat_assignment in menu.menu_category_assignments.all %}

@@ -119,7 +119,7 @@ def _build_promo_grid(menu):
         item_assignments = (
             MenuItemCategoryAssignment.objects
             .filter(
-                available_now_q('menu_item__'),
+                available_now_q('menu_item__', check_days=False),
                 category=cat_assignment.category,
                 is_active=True,
             )
@@ -152,7 +152,7 @@ def _get_random_promo_item(menu):
     qs = (
         MenuItemCategoryAssignment.objects
         .filter(
-            available_now_q('menu_item__'),
+            available_now_q('menu_item__', check_days=False),
             category__menu_assignments__menu=menu,
             is_active=True,
         )
@@ -186,13 +186,10 @@ class HomeView(TemplateView):
             'menu_category_assignments__category',
         )
 
-        # A slot stays empty on days its menu doesn't run.
+        # On days its menu doesn't run, a slot still shows, with a
+        # "Not available today" banner (menu.is_available_today).
         promo_slot_1 = promo_qs.filter(homepage_slot='slot_1').first()
         promo_slot_2 = promo_qs.filter(homepage_slot='slot_2').first()
-        if promo_slot_1 and not promo_slot_1.is_active_today():
-            promo_slot_1 = None
-        if promo_slot_2 and not promo_slot_2.is_active_today():
-            promo_slot_2 = None
 
         context['promo_slot_1']      = promo_slot_1
         context['promo_slot_2']      = promo_slot_2

@@ -22,7 +22,7 @@
   <ul class="menu-subcat-list">
     {% for assignment in subcat.list %}
     <li
-      class="menu-subcat-item"
+      class="menu-subcat-item{% if not assignment.menu_item.is_available_today %} avail-off{% endif %}"
       x-data="{}"
       x-on:click="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
       x-on:keydown.enter="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
@@ -51,6 +51,7 @@
           {{ assignment.display_price }}
         {% endif %}
       </span>
+      {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="row" %}
     </li>
     {% endfor %}
   </ul>

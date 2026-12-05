@@ -1,0 +1,31 @@
+{# ============================================================ #}
+{# menu/partials/_availability_banner.html                      #}
+{#                                                              #}
+{# "Not available today — Available Saturday and Sunday" for an #}
+{# item or a menu limited to certain days, shown on its off     #}
+{# days. Renders nothing on other days.                         #}
+{#                                                              #}
+{# Expects:                                                     #}
+{#   item    — anything with is_available_today and             #}
+{#             available_days_display (MenuItem or Menu)        #}
+{#   variant — "row" (default; a bar under the text) or "card"  #}
+{#             (a strip across the top of the card)             #}
+{#   extra_class — optional extra classes                       #}
+{#                                                              #}
+{# Dim the rest of the entry with .avail-off on its container:  #}
+{# it dims every child except this banner. Styles: input.css.   #}
+{# ============================================================ #}
+{% if not item.is_available_today %}
+  {% if variant == "card" %}
+  <div class="avail-banner avail-banner--card {{ extra_class|default:'' }}">
+    <strong>Not available today</strong>
+    <span>Available {{ item.available_days_display }}</span>
+  </div>
+  {% else %}
+  <div class="avail-banner avail-banner--row {{ extra_class|default:'' }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+    <span><strong>Not available today</strong> — Available {{ item.available_days_display }}</span>
+  </div>
+  {% endif %}
+{% endif %}

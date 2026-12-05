@@ -168,13 +168,16 @@ class MenuSubCategory(TimeStampedModel):
 # MENU ITEM  (item library — no inherent menu home)
 # =============================================================================
 
-def available_now_q(prefix=''):
+def available_now_q(prefix='', check_days=True):
     """
-    Q for "this item is showing right now", the database form of
+    Q for "this item is available right now", the database form of
     MenuItem.is_available_now: the Available switch, its days and its time band,
     in local (Eastern) time. A band whose start is after its end runs overnight.
 
     prefix is the path to the item, e.g. 'menu_item__' on a placement queryset.
+
+    Public pages pass check_days=False: an item on one of its off days still
+    shows, with a "Not available today" banner (MenuItem.is_available_today).
     """
     now = timezone.localtime()
     time, day = now.time(), now.weekday()
@@ -184,8 +187,11 @@ def available_now_q(prefix=''):
         & (Q(**{f'{end}__isnull': True}) | Q(**{f'{end}__gte': time}))
     )
     overnight = Q(**{f'{start}__gt': F(end)}) & (Q(**{f'{start}__lte': time}) | Q(**{f'{end}__gte': time}))
+    shown = Q(**{f'{prefix}is_available': True}) & (same_day | overnight)
+    if not check_days:
+        return shown
     any_day = Q(**{f'{prefix}days_of_week': []}) | Q(**{f'{prefix}days_of_week__contains': day})
-    return Q(**{f'{prefix}is_available': True}) & any_day & (same_day | overnight)
+    return shown & any_day
 
 
 class MenuItem(TimeStampedModel, RecurrenceMixin):
@@ -839,8 +845,9 @@ class Menu(RecurrenceMixin, ScheduledModel):
     @property
     def is_showing_now(self):
         """
-        Active, within its dates and on one of its days (local time). Used for
-        promotions and a menu's own page. Live-role menus don't check this.
+        Active, within its dates and on one of its days (local time). The staff
+        dashboard's Active pill. Public pages check is_currently_active only and
+        show a "Not available today" banner on off days (is_available_today).
         """
         return self.is_currently_active and self.is_active_today()
 

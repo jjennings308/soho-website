@@ -2,6 +2,8 @@
 {# menu/partials/homepage_promo_card.html                       #}
 {#                                                              #}
 {# Single random item card for the hero flanking columns.       #}
+{# On the menu's (or else the item's) off day: a "Not available #}
+{# today" strip across the top and the rest dimmed.             #}
 {#                                                              #}
 {# Expects:                                                     #}
 {#   menu       — Menu instance                                 #}
@@ -10,9 +12,9 @@
 
 {% load menu_filters menu_tags %}
 
-{% with colors=menu.resolve_colors %}
+{% with colors=menu.resolve_colors off_item=assignment.menu_item %}
 <div
-  class="flex flex-col items-center gap-3 w-full rounded-lg p-3"
+  class="flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off{% endif %}"
   style="
     --color-promo-primary: {{ colors.primary }};
     --color-promo-accent:  {{ colors.accent }};
@@ -21,6 +23,12 @@
     background-color: color-mix(in srgb, var(--color-bg-secondary) 90%, transparent);
     color: var(--color-text-secondary); "
   >
+
+  {% if not menu.is_available_today %}
+    {% include "menu/partials/_availability_banner.html" with item=menu variant="card" extra_class="avail-banner--flow" %}
+  {% elif off_item %}
+    {% include "menu/partials/_availability_banner.html" with item=off_item variant="card" extra_class="avail-banner--flow" %}
+  {% endif %}
 
   {# ── Menu title ── #}
   <p class="text-xs font-semibold uppercase tracking-widest opacity-75"

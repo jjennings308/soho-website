@@ -198,7 +198,7 @@ def get_category_assignments(category):
     from apps.menu.models import MenuItemVariation, MenuItemAddon, MenuItemImage
 
     return MenuItemCategoryAssignment.objects.filter(
-        available_now_q('menu_item__'),
+        available_now_q('menu_item__', check_days=False),
         category=category,
         is_active=True,
     ).select_related(

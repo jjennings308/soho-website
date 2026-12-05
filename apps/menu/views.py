@@ -43,7 +43,7 @@ def _item_assignment_qs():
     fully prefetched. Used by views and template tags.
     """
     return MenuItemCategoryAssignment.objects.filter(
-        available_now_q('menu_item__'),
+        available_now_q('menu_item__', check_days=False),
         is_active=True,
     ).select_related(
         'menu_item',
@@ -107,7 +107,8 @@ def menu_detail(request, slug):
         is_active=True,
     )
 
-    if not menu.is_showing_now:
+    # Off days still show, with a "Not available today" banner (menu.is_available_today).
+    if not menu.is_currently_active:
         raise Http404
 
     colors = menu.resolve_colors()
@@ -135,7 +136,7 @@ def promotions(request):
         ),
     ).order_by('active_from', 'title')
 
-    active_promos = [m for m in promo_menus if m.is_showing_now]
+    active_promos = [m for m in promo_menus if m.is_currently_active]  # off days show a banner
 
     # TODO: add show_in_event_mode boolean to Menu to control promo visibility
     # during event mode (e.g. hide Happy Hour during game days)

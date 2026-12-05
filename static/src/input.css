@@ -222,6 +222,27 @@
     @apply text-xs leading-snug opacity-80;
   }
 
+  /* "Not available today" — an item or menu limited to certain days, on an off day
+     (menu/partials/_availability_banner.html). Own background, so it reads on any
+     section colour, promo colours included. */
+  .avail-banner--row {
+    background-color: color-mix(in srgb, var(--color-gold-light) 70%, var(--color-white));
+    border: 1px solid var(--color-gold-deep);
+    color: var(--color-text-primary);
+    @apply flex w-full items-center gap-2.5 rounded-md px-3.5 py-2.5 mt-2 text-sm not-italic text-left;
+  }
+  .avail-banner--row strong { color: var(--color-text-heading); @apply font-semibold; }
+  .avail-banner--row svg { color: var(--color-gold-deep); @apply shrink-0; }
+
+  .avail-banner--card {
+    background-color: color-mix(in srgb, var(--color-gold-primary) 94%, transparent);
+    color: var(--color-text-heading);
+    @apply absolute inset-x-0 top-0 z-10 flex flex-col px-3.5 py-2 text-[13px] leading-snug;
+  }
+  .avail-banner--card strong { @apply block font-semibold uppercase tracking-wider; }
+  /* Card strip in the flow at the top of a padded card (hero promo card), edge to edge */
+  .avail-banner--flow { @apply static -mx-3 -mt-3 self-stretch text-center; }
+
   /* Category tagline by the heading: "Includes your choice of side" */
   .menu-category-subtitle {
     font-family: var(--font-accent);
@@ -1140,3 +1161,7 @@
 .soc-ig blockquote.instagram-media a { color: var(--color-text-accent); font-weight: 500; }
 /* After: Instagram's iframe; it sets its own size, this only stops it overflowing a narrow cell. */
 .soc-ig iframe.instagram-media { margin: 0 !important; max-width: 100% !important; }
+
+/* Dims an entry on its off day; the "Not available today" banner stays at full strength.
+   Outside the layers so it wins over opacity utilities (opacity-80 etc.) on the children. */
+.avail-off > :not(.avail-banner) { opacity: 0.55; }

@@ -215,8 +215,9 @@ class MenuForm(forms.ModelForm):
     days_of_week = forms.TypedMultipleChoiceField(
         choices=Menu.DAYS_OF_WEEK, coerce=int, required=False,
         widget=forms.CheckboxSelectMultiple, label='Days of the week',
-        help_text='Promotions, their homepage slot and the menu\'s own page show on these days only '
-                  '(Eastern time). None ticked means every day. A live role isn\'t affected.',
+        help_text='The days this menu runs (Eastern time). On other days the promotion, its homepage '
+                  'slot and the menu\'s own page still show, marked "Not available today" with the days '
+                  'it runs. None ticked means every day. A live role isn\'t affected.',
     )
     confirm_live = forms.BooleanField(required=False, label='Yes, change the live site')
 

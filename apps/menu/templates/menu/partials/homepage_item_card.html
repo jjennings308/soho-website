@@ -30,7 +30,7 @@
     {% endif %}
   {% endif %}
 
-  <div class="flex-1 min-w-0">
+  <div class="flex-1 min-w-0{% if not item.is_available_today %} avail-off{% endif %}">
     <div class="flex justify-between items-start gap-2 mb-1">
       <h4 class="font-semibold text-base leading-tight"
           style="color: var(--color-promo-text);">
@@ -56,6 +56,7 @@
         {{ item.short_description|truncatechars:100 }}
       </p>
     {% endif %}
+    {% include "menu/partials/_availability_banner.html" with item=item variant="row" %}
   </div>
 
 </div>

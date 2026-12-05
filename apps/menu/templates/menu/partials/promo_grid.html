@@ -18,6 +18,7 @@
         </h2>
         <div style="flex:1;height:1px;background:var(--color-promo-primary);"></div>
       </div>
+      {% include "menu/partials/_availability_banner.html" with item=promo variant="row" extra_class="max-w-xl mx-auto mb-6" %}
 
       {% for group in grid %}
         {% if group.category.display_name %}

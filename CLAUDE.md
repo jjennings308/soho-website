@@ -2391,12 +2391,30 @@ order, bulk placement.
 ### Item time bands (2026-11-03)
 
 - `available_from` / `available_until` and an item's `days_of_week` now apply on the public site. All public
-  placement queries filter with `available_now_q('menu_item__')` (`apps/menu/models.py`), which must agree with
-  `MenuItem.is_available_now`; don't filter on `menu_item__is_available` alone in new public code.
+  placement queries filter with `available_now_q('menu_item__', check_days=False)` (`apps/menu/models.py`): the
+  Available switch and the time band hide an item; its days don't (see *Off-day banner*). With the default
+  `check_days=True` it must agree with `MenuItem.is_available_now`. Don't filter on `menu_item__is_available` alone
+  in new public code.
 - Local (Eastern) time; `RecurrenceMixin.is_active_today` also moved from UTC to local. A start after the end
-  runs overnight. The day check uses the calendar day, so a Friday-only 22:00–02:00 item is hidden from
+  runs overnight. The day check uses the calendar day, so a Friday-only 22:00–02:00 item counts as off-day from
   midnight. Days are editable only in Django admin (recurrence stays out of the portal and CSVs).
 - Tests: `apps/menu/tests/test_availability.py`.
+
+### Off-day banner (2026-12-04, James; plan `docs/day-availability-banner.md`)
+
+- Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with
+  "Not available today — Available Saturday and Sunday". Outside a time band an item is still hidden.
+- `RecurrenceMixin.is_available_today` / `available_days_display` ('Saturday', 'Saturday and Sunday',
+  'Friday–Sunday', 'Tue, Thu, Sat'), so both `MenuItem` and `Menu` have them.
+- One partial, `menu/partials/_availability_banner.html` (`item=` an item or a menu; `variant="row"` a bar under
+  the text, `"card"` a strip across the top). `.avail-off` on an entry's container dims every child except the
+  banner. Styles `.avail-banner--row|card|flow` in `input.css`; `.avail-off` is unlayered at the end.
+- Items: `menu_item_card`, `promo_item_card`, `homepage_item_card` (row under the text; the thumbnails are too
+  small for an overlay), `menu_subcat_group`, `promo_subcat_card`. Menus: `promo_card` (Promotions),
+  `menu_detail`, `promo_grid` (homepage section) and the hero `homepage_promo_card` (card strip; the menu's off
+  day wins over its random item's). The item modal doesn't show it.
+- Homepage slots, Promotions and a menu's own page check `is_currently_active` (active + dates) only; a menu's
+  page still 404s outside its dates. `Menu.is_showing_now` (adds days) is now the staff dashboard's Active pill.
 
 ### Future (not specced — do not build without a spec update)
 
@@ -2453,8 +2471,9 @@ Access: list and page `STAFF` (read-only for Tier 2); every change and the add p
   leaving a role empty, warns by name and needs a confirm tick (`confirm_live`) before saving; only one menu may
   hold a homepage slot (`MenuForm.save` empties the old holder's; CSV and admin aren't changed).
 - **What settings really do**, stated in the form's help texts: `get_active_menus` ignores `is_active`, dates and
-  days, so a role menu always shows. Homepage slots honour `is_active` and days, not dates. Promotions and a menu's
-  own page honour all three (`Menu.is_showing_now`; off-days 404 like expired dates). Weekly specials use their
+  days, so a role menu always shows. Homepage slots honour `is_active`, not dates. Promotions and a menu's own page
+  honour `is_active` and dates (`is_currently_active`; a page outside its dates 404s). On off days all three still
+  show, with a "Not available today" banner (*Off-day banner*, 2026-12-04). Weekly specials use their
   valid dates. Days were applied 2026-11-03, James; before that they did nothing.
 
 ### Categories tab
