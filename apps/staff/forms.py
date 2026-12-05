@@ -2,14 +2,20 @@ from django import forms
 from django.db.models import Count, Max, Q
 from django_ckeditor_5.widgets import CKEditor5Widget
 
-from apps.core.models import OpeningHours, SitePopup, SiteSettings
-from apps.core.models import ColorScheme
+from apps.core.models import ColorScheme, OpeningHours, SitePopup, SiteSettings
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.members.models import Newsletter
 from apps.menu.models import (
-    Menu, MenuCategory, MenuItem, MenuItemAddon, MenuItemCategoryAssignment, MenuItemVariation, MenuSubCategory,
-    OptionChoice, OptionGroup,
+    Menu,
+    MenuCategory,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemCategoryAssignment,
+    MenuItemVariation,
+    MenuSubCategory,
+    OptionChoice,
+    OptionGroup,
 )
 
 
@@ -17,24 +23,39 @@ class EventForm(forms.ModelForm):
     class Meta:
         model = EventDay
         fields = [
-            'date', 'event_type', 'label',
-            'team', 'home_away', 'game_time',
-            'limited_menu', 'is_active',
+            'date',
+            'event_type',
+            'label',
+            'team',
+            'home_away',
+            'game_time',
+            'limited_menu',
+            'is_active',
         ]
         widgets = {
-            'date':      forms.DateInput(attrs={'type': 'date', 'class': 'sp-input'}),
+            'date': forms.DateInput(attrs={'type': 'date', 'class': 'sp-input'}),
             'game_time': forms.TimeInput(attrs={'type': 'time', 'class': 'sp-input'}),
         }
-
 
 
 # (heading, fields) of the item page's Details section, in page order.
 MENU_ITEM_GROUPS = [
     ('Basics', ['name', 'short_description', 'description']),
     ('Price', ['price_display', 'price', 'sale_price']),
-    ('Dietary & allergens', ['dietary_type', 'is_gluten_free', 'is_vegan', 'is_dairy_free',
-                             'is_nut_free', 'contains_shellfish', 'allergen_info',
-                             'spice_level', 'calories']),
+    (
+        'Dietary & allergens',
+        [
+            'dietary_type',
+            'is_gluten_free',
+            'is_vegan',
+            'is_dairy_free',
+            'is_nut_free',
+            'contains_shellfish',
+            'allergen_info',
+            'spice_level',
+            'calories',
+        ],
+    ),
     ('Labels', ['is_featured', 'is_chef_special', 'is_new', 'is_seasonal']),
     ('Availability', ['is_available', 'available_from', 'available_until']),
 ]
@@ -110,8 +131,7 @@ class VariationForm(_OptionForm):
     class Meta:
         model = MenuItemVariation
         fields = ['name', 'size', 'quantity', 'price', 'description', 'order', 'is_default', 'is_available']
-        labels = {'size': 'Size note', 'order': 'Position', 'is_default': 'Default',
-                  'is_available': 'Available'}
+        labels = {'size': 'Size note', 'order': 'Position', 'is_default': 'Default', 'is_available': 'Available'}
 
 
 class AddonForm(_OptionForm):
@@ -123,9 +143,9 @@ class AddonForm(_OptionForm):
 
 # Sizes and add-ons on the item page: no blank rows — "Add a size" adds one in the browser.
 VariationFormSet = forms.inlineformset_factory(
-    MenuItem, MenuItemVariation, form=VariationForm, extra=0, can_delete=True)
-AddonFormSet = forms.inlineformset_factory(
-    MenuItem, MenuItemAddon, form=AddonForm, extra=0, can_delete=True)
+    MenuItem, MenuItemVariation, form=VariationForm, extra=0, can_delete=True
+)
+AddonFormSet = forms.inlineformset_factory(MenuItem, MenuItemAddon, form=AddonForm, extra=0, can_delete=True)
 
 
 class PlacementForm(forms.ModelForm):
@@ -140,8 +160,7 @@ class PlacementForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['order'].required = False
         self.fields['subcategory'].empty_label = 'None'
-        subcategories = MenuSubCategory.objects.filter(
-            Q(is_active=True) | Q(pk=self.instance.subcategory_id))
+        subcategories = MenuSubCategory.objects.filter(Q(is_active=True) | Q(pk=self.instance.subcategory_id))
         if self.instance.category_id:
             subcategories = subcategories.filter(category_id=self.instance.category_id)
         self.fields['subcategory'].queryset = subcategories.select_related('category').order_by('order', 'name')
@@ -156,7 +175,7 @@ class PlacementForm(forms.ModelForm):
         category = cleaned.get('category') or (self.instance.category if self.instance.category_id else None)
         subcategory = cleaned.get('subcategory')
         if subcategory and category and subcategory.category_id != category.pk:
-            self.add_error('subcategory', f'That subcategory isn\'t part of {category.name}.')
+            self.add_error('subcategory', f"That subcategory isn't part of {category.name}.")
         # Blank position: keep it, or go to the end of the category.
         if cleaned.get('order') is None and 'order' not in self.errors:
             if self.instance.pk:
@@ -170,7 +189,7 @@ class PlacementForm(forms.ModelForm):
 class _CategoryChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, category):
         menus = sorted(a.menu.title for a in category.menu_assignments.all())
-        return f"{category.name} — {', '.join(menus) if menus else 'not on a menu'}"
+        return f'{category.name} — {", ".join(menus) if menus else "not on a menu"}'
 
 
 class PlacementAddForm(PlacementForm):
@@ -212,12 +231,16 @@ class MenuForm(forms.ModelForm):
     role or homepage slot, or leaving a role empty, must be confirmed (confirm_live).
     The help texts say what each setting really does on the public site.
     """
+
     days_of_week = forms.TypedMultipleChoiceField(
-        choices=Menu.DAYS_OF_WEEK, coerce=int, required=False,
-        widget=forms.CheckboxSelectMultiple, label='Days of the week',
+        choices=Menu.DAYS_OF_WEEK,
+        coerce=int,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label='Days of the week',
         help_text='The days this menu runs (Eastern time). On other days the promotion, its homepage '
-                  'slot and the menu\'s own page still show, marked "Not available today" with the days '
-                  'it runs. None ticked means every day. A live role isn\'t affected.',
+        'slot and the menu\'s own page still show, marked "Not available today" with the days '
+        "it runs. None ticked means every day. A live role isn't affected.",
     )
     confirm_live = forms.BooleanField(required=False, label='Yes, change the live site')
 
@@ -225,10 +248,16 @@ class MenuForm(forms.ModelForm):
         model = Menu
         fields = [name for _, names, _types in MENU_GROUPS for name in names]
         labels = {
-            'display_name': 'Display name', 'menu_type': 'Type', 'role': 'Live menu role',
-            'is_active': 'Active', 'active_from': 'Active from', 'active_until': 'Active until',
-            'valid_from': 'Valid from', 'valid_until': 'Valid until',
-            'color_scheme': 'Color scheme', 'homepage_slot': 'Homepage slot',
+            'display_name': 'Display name',
+            'menu_type': 'Type',
+            'role': 'Live menu role',
+            'is_active': 'Active',
+            'active_from': 'Active from',
+            'active_until': 'Active until',
+            'valid_from': 'Valid from',
+            'valid_until': 'Valid until',
+            'color_scheme': 'Color scheme',
+            'homepage_slot': 'Homepage slot',
             'homepage_card_image': 'Homepage card image',
             'homepage_grid_images': 'Homepage grid photos',
         }
@@ -237,10 +266,10 @@ class MenuForm(forms.ModelForm):
             'display_name': 'What customers see. Blank uses the title.',
             'role': 'Sets which menu customers get on the menu pages. Only one menu can hold each role.',
             'is_active': "Off hides a promotion, its homepage slot and the menu's own page. "
-                         'A menu holding a live role still shows: change its role first.',
+            'A menu holding a live role still shows: change its role first.',
             'active_from': "Applies to promotions and the menu's own page, not to a live role or homepage slot.",
             'active_until': "Applies to promotions and the menu's own page, not to a live role or homepage slot.",
-            'valid_from': 'The menu shows as this week\'s specials from this day.',
+            'valid_from': "The menu shows as this week's specials from this day.",
             'valid_until': 'Last day it shows.',
             'color_scheme': 'Blank uses the default scheme.',
             'homepage_slot': 'Only one menu can be in each slot. Shows while the menu is Active.',
@@ -259,7 +288,7 @@ class MenuForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.needs_confirm = False
         if self.instance.menu_type not in dict(Menu.MENU_TYPE_CHOICES):
-            del self.fields['menu_type']        # legacy type (soho-menu): keep it as it is
+            del self.fields['menu_type']  # legacy type (soho-menu): keep it as it is
         elif not self.instance.pk:
             self.fields['menu_type'].choices = [('', 'Choose a type…')] + Menu.MENU_TYPE_CHOICES
             self.initial['menu_type'] = ''
@@ -302,11 +331,15 @@ class MenuForm(forms.ModelForm):
         if role and role != old_role:
             holder = menus.filter(role=role).first() if role != 'none' else None
             if holder:
-                warnings.append(f'"{holder.title}" is the {roles[role]} now. Saving replaces it, and customers '
-                                'see this menu straight away.')
+                warnings.append(
+                    f'"{holder.title}" is the {roles[role]} now. Saving replaces it, and customers '
+                    'see this menu straight away.'
+                )
             if old_role != 'none':
-                warnings.append(f'This menu is the {roles[old_role]} now. Nothing will replace it, so customers '
-                                'see "coming soon" there.')
+                warnings.append(
+                    f'This menu is the {roles[old_role]} now. Nothing will replace it, so customers '
+                    'see "coming soon" there.'
+                )
         if slot and slot not in ('none', old_slot):
             holder = menus.filter(homepage_slot=slot).first()
             if holder:
@@ -325,14 +358,18 @@ class MenuForm(forms.ModelForm):
 
     def groups(self):
         """[(heading, menu type or None, [bound fields])] for the template."""
-        return [(title, only_for, [self[name] for name in names if name in self.fields])
-                for title, names, only_for in MENU_GROUPS]
+        return [
+            (title, only_for, [self[name] for name in names if name in self.fields])
+            for title, names, only_for in MENU_GROUPS
+        ]
 
 
 class MenuCategoryAddForm(forms.Form):
     """Put an existing category on a menu: offers active ones not on it yet, by type."""
+
     category = forms.TypedChoiceField(
-        coerce=int, label='Category',
+        coerce=int,
+        label='Category',
         error_messages={'invalid_choice': "Choose a category that isn't on this menu yet."},
     )
 
@@ -346,8 +383,14 @@ class MenuCategoryAddForm(forms.Form):
         )
         self.has_choices = bool(categories)
         groups = [
-            (label, [(c.pk, f"{c.name} ({c.item_count} item{'' if c.item_count == 1 else 's'})")
-                     for c in categories if c.category_type == code])
+            (
+                label,
+                [
+                    (c.pk, f'{c.name} ({c.item_count} item{"" if c.item_count == 1 else "s"})')
+                    for c in categories
+                    if c.category_type == code
+                ],
+            )
             for code, label in MenuCategory.CATEGORY_TYPE_CHOICES
         ]
         self.fields['category'].choices = [('', 'Choose a category…')] + [g for g in groups if g[1]]
@@ -391,16 +434,20 @@ class CategoryForm(forms.ModelForm):
     All of a category's settings. Slug is left out (CSV ID). Switching Shown off
     hides the category on every menu showing it, so it must be confirmed (confirm_hide).
     """
+
     confirm_hide = forms.BooleanField(required=False, label='Yes, hide it on those menus')
 
     class Meta:
         model = MenuCategory
         fields = [name for _, names in CATEGORY_GROUPS for name in names]
         labels = {
-            'display_name': 'Heading customers see', 'category_type': 'Type',
-            'subtitle': 'Subtitle', 'background_image': 'Background image',
+            'display_name': 'Heading customers see',
+            'category_type': 'Type',
+            'subtitle': 'Subtitle',
+            'background_image': 'Background image',
             'show_disclaimer': 'Show the menu disclaimer under this section',
-            'is_active': 'Shown', 'order': 'Default order',
+            'is_active': 'Shown',
+            'order': 'Default order',
         }
         help_texts = {
             'name': 'For staff, and how spreadsheets find the category by name.',
@@ -412,7 +459,7 @@ class CategoryForm(forms.ModelForm):
             'show_disclaimer': 'The consumer advisory (raw or undercooked food). Needed when a choice is marked *.',
             'is_active': 'Off hides this category on every menu showing it.',
             'order': "Used where categories aren't arranged by a menu. Each menu sets its own order on its "
-                     'Categories tab.',
+            'Categories tab.',
         }
         widgets = {'description': forms.Textarea(attrs={'rows': 2})}
 
@@ -420,8 +467,9 @@ class CategoryForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.needs_confirm = False
         images = self.fields['background_image']
-        images.queryset = (MediaItem.objects.filter(owner_type='staff', media_type='image')
-                           .exclude(file='').order_by('name'))
+        images.queryset = (
+            MediaItem.objects.filter(owner_type='staff', media_type='image').exclude(file='').order_by('name')
+        )
         images.empty_label = 'No background image'
         for field in self.fields.values():
             widget = field.widget
@@ -445,8 +493,10 @@ class CategoryForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if self.instance.pk and self.instance.is_active and cleaned.get('is_active') is False:
-            menus = [m.title for m in Menu.objects.filter(menu_category_assignments__category=self.instance)
-                     .order_by('title')]
+            menus = [
+                m.title
+                for m in Menu.objects.filter(menu_category_assignments__category=self.instance).order_by('title')
+            ]
             if menus and not cleaned.get('confirm_hide'):
                 self.needs_confirm = True
                 self.add_error(None, f'Switching Shown off hides this category on {", ".join(menus)}.')
@@ -489,8 +539,8 @@ class OptionGroupForm(forms.ModelForm):
         help_texts = {
             'name': 'The small heading customers see, e.g. Signature Sauces & Dry Rubs.',
             'note': "Shown on the right, where an item's price goes: a price such as 7, or a short note such as "
-                    "Prices vary.",
-            'is_add_on': 'Shows each choice\'s upcharge, e.g. Steak +8. Leave off for free choices such as dressings.',
+            'Prices vary.',
+            'is_add_on': "Shows each choice's upcharge, e.g. Steak +8. Leave off for free choices such as dressings.",
             'is_active': 'Off hides this group in every category it is in.',
         }
 
@@ -510,13 +560,18 @@ class OptionChoiceForm(_OptionForm):
     class Meta:
         model = OptionChoice
         fields = ['name', 'upcharge', 'order', 'cooked_to_order', 'is_active']
-        labels = {'upcharge': 'Upcharge', 'order': 'Position', 'cooked_to_order': 'Cooked to order (*)',
-                  'is_active': 'Shown'}
+        labels = {
+            'upcharge': 'Upcharge',
+            'order': 'Position',
+            'cooked_to_order': 'Cooked to order (*)',
+            'is_active': 'Shown',
+        }
 
 
 # Choices on the group editor: no blank rows — "Add a choice" adds one in the browser. A group may have none.
 OptionChoiceFormSet = forms.inlineformset_factory(
-    OptionGroup, OptionChoice, form=OptionChoiceForm, extra=0, can_delete=True)
+    OptionGroup, OptionChoice, form=OptionChoiceForm, extra=0, can_delete=True
+)
 
 
 class NewsletterForm(forms.ModelForm):
@@ -539,14 +594,14 @@ class SiteSettingsForm(forms.ModelForm):
         ]
         labels = {
             'notification_email': 'Internal notification email',
-            'email':              'Public contact email',
-            'phone':              'Phone number',
-            'reservations_url':   'Reservations URL',
+            'email': 'Public contact email',
+            'phone': 'Phone number',
+            'reservations_url': 'Reservations URL',
         }
         help_texts = {
             'notification_email': 'Where inquiry and contact-form alerts are sent (staff only — not shown on site).',
-            'email':              'Displayed on the site and in the footer.',
-            'reservations_url':   'Link shown on the homepage reservation bar.',
+            'email': 'Displayed on the site and in the footer.',
+            'reservations_url': 'Link shown on the homepage reservation bar.',
         }
 
 
@@ -556,23 +611,24 @@ class ColorSchemeForm(forms.ModelForm):
         fields = ['name', 'primary_color', 'accent_color', 'text_color', 'bg_color', 'is_default']
         widgets = {
             'primary_color': forms.TextInput(attrs={'type': 'color'}),
-            'accent_color':  forms.TextInput(attrs={'type': 'color'}),
-            'text_color':    forms.TextInput(attrs={'type': 'color'}),
-            'bg_color':      forms.TextInput(attrs={'type': 'color'}),
+            'accent_color': forms.TextInput(attrs={'type': 'color'}),
+            'text_color': forms.TextInput(attrs={'type': 'color'}),
+            'bg_color': forms.TextInput(attrs={'type': 'color'}),
         }
 
 
 class MediaItemUploadForm(forms.ModelForm):
     """Form for uploading a new image to the media library."""
+
     class Meta:
         model = MediaItem
         fields = ['file', 'name', 'category', 'alt_text', 'caption', 'is_published']
         widgets = {
             'alt_text': forms.TextInput(attrs={'placeholder': 'Describe the image for accessibility'}),
-            'caption':  forms.TextInput(attrs={'placeholder': 'Public caption shown in gallery lightbox'}),
+            'caption': forms.TextInput(attrs={'placeholder': 'Public caption shown in gallery lightbox'}),
         }
         labels = {
-            'file':       'Image file',
+            'file': 'Image file',
             'is_published': 'Publish immediately',
         }
 
@@ -586,12 +642,13 @@ class MediaItemUploadForm(forms.ModelForm):
 
 class MediaItemEditForm(forms.ModelForm):
     """Form for editing an existing MediaItem's metadata."""
+
     class Meta:
         model = MediaItem
         fields = ['name', 'category', 'alt_text', 'caption', 'display_order', 'is_published']
         widgets = {
-            'alt_text':      forms.TextInput(attrs={'placeholder': 'Describe the image for accessibility'}),
-            'caption':       forms.TextInput(attrs={'placeholder': 'Public caption shown in gallery lightbox'}),
+            'alt_text': forms.TextInput(attrs={'placeholder': 'Describe the image for accessibility'}),
+            'caption': forms.TextInput(attrs={'placeholder': 'Public caption shown in gallery lightbox'}),
             'display_order': forms.NumberInput(attrs={'min': 0}),
         }
 
@@ -607,23 +664,30 @@ class PopupForm(forms.ModelForm):
     class Meta:
         model = SitePopup
         fields = [
-            'title', 'heading', 'body',
+            'title',
+            'heading',
+            'body',
             'show_subscribe_form',
-            'cta_label', 'cta_url',
+            'cta_label',
+            'cta_url',
             # 'image' omitted — will be a media picker in Step 5 of the media migration
-            'bg_color', 'text_color', 'primary_color', 'accent_color',
+            'bg_color',
+            'text_color',
+            'primary_color',
+            'accent_color',
             'show_delay',
         ]
         widgets = {
-            'body':          forms.Textarea(attrs={'rows': 4}),
-            'bg_color':      forms.TextInput(attrs={'type': 'color'}),
-            'text_color':    forms.TextInput(attrs={'type': 'color'}),
+            'body': forms.Textarea(attrs={'rows': 4}),
+            'bg_color': forms.TextInput(attrs={'type': 'color'}),
+            'text_color': forms.TextInput(attrs={'type': 'color'}),
             'primary_color': forms.TextInput(attrs={'type': 'color'}),
-            'accent_color':  forms.TextInput(attrs={'type': 'color'}),
+            'accent_color': forms.TextInput(attrs={'type': 'color'}),
         }
 
 
 # ── Opening hours ─────────────────────────────────────────────────────────────
+
 
 class OpeningHoursForm(forms.ModelForm):
     """One weekday. The model's clean() checks the times."""
@@ -645,5 +709,8 @@ class OpeningHoursForm(forms.ModelForm):
 
 
 OpeningHoursFormSet = forms.modelformset_factory(
-    OpeningHours, form=OpeningHoursForm, extra=0, can_delete=False,
+    OpeningHours,
+    form=OpeningHoursForm,
+    extra=0,
+    can_delete=False,
 )

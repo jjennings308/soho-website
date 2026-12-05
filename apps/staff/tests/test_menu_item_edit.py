@@ -8,8 +8,14 @@ from django.urls import reverse
 
 from apps.menu import importers as im
 from apps.menu.models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemAddon, MenuItemCategoryAssignment,
-    MenuItemVariation, MenuSubCategory,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemCategoryAssignment,
+    MenuItemVariation,
+    MenuSubCategory,
 )
 from apps.staff.permissions import MANAGER_GROUP
 
@@ -19,20 +25,42 @@ User = get_user_model()
 def details(item, **changes):
     """POST data for the Details form: the item's current values plus changes."""
     data = {
-        'name': item.name, 'short_description': item.short_description,
-        'description': item.description, 'price_display': item.price_display,
-        'price': item.price or '', 'sale_price': item.sale_price or '',
-        'dietary_type': item.dietary_type, 'allergen_info': item.allergen_info,
-        'spice_level': item.spice_level, 'calories': item.calories or '',
-        'available_from': '', 'available_until': '',
+        'name': item.name,
+        'short_description': item.short_description,
+        'description': item.description,
+        'price_display': item.price_display,
+        'price': item.price or '',
+        'sale_price': item.sale_price or '',
+        'dietary_type': item.dietary_type,
+        'allergen_info': item.allergen_info,
+        'spice_level': item.spice_level,
+        'calories': item.calories or '',
+        'available_from': '',
+        'available_until': '',
     }
-    for flag in ('is_gluten_free', 'is_vegan', 'is_dairy_free', 'is_nut_free', 'contains_shellfish',
-                 'is_featured', 'is_chef_special', 'is_new', 'is_seasonal', 'is_available'):
+    for flag in (
+        'is_gluten_free',
+        'is_vegan',
+        'is_dairy_free',
+        'is_nut_free',
+        'contains_shellfish',
+        'is_featured',
+        'is_chef_special',
+        'is_new',
+        'is_seasonal',
+        'is_available',
+    ):
         if getattr(item, flag):
             data[flag] = 'on'
     for prefix in ('variations', 'addons'):
-        data.update({f'{prefix}-TOTAL_FORMS': '0', f'{prefix}-INITIAL_FORMS': '0',
-                     f'{prefix}-MIN_NUM_FORMS': '0', f'{prefix}-MAX_NUM_FORMS': '1000'})
+        data.update(
+            {
+                f'{prefix}-TOTAL_FORMS': '0',
+                f'{prefix}-INITIAL_FORMS': '0',
+                f'{prefix}-MIN_NUM_FORMS': '0',
+                f'{prefix}-MAX_NUM_FORMS': '1000',
+            }
+        )
     for key, value in changes.items():
         if value is None:
             data.pop(key, None)
@@ -44,8 +72,11 @@ def details(item, **changes):
 class MenuItemPageTests(TestCase):
     def setUp(self):
         self.item = MenuItem.objects.create(
-            name='Classic Burger', slug='classic-burger', price=Decimal('14.50'),
-            short_description='Half-pound patty', description='<p>Our <strong>signature</strong> burger.</p>',
+            name='Classic Burger',
+            slug='classic-burger',
+            price=Decimal('14.50'),
+            short_description='Half-pound patty',
+            description='<p>Our <strong>signature</strong> burger.</p>',
             allergen_info='Contains sesame.',
         )
         self.url = reverse('staff:menu_item', args=[self.item.pk])
@@ -85,13 +116,21 @@ class MenuItemPageTests(TestCase):
 
     def test_manager_saves_details_and_stays_on_the_page(self):
         self.client.force_login(self.manager)
-        response = self.client.post(self.url, details(
-            self.item, name='Classic Cheeseburger', price='15.00', is_gluten_free='on', is_available=None,
-            available_from='11:00'))
+        response = self.client.post(
+            self.url,
+            details(
+                self.item,
+                name='Classic Cheeseburger',
+                price='15.00',
+                is_gluten_free='on',
+                is_available=None,
+                available_from='11:00',
+            ),
+        )
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.item.refresh_from_db()
         self.assertEqual(self.item.name, 'Classic Cheeseburger')
-        self.assertEqual(self.item.slug, 'classic-burger')          # slug never changes on rename
+        self.assertEqual(self.item.slug, 'classic-burger')  # slug never changes on rename
         self.assertEqual(self.item.price, Decimal('15.00'))
         self.assertTrue(self.item.is_gluten_free)
         self.assertFalse(self.item.is_available)
@@ -143,10 +182,16 @@ class SizesAndAddonsTests(TestCase):
         return self.client.post(self.url, {**details(self.item), **extra})
 
     def test_add_a_size_and_an_addon_in_one_save(self):
-        response = self.post(**rows('variations', [
-            {'name': 'Pint', 'size': '16 oz', 'price': '6.00', 'order': '1', 'is_available': 'on'},
-            {'name': 'Pitcher', 'price': '18.00', 'order': '2', 'is_available': 'on'},
-        ]), **rows('addons', [{'name': 'Lime', 'price': '0.50', 'order': '0', 'is_available': 'on'}]))
+        response = self.post(
+            **rows(
+                'variations',
+                [
+                    {'name': 'Pint', 'size': '16 oz', 'price': '6.00', 'order': '1', 'is_available': 'on'},
+                    {'name': 'Pitcher', 'price': '18.00', 'order': '2', 'is_available': 'on'},
+                ],
+            ),
+            **rows('addons', [{'name': 'Lime', 'price': '0.50', 'order': '0', 'is_available': 'on'}]),
+        )
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.assertEqual(list(self.item.variations.values_list('name', flat=True)), ['Pint', 'Pitcher'])
         self.assertEqual(self.item.addons.get().price, Decimal('0.50'))
@@ -164,9 +209,12 @@ class SizesAndAddonsTests(TestCase):
         pint = MenuItemVariation.objects.create(menu_item=self.item, name='Pint', price=Decimal('6'))
         lime = MenuItemAddon.objects.create(menu_item=self.item, name='Lime', price=Decimal('0.5'))
         self.item.sync_option_flags()
-        self.post(**rows('variations', [{'id': pint.pk, 'name': 'Pint', 'price': '7.00', 'order': '0'}], initial=1),
-                  **rows('addons', [{'id': lime.pk, 'name': 'Lime', 'price': '0.50', 'order': '0',
-                                     'DELETE': 'on'}], initial=1))
+        self.post(
+            **rows('variations', [{'id': pint.pk, 'name': 'Pint', 'price': '7.00', 'order': '0'}], initial=1),
+            **rows(
+                'addons', [{'id': lime.pk, 'name': 'Lime', 'price': '0.50', 'order': '0', 'DELETE': 'on'}], initial=1
+            ),
+        )
         pint.refresh_from_db()
         self.assertEqual(pint.price, Decimal('7.00'))
         self.assertFalse(MenuItemAddon.objects.exists())
@@ -175,9 +223,13 @@ class SizesAndAddonsTests(TestCase):
         self.assertFalse(self.item.has_addons)
 
     def test_any_invalid_part_saves_nothing_and_opens_sizes_tab(self):
-        response = self.client.post(self.url, {
-            **details(self.item, name='Hazy IPA'),
-            **rows('variations', [{'name': 'Pint', 'price': '', 'order': '0'}])})
+        response = self.client.post(
+            self.url,
+            {
+                **details(self.item, name='Hazy IPA'),
+                **rows('variations', [{'name': 'Pint', 'price': '', 'order': '0'}]),
+            },
+        )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['initial_tab'], 'sizes')
         self.assertContains(response, 'This field is required')
@@ -186,8 +238,12 @@ class SizesAndAddonsTests(TestCase):
         self.assertFalse(self.item.variations.exists())
 
     def test_duplicate_size_names_are_refused(self):
-        response = self.post(**rows('variations', [
-            {'name': 'Pint', 'price': '6.00', 'order': '0'}, {'name': 'Pint', 'price': '7.00', 'order': '1'}]))
+        response = self.post(
+            **rows(
+                'variations',
+                [{'name': 'Pint', 'price': '6.00', 'order': '0'}, {'name': 'Pint', 'price': '7.00', 'order': '1'}],
+            )
+        )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(self.item.variations.exists())
 
@@ -219,11 +275,14 @@ class OptionFlagSyncTests(TestCase):
 class PicturesTests(TestCase):
     def setUp(self):
         from apps.media.models import MediaCategory, MediaItem
+
         self.MediaItem = MediaItem
         self.item = MenuItem.objects.create(name='Classic Burger', slug='classic-burger', price=Decimal('14.50'))
         self.burgers = MediaCategory.objects.create(name='Burgers', slug='burgers')
-        self.photos = [MediaItem.objects.create(name=f'Burger {n}', file=f'media/library/b{n}.jpg',
-                                                category=self.burgers) for n in range(1, 4)]
+        self.photos = [
+            MediaItem.objects.create(name=f'Burger {n}', file=f'media/library/b{n}.jpg', category=self.burgers)
+            for n in range(1, 4)
+        ]
         self.url = reverse('staff:menu_item_pictures', args=[self.item.pk])
         self.picker = reverse('staff:menu_item_picker', args=[self.item.pk])
         manager = User.objects.create_user('mgr', password='x', is_staff=True)
@@ -237,8 +296,10 @@ class PicturesTests(TestCase):
         return self.act('add', media_ids=[p.pk for p in photos])
 
     def order(self):
-        return [(i.media_item.name, i.display_order, i.is_primary)
-                for i in self.item.images.select_related('media_item').order_by('display_order')]
+        return [
+            (i.media_item.name, i.display_order, i.is_primary)
+            for i in self.item.images.select_related('media_item').order_by('display_order')
+        ]
 
     def test_add_several_at_once_first_becomes_main(self):
         response = self.add(*self.photos)
@@ -266,7 +327,7 @@ class PicturesTests(TestCase):
         self.act('up', picture=pics[2].pk)
         self.act('down', picture=pics[0].pk)
         self.assertEqual(self.order(), [('Burger 3', 1, True), ('Burger 1', 2, False), ('Burger 2', 3, False)])
-        self.act('up', picture=self.item.images.order_by('display_order').first().pk)   # already first: no change
+        self.act('up', picture=self.item.images.order_by('display_order').first().pk)  # already first: no change
         self.assertEqual([o[0] for o in self.order()], ['Burger 3', 'Burger 1', 'Burger 2'])
 
     def test_remove_keeps_the_media_item_and_promotes_the_next(self):
@@ -279,6 +340,7 @@ class PicturesTests(TestCase):
     def test_picture_of_another_item_is_404_and_unknown_action_400(self):
         other = MenuItem.objects.create(name='Fries', slug='fries')
         from apps.menu.models import MenuItemImage
+
         foreign = MenuItemImage.objects.create(menu_item=other, media_item=self.photos[0])
         self.assertEqual(self.act('remove', picture=foreign.pk).status_code, 404)
         self.assertEqual(self.act('remove', picture='abc').status_code, 404)
@@ -286,8 +348,9 @@ class PicturesTests(TestCase):
 
     def test_plain_form_post_redirects_to_the_pictures_tab(self):
         response = self.client.post(self.url, {'action': 'add', 'media_ids': [self.photos[0].pk]})
-        self.assertRedirects(response, reverse('staff:menu_item', args=[self.item.pk]) + '#pictures',
-                             fetch_redirect_response=False)
+        self.assertRedirects(
+            response, reverse('staff:menu_item', args=[self.item.pk]) + '#pictures', fetch_redirect_response=False
+        )
 
     # ── Picker ───────────────────────────────────────────────────────────────
 
@@ -308,13 +371,15 @@ class PicturesTests(TestCase):
     def test_picker_defaults_to_the_category_matching_the_items_placement(self):
         self.MediaItem.objects.create(name='Patio', file='media/library/patio.jpg')
         MenuItemCategoryAssignment.objects.create(
-            menu_item=self.item, category=MenuCategory.objects.create(name='Burgers', slug='burgers-menu'))
+            menu_item=self.item, category=MenuCategory.objects.create(name='Burgers', slug='burgers-menu')
+        )
         self.assertNotContains(self.client.get(self.picker), 'Patio')
         page = self.client.get(reverse('staff:menu_item', args=[self.item.pk]))
         self.assertEqual(page.context['picker_category'], 'burgers')
 
     def test_picker_pages(self):
         from apps.staff.views import PICKER_PAGE_SIZE
+
         for n in range(PICKER_PAGE_SIZE):
             self.MediaItem.objects.create(name=f'Z {n:02}', file=f'media/library/z{n}.jpg')
         first = self.client.get(self.picker, {'category': ''}).content.decode()
@@ -336,8 +401,9 @@ class PicturesTests(TestCase):
 
     def test_old_images_url_redirects_to_the_pictures_tab(self):
         response = self.client.get(reverse('staff:menu_item_images', args=[self.item.pk]))
-        self.assertRedirects(response, reverse('staff:menu_item', args=[self.item.pk]) + '#pictures',
-                             fetch_redirect_response=False)
+        self.assertRedirects(
+            response, reverse('staff:menu_item', args=[self.item.pk]) + '#pictures', fetch_redirect_response=False
+        )
 
 
 class MenuItemAddTests(TestCase):
@@ -418,7 +484,9 @@ class PlacementTests(TestCase):
         return self.fetch(**data)
 
     def place(self, category=None, **fields):
-        return MenuItemCategoryAssignment.objects.create(menu_item=self.item, category=category or self.burgers, **fields)
+        return MenuItemCategoryAssignment.objects.create(
+            menu_item=self.item, category=category or self.burgers, **fields
+        )
 
     def save_row(self, placement, **fields):
         data = {'action': 'save', 'placement': placement.pk}
@@ -456,13 +524,15 @@ class PlacementTests(TestCase):
     def test_add_with_all_fields(self):
         self.add(self.beer, subcategory=self.tap.pk, order='3', override_price='5.00', note='Happy hour')
         placement = MenuItemCategoryAssignment.objects.get()
-        self.assertEqual((placement.category, placement.subcategory, placement.order, placement.override_price,
-                          placement.note), (self.beer, self.tap, 3, Decimal('5.00'), 'Happy hour'))
+        self.assertEqual(
+            (placement.category, placement.subcategory, placement.order, placement.override_price, placement.note),
+            (self.beer, self.tap, 3, Decimal('5.00'), 'Happy hour'),
+        )
 
     def test_category_already_placed_is_refused_and_not_offered(self):
         self.place()
         response = self.add(self.burgers)
-        self.assertContains(response, "Choose a category this item isn&#x27;t already in.")
+        self.assertContains(response, 'Choose a category this item isn&#x27;t already in.')
         self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)
         self.assertNotContains(self.client.get(self.page), f'<option value="{self.burgers.pk}"')
 
@@ -482,8 +552,10 @@ class PlacementTests(TestCase):
         response = self.save_row(placement, order='', override_price='9.50', note='New')
         self.assertContains(response, 'Saved Burgers.')
         placement.refresh_from_db()
-        self.assertEqual((placement.order, placement.override_price, placement.note, placement.is_active),
-                         (4, Decimal('9.50'), 'New', False))          # blank keeps; Shown left unticked
+        self.assertEqual(
+            (placement.order, placement.override_price, placement.note, placement.is_active),
+            (4, Decimal('9.50'), 'New', False),
+        )  # blank keeps; Shown left unticked
 
     def test_saved_row_only_offers_its_own_subcategories(self):
         burgers_row = self.place()

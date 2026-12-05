@@ -1,9 +1,9 @@
 # apps/menu/templatetags/menu_tags.py
 import json
-from django.utils.html import format_html
-from django.utils.safestring import mark_safe
+
 from django import template
 from django.db.models import Prefetch
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -23,19 +23,16 @@ def _get_item_primary_image(item):
     Uses '_prefetched_images' (to_attr from get_category_assignments) when
     available to avoid per-item DB queries in list views.
     """
-    from apps.menu.models import MenuItemImage
     images = getattr(item, '_prefetched_images', None)
     if images is None:
-        images = list(
-            item.images
-            .select_related('media_item')
-            .order_by('-is_primary', 'display_order')[:1]
-        )
+        images = list(item.images.select_related('media_item').order_by('-is_primary', 'display_order')[:1])
     return images[0] if images else None
+
 
 def _currency(value):
     """The currency filter as a string, for use inside Python tag logic."""
     from apps.menu.templatetags.menu_filters import currency
+
     return str(currency(value))
 
 
@@ -54,9 +51,7 @@ def _assignment_to_json_data(assignment):
     # Images — all MenuItemImage records, primary first
     all_images = getattr(item, '_prefetched_images', None)
     if all_images is None:
-        all_images = list(
-            item.images.select_related('media_item').order_by('-is_primary', 'display_order')
-        )
+        all_images = list(item.images.select_related('media_item').order_by('-is_primary', 'display_order'))
 
     gallery = [
         {'url': img.media_item.file.url, 'alt': img.media_item.alt_text or item.name}
@@ -69,10 +64,10 @@ def _assignment_to_json_data(assignment):
     # Variations
     variations = [
         {
-            'name':       v.name,
-            'price':      _currency(v.price),
-            'size':       v.size or '',
-            'quantity':   v.quantity,
+            'name': v.name,
+            'price': _currency(v.price),
+            'size': v.size or '',
+            'quantity': v.quantity,
             'is_default': v.is_default,
         }
         for v in item.variations.all()
@@ -81,8 +76,8 @@ def _assignment_to_json_data(assignment):
     # Add-ons
     addons = [
         {
-            'name':       a.name,
-            'price':      a.display_upcharge,     # "+2"; "" for none (shared formatter)
+            'name': a.name,
+            'price': a.display_upcharge,  # "+2"; "" for none (shared formatter)
             'is_default': a.is_default,
         }
         for a in item.addons.all()
@@ -96,48 +91,42 @@ def _assignment_to_json_data(assignment):
 
     return {
         # Identity
-        'id':                item.pk,
-        'name':              item.name,
-        'slug':              item.slug,
-
+        'id': item.pk,
+        'name': item.name,
+        'slug': item.slug,
         # Descriptions
-        'description':       item.description or '',
+        'description': item.description or '',
         'short_description': item.short_description or '',
-
         # Images — primary MenuItemImage through-model
-        'primary_image':     primary_url,
-        'has_image':         bool(primary_url),
-        'gallery':           gallery,
-
+        'primary_image': primary_url,
+        'has_image': bool(primary_url),
+        'gallery': gallery,
         # Pricing — uses assignment override if set
-        'price_display':     item.price_display,
-        'display_price':     display_price,
-        'is_on_sale':        item.is_on_sale,
-
+        'price_display': item.price_display,
+        'display_price': display_price,
+        'is_on_sale': item.is_on_sale,
         # Placement-specific
-        'note':              note,
-
+        'note': note,
         # Variations & add-ons
-        'has_variations':    item.has_variations,
-        'variations':        variations,
-        'has_addons':        item.has_addons,
-        'addons':            addons,
-
+        'has_variations': item.has_variations,
+        'variations': variations,
+        'has_addons': item.has_addons,
+        'addons': addons,
         # Dietary & allergens
-        'dietary_labels':    item.dietary_labels,
-        'allergen_info':     item.allergen_info or '',
-
+        'dietary_labels': item.dietary_labels,
+        'allergen_info': item.allergen_info or '',
         # Feature flags
-        'is_featured':       item.is_featured,
-        'is_chef_special':   item.is_chef_special,
-        'is_new':            item.is_new,
-        'is_seasonal':       item.is_seasonal,
+        'is_featured': item.is_featured,
+        'is_chef_special': item.is_chef_special,
+        'is_new': item.is_new,
+        'is_seasonal': item.is_seasonal,
     }
 
 
 # =============================================================================
 # FILTERS
 # =============================================================================
+
 
 @register.filter(is_safe=True)
 def item_to_json(assignment):
@@ -154,13 +143,14 @@ def item_to_json(assignment):
     data = _assignment_to_json_data(assignment)
     json_str = json.dumps(data, ensure_ascii=False)
     # Escape single quotes so they don't break data-item='...'
-    json_str = json_str.replace("'", "&#39;")
+    json_str = json_str.replace("'", '&#39;')
     return mark_safe(json_str)
 
 
 # =============================================================================
 # SIMPLE TAGS
 # =============================================================================
+
 
 @register.simple_tag
 def get_primary_media(obj):
@@ -193,38 +183,41 @@ def get_category_assignments(category):
     Usage:
         {% get_category_assignments category as assignments %}
     """
-    from apps.menu.models import MenuItemCategoryAssignment, available_now_q
+    from apps.menu.models import (
+        MenuItemAddon,
+        MenuItemCategoryAssignment,
+        MenuItemImage,
+        MenuItemVariation,
+        available_now_q,
+    )
 
-    from apps.menu.models import MenuItemVariation, MenuItemAddon, MenuItemImage
-
-    return MenuItemCategoryAssignment.objects.filter(
-        available_now_q('menu_item__', check_days=False),
-        category=category,
-        is_active=True,
-    ).select_related(
-        'menu_item',
-        'subcategory',
-    ).prefetch_related(
-        Prefetch(
-            'menu_item__images',
-            queryset=MenuItemImage.objects.select_related(
-                'media_item'
-            ).order_by('-is_primary', 'display_order'),
-            to_attr='_prefetched_images',
-        ),
-        Prefetch(
-            'menu_item__variations',
-            queryset=MenuItemVariation.objects.filter(
-                is_available=True
-            ).order_by('order', 'price'),
-        ),
-        Prefetch(
-            'menu_item__addons',
-            queryset=MenuItemAddon.objects.filter(
-                is_available=True
-            ).order_by('order', 'price'),
-        ),
-    ).order_by('subcategory__order', 'order')
+    return (
+        MenuItemCategoryAssignment.objects.filter(
+            available_now_q('menu_item__', check_days=False),
+            category=category,
+            is_active=True,
+        )
+        .select_related(
+            'menu_item',
+            'subcategory',
+        )
+        .prefetch_related(
+            Prefetch(
+                'menu_item__images',
+                queryset=MenuItemImage.objects.select_related('media_item').order_by('-is_primary', 'display_order'),
+                to_attr='_prefetched_images',
+            ),
+            Prefetch(
+                'menu_item__variations',
+                queryset=MenuItemVariation.objects.filter(is_available=True).order_by('order', 'price'),
+            ),
+            Prefetch(
+                'menu_item__addons',
+                queryset=MenuItemAddon.objects.filter(is_available=True).order_by('order', 'price'),
+            ),
+        )
+        .order_by('subcategory__order', 'order')
+    )
 
 
 @register.simple_tag
@@ -245,7 +238,9 @@ def get_category_option_groups(category):
             is_active=True,
             category_links__category=category,
             category_links__is_active=True,
-        ).order_by('category_links__order', 'name').prefetch_related(
+        )
+        .order_by('category_links__order', 'name')
+        .prefetch_related(
             Prefetch(
                 'choices',
                 queryset=OptionChoice.objects.filter(is_active=True).order_by('order', 'id'),
@@ -268,4 +263,5 @@ def get_menu_by_role(role):
         {% get_menu_by_role 'event_food' as event_food_menu %}
     """
     from apps.menu.models import Menu
+
     return Menu.objects.filter(role=role, is_active=True).first()

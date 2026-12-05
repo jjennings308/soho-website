@@ -10,7 +10,12 @@ from django.urls import reverse
 
 from apps.core.models import ColorScheme
 from apps.menu.models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment, MenuSubCategory,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemCategoryAssignment,
+    MenuSubCategory,
 )
 from apps.staff.permissions import MANAGER_GROUP
 
@@ -19,11 +24,23 @@ User = get_user_model()
 
 def settings(menu=None, **changes):
     """POST data for the Settings form: a menu's current values plus changes."""
-    data = {'title': 'Brunch', 'menu_type': 'food', 'role': 'none', 'is_active': 'on',
-            'homepage_slot': 'none', 'homepage_card_image': 'image', 'homepage_grid_images': 'on'}
+    data = {
+        'title': 'Brunch',
+        'menu_type': 'food',
+        'role': 'none',
+        'is_active': 'on',
+        'homepage_slot': 'none',
+        'homepage_card_image': 'image',
+        'homepage_grid_images': 'on',
+    }
     if menu:
-        data = {'title': menu.title, 'menu_type': menu.menu_type, 'role': menu.role,
-                'homepage_slot': menu.homepage_slot, 'homepage_card_image': menu.homepage_card_image}
+        data = {
+            'title': menu.title,
+            'menu_type': menu.menu_type,
+            'role': menu.role,
+            'homepage_slot': menu.homepage_slot,
+            'homepage_card_image': menu.homepage_card_image,
+        }
         if menu.is_active:
             data['is_active'] = 'on'
         if menu.homepage_grid_images:
@@ -75,8 +92,10 @@ class AddTests(MenuBuilderTestCase):
         response = self.client.post(self.add_url, settings(display_name='Sunday Brunch', description='Eggs'))
         menu = Menu.objects.get()
         self.assertRedirects(response, self.url(menu) + '#categories', fetch_redirect_response=False)
-        self.assertEqual((menu.title, menu.slug, menu.menu_type, menu.display_name, menu.is_active),
-                         ('Brunch', 'brunch', 'food', 'Sunday Brunch', True))
+        self.assertEqual(
+            (menu.title, menu.slug, menu.menu_type, menu.display_name, menu.is_active),
+            ('Brunch', 'brunch', 'food', 'Sunday Brunch', True),
+        )
         self.assertContains(self.client.get(response.url), 'No categories yet')
 
     def test_same_title_gets_its_own_slug(self):
@@ -113,24 +132,43 @@ class EditTests(MenuBuilderTestCase):
 
     def test_fields_for_other_types_are_cleared(self):
         scheme = ColorScheme.objects.create(name='Gold')
-        response = self.client.post(self.add_url, settings(
-            color_scheme=scheme.pk, homepage_slot='slot_1', homepage_card_image='text',
-            homepage_grid_images=False, valid_from='2027-01-01', valid_until='2027-01-07'))
+        response = self.client.post(
+            self.add_url,
+            settings(
+                color_scheme=scheme.pk,
+                homepage_slot='slot_1',
+                homepage_card_image='text',
+                homepage_grid_images=False,
+                valid_from='2027-01-01',
+                valid_until='2027-01-07',
+            ),
+        )
         menu = Menu.objects.get()
         self.assertRedirects(response, self.url(menu) + '#categories', fetch_redirect_response=False)
-        self.assertEqual((menu.color_scheme, menu.homepage_slot, menu.valid_from, menu.valid_until),
-                         (None, 'none', None, None))
+        self.assertEqual(
+            (menu.color_scheme, menu.homepage_slot, menu.valid_from, menu.valid_until), (None, 'none', None, None)
+        )
         self.assertEqual((menu.homepage_card_image, menu.homepage_grid_images), ('image', True))
 
     def test_promo_keeps_colors_and_specials_keep_dates(self):
         scheme = ColorScheme.objects.create(name='Gold')
-        self.client.post(self.add_url, settings(title='P', menu_type='promo', color_scheme=scheme.pk,
-                                                homepage_card_image='placeholder', homepage_grid_images=False))
+        self.client.post(
+            self.add_url,
+            settings(
+                title='P',
+                menu_type='promo',
+                color_scheme=scheme.pk,
+                homepage_card_image='placeholder',
+                homepage_grid_images=False,
+            ),
+        )
         promo = Menu.objects.get(title='P')
         self.assertEqual(promo.color_scheme, scheme)
         self.assertEqual((promo.homepage_card_image, promo.homepage_grid_images), ('placeholder', False))
-        self.client.post(self.add_url, settings(title='S', menu_type='weekly_specials',
-                                                valid_from='2027-01-01', valid_until='2027-01-07'))
+        self.client.post(
+            self.add_url,
+            settings(title='S', menu_type='weekly_specials', valid_from='2027-01-01', valid_until='2027-01-07'),
+        )
         self.assertEqual(Menu.objects.get(title='S').valid_from, date(2027, 1, 1))
 
     def test_legacy_type_is_kept_and_not_offered(self):
@@ -212,7 +250,11 @@ class MenuCategoriesTests(MenuBuilderTestCase):
         return self.client.post(self.actions, data, HTTP_X_REQUESTED_WITH='fetch')
 
     def on_menu(self):
-        return list(self.menu.menu_category_assignments.order_by('display_order').values_list('category__name', 'display_order'))
+        return list(
+            self.menu.menu_category_assignments.order_by('display_order').values_list(
+                'category__name', 'display_order'
+            )
+        )
 
     def put(self, *categories):
         return [MenuCategoryAssignment.objects.create(menu=self.menu, category=c, display_order=0) for c in categories]
@@ -235,7 +277,7 @@ class MenuCategoriesTests(MenuBuilderTestCase):
         self.assertContains(response, 'Added Burgers with 1 item.')
         self.assertContains(response, 'Classic Burger')
         self.assertEqual(self.on_menu(), [('Burgers', 1)])
-        self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)     # nothing copied
+        self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)  # nothing copied
 
     def test_items_added_to_the_category_later_appear(self):
         self.put(self.burgers)
@@ -252,7 +294,7 @@ class MenuCategoriesTests(MenuBuilderTestCase):
         self.put(self.burgers)
         self.assertNotContains(self.client.get(self.page), f'<option value="{self.burgers.pk}"')
         response = self.fetch(**{'action': 'add', 'add-category': self.burgers.pk})
-        self.assertContains(response, "isn&#x27;t on this menu yet")
+        self.assertContains(response, 'isn&#x27;t on this menu yet')
         self.assertEqual(len(self.on_menu()), 1)
 
     def test_choices_are_grouped_with_counts_and_skip_inactive(self):
@@ -265,16 +307,28 @@ class MenuCategoriesTests(MenuBuilderTestCase):
         self.assertNotIn('Old Stuff', html)
 
     def test_new_category_is_created_and_added_with_the_name_as_heading(self):
-        response = self.fetch(**{'action': 'new', 'newcat-name': 'Omelettes & More', 'newcat-display_name': '',
-                                 'newcat-category_type': 'food'})
+        response = self.fetch(
+            **{
+                'action': 'new',
+                'newcat-name': 'Omelettes & More',
+                'newcat-display_name': '',
+                'newcat-category_type': 'food',
+            }
+        )
         self.assertContains(response, 'Created Omelettes &amp; More.')
         category = MenuCategory.objects.get(name='Omelettes & More')
         self.assertEqual((category.slug, category.display_name), ('omelettes-more', 'Omelettes & More'))
         self.assertEqual(self.on_menu(), [('Omelettes & More', 1)])
 
     def test_new_category_keeps_a_given_heading(self):
-        self.fetch(**{'action': 'new', 'newcat-name': 'Fall', 'newcat-display_name': 'Fall Favorites',
-                      'newcat-category_type': 'drinks'})
+        self.fetch(
+            **{
+                'action': 'new',
+                'newcat-name': 'Fall',
+                'newcat-display_name': 'Fall Favorites',
+                'newcat-category_type': 'drinks',
+            }
+        )
         category = MenuCategory.objects.get(name='Fall')
         self.assertEqual((category.display_name, category.category_type), ('Fall Favorites', 'drinks'))
 
@@ -286,8 +340,9 @@ class MenuCategoriesTests(MenuBuilderTestCase):
 
     def test_new_category_type_defaults_from_the_menu(self):
         drinks = Menu.objects.create(title='Bar', slug='bar', menu_type='drinks')
-        self.assertRegex(' '.join(self.client.get(self.url(drinks)).content.decode().split()),
-                         r'value="drinks" selected')
+        self.assertRegex(
+            ' '.join(self.client.get(self.url(drinks)).content.decode().split()), r'value="drinks" selected'
+        )
 
     def test_reorder_only_changes_this_menu(self):
         first, second, third = self.put(self.burgers, self.beer, self.salads)
@@ -347,13 +402,16 @@ class MenuCategoriesTests(MenuBuilderTestCase):
         response = self.client.post(self.add_url, settings(title='Late Night', menu_type='promo'))
         menu = Menu.objects.get(slug='late-night')
         self.assertRedirects(response, self.url(menu) + '#categories', fetch_redirect_response=False)
-        self.client.post(reverse('staff:menu_categories', args=[menu.pk]),
-                         {'action': 'add', 'add-category': self.burgers.pk}, HTTP_X_REQUESTED_WITH='fetch')
+        self.client.post(
+            reverse('staff:menu_categories', args=[menu.pk]),
+            {'action': 'add', 'add-category': self.burgers.pk},
+            HTTP_X_REQUESTED_WITH='fetch',
+        )
         self.assertContains(self.client.get(reverse('menu:menu_detail', args=['late-night'])), 'Classic Burger')
 
     def test_query_count_doesnt_grow_with_the_items(self):
         self.put(self.burgers)
-        self.client.get(self.page)                                  # settle session and site settings
+        self.client.get(self.page)  # settle session and site settings
         with CaptureQueriesContext(connection) as few:
             self.client.get(self.page)
         for n in range(10):
@@ -395,8 +453,9 @@ class CategoryItemsTests(MenuBuilderTestCase):
 
     def test_already_placed_and_bad_ids_are_ignored(self):
         self.add(self.items[0])
-        response = self.fetch(action='items_add', assignment=self.assignment.pk,
-                              item_ids=[self.items[0].pk, 'x', 999999])
+        response = self.fetch(
+            action='items_add', assignment=self.assignment.pk, item_ids=[self.items[0].pk, 'x', 999999]
+        )
         self.assertContains(response, 'No new items added.')
         self.assertEqual(len(self.order()), 1)
 
@@ -464,6 +523,7 @@ class CategoryItemsTests(MenuBuilderTestCase):
 
     def test_picker_pages_and_scoping(self):
         from apps.staff.views import ITEM_PICKER_PAGE_SIZE
+
         for n in range(ITEM_PICKER_PAGE_SIZE):
             MenuItem.objects.create(name=f'Z {n:02}', slug=f'z-{n}')
         first = self.client.get(self.picker, {'assignment': self.assignment.pk}).content.decode()
@@ -473,8 +533,12 @@ class CategoryItemsTests(MenuBuilderTestCase):
         self.assertEqual(second.count('data-id='), 3)
         self.assertEqual(self.client.get(self.picker).status_code, 404)
         other = Menu.objects.create(title='Other', slug='other', menu_type='food')
-        self.assertEqual(self.client.get(
-            reverse('staff:menu_category_items', args=[other.pk]), {'assignment': self.assignment.pk}).status_code, 404)
+        self.assertEqual(
+            self.client.get(
+                reverse('staff:menu_category_items', args=[other.pk]), {'assignment': self.assignment.pk}
+            ).status_code,
+            404,
+        )
 
     def test_read_only_staff_get_no_controls_and_403(self):
         self.add(self.items[0])
@@ -486,8 +550,9 @@ class CategoryItemsTests(MenuBuilderTestCase):
         self.assertNotContains(page, 'Take out')
         self.assertEqual(self.client.get(self.picker, {'assignment': self.assignment.pk}).status_code, 403)
         for action in ('items_add', 'item_up', 'item_down', 'item_remove'):
-            self.assertEqual(self.fetch(action=action, placement=placement.pk,
-                                        assignment=self.assignment.pk).status_code, 403)
+            self.assertEqual(
+                self.fetch(action=action, placement=placement.pk, assignment=self.assignment.pk).status_code, 403
+            )
         self.assertEqual(len(self.order()), 1)
 
     def test_added_item_shows_on_the_public_page_in_the_new_order(self):

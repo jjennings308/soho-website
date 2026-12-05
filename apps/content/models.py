@@ -1,6 +1,7 @@
 from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
-from apps.core.models import ScheduledModel, RecurrenceMixin
+
+from apps.core.models import RecurrenceMixin, ScheduledModel
 
 
 class ContentGroup(models.Model):
@@ -33,17 +34,11 @@ class ContentGroup(models.Model):
     """
 
     slug = models.SlugField(
-        max_length=100,
-        unique=True,
-        help_text="Machine name used to look up this group in templates and views"
+        max_length=100, unique=True, help_text='Machine name used to look up this group in templates and views'
     )
-    label = models.CharField(
-        max_length=200,
-        help_text="Human-readable name shown in admin"
-    )
+    label = models.CharField(max_length=200, help_text='Human-readable name shown in admin')
     description = models.TextField(
-        blank=True,
-        help_text="Optional hint for editors about where/how this group is used"
+        blank=True, help_text='Optional hint for editors about where/how this group is used'
     )
 
     class Meta:
@@ -52,7 +47,7 @@ class ContentGroup(models.Model):
         verbose_name_plural = 'Content Groups'
 
     def __str__(self):
-        return f"{self.label} ({self.slug})"
+        return f'{self.label} ({self.slug})'
 
     # ------------------------------------------------------------------
     # Slot accessors
@@ -65,8 +60,7 @@ class ContentGroup(models.Model):
 
     def _slots_by_type(self, component_type):
         return sorted(
-            [s for s in self.slots.all() if s.component_type == component_type],
-            key=lambda s: (s.order, s.slug)
+            [s for s in self.slots.all() if s.component_type == component_type], key=lambda s: (s.order, s.slug)
         )
 
     @property
@@ -115,28 +109,22 @@ class ContentSlot(models.Model):
     """
 
     class ComponentType(models.TextChoices):
-        TITLE    = 'title',    'Title'
+        TITLE = 'title', 'Title'
         SUBTITLE = 'subtitle', 'Subtitle / Tagline'
-        BODY     = 'body',     'Body / Description'
-        FOOTER   = 'footer',   'Footer / CTA Text'
-        IMAGE    = 'image',    'Image'
-        BUTTON   = 'button',   'Button'
+        BODY = 'body', 'Body / Description'
+        FOOTER = 'footer', 'Footer / CTA Text'
+        IMAGE = 'image', 'Image'
+        BUTTON = 'button', 'Button'
         # Shows the opening hours from the OpeningHours table (staff portal → Hours).
         # The slot's block text is ignored, and the slot needs no active block.
-        HOURS    = 'hours',    'Opening hours (from the Hours page)'
+        HOURS = 'hours', 'Opening hours (from the Hours page)'
 
     slug = models.SlugField(
-        max_length=100,
-        unique=True,
-        help_text="Machine name used in templates: {% get_active_block 'about_header' %}"
+        max_length=100, unique=True, help_text="Machine name used in templates: {% get_active_block 'about_header' %}"
     )
-    label = models.CharField(
-        max_length=200,
-        help_text="Human-readable name shown in admin"
-    )
+    label = models.CharField(max_length=200, help_text='Human-readable name shown in admin')
     description = models.TextField(
-        blank=True,
-        help_text="Optional hint for editors about where/how this content is used"
+        blank=True, help_text='Optional hint for editors about where/how this content is used'
     )
 
     # Nullable — existing standalone slots are unaffected.
@@ -147,18 +135,17 @@ class ContentSlot(models.Model):
         null=True,
         blank=True,
         related_name='slots',
-        help_text="Optional: assign to a ContentGroup to make this slot part of a structured output"
+        help_text='Optional: assign to a ContentGroup to make this slot part of a structured output',
     )
     component_type = models.CharField(
         max_length=20,
         choices=ComponentType.choices,
         blank=True,
         default='',
-        help_text="Role this slot plays within its group. Leave blank for standalone slots."
+        help_text='Role this slot plays within its group. Leave blank for standalone slots.',
     )
     order = models.PositiveSmallIntegerField(
-        default=0,
-        help_text="Display order within the group among slots of the same component type"
+        default=0, help_text='Display order within the group among slots of the same component type'
     )
 
     class Meta:
@@ -168,8 +155,8 @@ class ContentSlot(models.Model):
 
     def __str__(self):
         if self.group and self.component_type:
-            return f"{self.group.label} › {self.get_component_type_display()} — {self.label} ({self.slug})"
-        return f"{self.label} ({self.slug})"
+            return f'{self.group.label} › {self.get_component_type_display()} — {self.label} ({self.slug})'
+        return f'{self.label} ({self.slug})'
 
     def get_active_block(self):
         """
@@ -179,10 +166,7 @@ class ContentSlot(models.Model):
         was fetched as part of a prefetched ContentGroup, no additional query
         is fired. When called on a standalone slot, Django queries normally.
         """
-        return next(
-            (block for block in self.blocks.all() if block.is_active and block.is_active_today()),
-            None
-        )
+        return next((block for block in self.blocks.all() if block.is_active and block.is_active_today()), None)
 
 
 class ContentBlock(RecurrenceMixin, ScheduledModel):
@@ -191,25 +175,19 @@ class ContentBlock(RecurrenceMixin, ScheduledModel):
     Multiple blocks can exist per slot; only one should be active at a time.
     Deactivated blocks are kept for history and can be reactivated.
     """
-    slot = models.ForeignKey(
-        ContentSlot,
-        on_delete=models.CASCADE,
-        related_name='blocks'
-    )
+
+    slot = models.ForeignKey(ContentSlot, on_delete=models.CASCADE, related_name='blocks')
     label = models.CharField(
         max_length=200,
         blank=True,
-        help_text="Internal label to distinguish versions, e.g. 'Summer 2025' or 'Original'"
+        help_text="Internal label to distinguish versions, e.g. 'Summer 2025' or 'Original'",
     )
-    body = CKEditor5Field(
-        blank=True,
-        help_text="Rich text content. Leave blank if this block is image-only."
-    )
+    body = CKEditor5Field(blank=True, help_text='Rich text content. Leave blank if this block is image-only.')
     image = models.ImageField(
         upload_to='content/blocks/',
         blank=True,
         null=True,
-        help_text="Optional image. Leave blank if this block is text-only."
+        help_text='Optional image. Leave blank if this block is text-only.',
     )
 
     # Button fields — only relevant when the parent slot is component_type='button'.
@@ -217,16 +195,16 @@ class ContentBlock(RecurrenceMixin, ScheduledModel):
     button_label = models.CharField(
         max_length=100,
         blank=True,
-        help_text="Button text, e.g. 'Reserve a Table'. Only used when slot component_type is Button."
+        help_text="Button text, e.g. 'Reserve a Table'. Only used when slot component_type is Button.",
     )
     button_url = models.CharField(
         max_length=500,
         blank=True,
         help_text=(
-            "Button destination. Accepts any link format: "
-            "https://example.com, /relative/path, tel:(412) 321-7646, mailto:info@example.com. "
-            "Only used when slot component_type is Button."
-        )
+            'Button destination. Accepts any link format: '
+            'https://example.com, /relative/path, tel:(412) 321-7646, mailto:info@example.com. '
+            'Only used when slot component_type is Button.'
+        ),
     )
 
     class Meta:
@@ -235,15 +213,12 @@ class ContentBlock(RecurrenceMixin, ScheduledModel):
         verbose_name_plural = 'Content Blocks'
 
     def __str__(self):
-        active_marker = " [ACTIVE]" if self.is_active else ""
-        version_label = self.label or str(self.created_at.date()) if self.created_at else "unsaved"
-        return f"{self.slot.label} — {version_label}{active_marker}"
+        active_marker = ' [ACTIVE]' if self.is_active else ''
+        version_label = self.label or str(self.created_at.date()) if self.created_at else 'unsaved'
+        return f'{self.slot.label} — {version_label}{active_marker}'
 
     def save(self, *args, **kwargs):
         # Enforce single-active invariant: deactivate all other blocks for this slot
         if self.is_active:
-            ContentBlock.objects.filter(
-                slot=self.slot,
-                is_active=True
-            ).exclude(pk=self.pk).update(is_active=False)
+            ContentBlock.objects.filter(slot=self.slot, is_active=True).exclude(pk=self.pk).update(is_active=False)
         super().save(*args, **kwargs)

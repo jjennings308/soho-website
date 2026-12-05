@@ -13,8 +13,7 @@ TODAY = date(2026, 10, 18)
 
 def at(hour, minute=0):
     """Freeze 'now' at the given Eastern time on TODAY."""
-    return mock.patch('django.utils.timezone.now',
-                      return_value=datetime(2026, 10, 18, hour, minute, tzinfo=EASTERN))
+    return mock.patch('django.utils.timezone.now', return_value=datetime(2026, 10, 18, hour, minute, tzinfo=EASTERN))
 
 
 def make_event(**kwargs):

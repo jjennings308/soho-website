@@ -8,8 +8,7 @@ class UrlTests(TestCase):
 
     def test_contact_redirects_to_about_contact_section(self):
         self.assertRedirects(self.client.get('/contact/'), '/about/#contact', fetch_redirect_response=False)
-        self.assertRedirects(self.client.get('/contact'), '/contact/', status_code=301,
-                             fetch_redirect_response=False)
+        self.assertRedirects(self.client.get('/contact'), '/contact/', status_code=301, fetch_redirect_response=False)
 
     def test_theme_test_page_removed(self):
         self.assertEqual(self.client.get('/test').status_code, 404)

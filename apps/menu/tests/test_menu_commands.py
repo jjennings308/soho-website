@@ -15,7 +15,9 @@ class CommandTests(MenuFixture):
         with tempfile.TemporaryDirectory() as tmp:
             call_command('export_menu', tmp, stdout=io.StringIO())
             files = sorted((p.name for p in Path(tmp).iterdir()), key=lambda name: int(name.split('-')[0]))
-            self.assertEqual(files, ['0-whole-menu.csv'] + [f'{n}-{k}.csv' for n, k in enumerate(im.KIND_ORDER, start=1)])
+            self.assertEqual(
+                files, ['0-whole-menu.csv'] + [f'{n}-{k}.csv' for n, k in enumerate(im.KIND_ORDER, start=1)]
+            )
             # Existing kinds keep their file numbers; option groups come after placements.
             self.assertEqual(files[8], '8-placements.csv')
 
@@ -46,8 +48,10 @@ class WholeMenuCommandTests(MenuFixture):
     def test_dry_run_then_apply(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'sheet.csv'
-            path.write_text(make_csv({'menu': 'food-menu', 'category': 'burgers', 'item': 'classic-burger',
-                                      'price': '16'}), encoding='utf-8')
+            path.write_text(
+                make_csv({'menu': 'food-menu', 'category': 'burgers', 'item': 'classic-burger', 'price': '16'}),
+                encoding='utf-8',
+            )
             out = io.StringIO()
             call_command('import_menu', 'whole_menu', str(path), stdout=out)
             self.assertIn('— items —', out.getvalue())
@@ -61,8 +65,9 @@ class WholeMenuCommandTests(MenuFixture):
     def test_errors_fail_the_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'sheet.csv'
-            path.write_text(make_csv({'menu': 'Brand New', 'category': 'burgers', 'item': 'classic-burger'}),
-                            encoding='utf-8')
+            path.write_text(
+                make_csv({'menu': 'Brand New', 'category': 'burgers', 'item': 'classic-burger'}), encoding='utf-8'
+            )
             out = io.StringIO()
             with self.assertRaises(CommandError):
                 call_command('import_menu', 'whole_menu', str(path), '--apply', stdout=out)

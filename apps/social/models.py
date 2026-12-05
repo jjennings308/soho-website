@@ -17,12 +17,12 @@ class SocialChannel(TimeStampedModel):
 
     class Platform(models.TextChoices):
         INSTAGRAM = 'instagram', 'Instagram'
-        FACEBOOK  = 'facebook',  'Facebook'
-        TIKTOK    = 'tiktok',    'TikTok'
-        GOOGLE    = 'google',    'Google'
-        YELP      = 'yelp',      'Yelp'
-        X         = 'x',         'X (Twitter)'
-        OTHER     = 'other',     'Other'
+        FACEBOOK = 'facebook', 'Facebook'
+        TIKTOK = 'tiktok', 'TikTok'
+        GOOGLE = 'google', 'Google'
+        YELP = 'yelp', 'Yelp'
+        X = 'x', 'X (Twitter)'
+        OTHER = 'other', 'Other'
 
     platform = models.CharField(max_length=20, choices=Platform.choices)
     label = models.CharField(max_length=60, help_text='Display name, e.g. "Instagram".')
@@ -56,12 +56,14 @@ class QuickLink(TimeStampedModel):
 
     label = models.CharField(max_length=60, help_text='e.g. "Tonight\'s Specials"')
     url = models.CharField(
-        max_length=500, validators=[validate_link],
+        max_length=500,
+        validators=[validate_link],
         help_text='A site path (/menu/) or a full https:// address. # marks a link with no page yet.',
     )
     note = models.CharField(max_length=40, blank=True, help_text='Small hint on the right, e.g. "Updated daily".')
     is_primary = models.BooleanField(
-        default=False, help_text='The filled accent button (e.g. Reserve). Only one link can be primary.',
+        default=False,
+        help_text='The filled accent button (e.g. Reserve). Only one link can be primary.',
     )
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)

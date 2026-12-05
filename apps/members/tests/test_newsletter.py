@@ -23,7 +23,8 @@ class SendNewsletterTests(TestCase):
     def setUp(self):
         self.staff = get_user_model().objects.create_user('staff', password='x', is_staff=True)
         self.newsletter = Newsletter.objects.create(
-            subject='Fall menu', body='<p>New <strong>pumpkin</strong> ale &amp; more</p>',
+            subject='Fall menu',
+            body='<p>New <strong>pumpkin</strong> ale &amp; more</p>',
         )
 
     def send(self):
@@ -79,6 +80,7 @@ class SendNewsletterTests(TestCase):
         make_member('b@example.com')
         make_member('c@example.com')
         from django.core.mail.backends.locmem import EmailBackend
+
         real_send = EmailBackend.send_messages
 
         def flaky(backend, messages):
@@ -86,8 +88,10 @@ class SendNewsletterTests(TestCase):
                 raise smtplib.SMTPRecipientsRefused({})
             return real_send(backend, messages)
 
-        with mock.patch.object(EmailBackend, 'send_messages', flaky), \
-                self.assertLogs('apps.members.newsletter', level='ERROR'):
+        with (
+            mock.patch.object(EmailBackend, 'send_messages', flaky),
+            self.assertLogs('apps.members.newsletter', level='ERROR'),
+        ):
             result = self.send()
 
         self.assertEqual((result.sent, result.failed), (2, 1))
@@ -97,9 +101,12 @@ class SendNewsletterTests(TestCase):
 
     def test_total_failure_leaves_newsletter_as_draft(self):
         make_member('a@example.com')
-        with mock.patch('django.core.mail.backends.locmem.EmailBackend.send_messages',
-                        side_effect=ConnectionRefusedError()), \
-                self.assertLogs('apps.members.newsletter', level='ERROR'):
+        with (
+            mock.patch(
+                'django.core.mail.backends.locmem.EmailBackend.send_messages', side_effect=ConnectionRefusedError()
+            ),
+            self.assertLogs('apps.members.newsletter', level='ERROR'),
+        ):
             result = self.send()
         self.assertEqual((result.sent, result.failed), (0, 1))
         self.newsletter.refresh_from_db()
@@ -148,9 +155,13 @@ class AdminSendActionTests(TestCase):
         make_member('a@example.com')
         make_member('b@example.com')
 
-        self.client.post(reverse('admin:members_newsletter_changelist'), {
-            'action': 'send_to_subscribers', '_selected_action': [newsletter.pk],
-        })
+        self.client.post(
+            reverse('admin:members_newsletter_changelist'),
+            {
+                'action': 'send_to_subscribers',
+                '_selected_action': [newsletter.pk],
+            },
+        )
 
         self.assertEqual(len(mail.outbox), 2)
         for msg in mail.outbox:

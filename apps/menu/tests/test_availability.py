@@ -8,7 +8,12 @@ from django.urls import reverse
 
 from apps.core.models import RecurrenceMixin
 from apps.menu.models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment, available_now_q,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemCategoryAssignment,
+    available_now_q,
 )
 
 EASTERN = ZoneInfo('America/New_York')
@@ -24,9 +29,17 @@ class AvailabilityRulesTests(TestCase):
     """The database filter and the Python property must always give the same answer."""
 
     def check(self, expected, **fields):
-        item, _ = MenuItem.objects.update_or_create(slug='soup', defaults={
-            'name': 'Soup', 'is_available': True, 'available_from': None, 'available_until': None,
-            'days_of_week': [], **fields})
+        item, _ = MenuItem.objects.update_or_create(
+            slug='soup',
+            defaults={
+                'name': 'Soup',
+                'is_available': True,
+                'available_from': None,
+                'available_until': None,
+                'days_of_week': [],
+                **fields,
+            },
+        )
         self.assertEqual(item.is_available_now, expected, 'is_available_now')
         self.assertEqual(MenuItem.objects.filter(available_now_q(), pk=item.pk).exists(), expected, 'available_now_q')
 
@@ -60,7 +73,7 @@ class AvailabilityRulesTests(TestCase):
                 self.check(expected, **band)
 
     def test_days_of_week(self):
-        with at(12):                                    # Monday
+        with at(12):  # Monday
             self.check(True, days_of_week=[0, 4])
             self.check(False, days_of_week=[1, 4])
             self.check(False, days_of_week=[0], available_from=time(13))
@@ -87,8 +100,13 @@ class AvailabilityRulesTests(TestCase):
 
 class PublicPagesTests(TestCase):
     def setUp(self):
-        self.lunch = MenuItem.objects.create(name='Lunch Wrap', slug='lunch-wrap', price=Decimal('11'),
-                                             available_from=time(11), available_until=time(16))
+        self.lunch = MenuItem.objects.create(
+            name='Lunch Wrap',
+            slug='lunch-wrap',
+            price=Decimal('11'),
+            available_from=time(11),
+            available_until=time(16),
+        )
         self.steak = MenuItem.objects.create(name='Steak Frites', slug='steak-frites', price=Decimal('24'))
         self.lunch_cat = MenuCategory.objects.create(name='Lunch', slug='lunch', display_name='Lunch Specials')
         self.mains = MenuCategory.objects.create(name='Mains', slug='mains', display_name='Mains Section')
@@ -115,6 +133,7 @@ class PublicPagesTests(TestCase):
 
     def test_homepage_promo_helpers_respect_the_band(self):
         from apps.core.views import _get_random_promo_item
+
         promo = Menu.objects.create(title='Promo', slug='promo', menu_type='promo')
         MenuCategoryAssignment.objects.create(menu=promo, category=self.lunch_cat)
         with at(12):
@@ -130,8 +149,9 @@ class MenuDaysTests(TestCase):
         category = MenuCategory.objects.create(name='Happy', slug='happy', display_name='Happy Drinks')
         item = MenuItem.objects.create(name='House Lager', slug='house-lager', price=Decimal('4'))
         MenuItemCategoryAssignment.objects.create(menu_item=item, category=category)
-        self.menu = Menu.objects.create(title='Happy Hour', slug='happy-hour', menu_type='promo',
-                                        homepage_slot='slot_2', days_of_week=[0, 1, 2, 3])
+        self.menu = Menu.objects.create(
+            title='Happy Hour', slug='happy-hour', menu_type='promo', homepage_slot='slot_2', days_of_week=[0, 1, 2, 3]
+        )
         MenuCategoryAssignment.objects.create(menu=self.menu, category=category)
 
     def test_is_showing_now_needs_its_day_and_uses_eastern_time(self):
@@ -139,8 +159,8 @@ class MenuDaysTests(TestCase):
             self.assertTrue(self.menu.is_showing_now)
         with at(12, day=6):
             self.assertFalse(self.menu.is_showing_now)
-            self.assertTrue(self.menu.is_currently_active)      # dates alone say yes
-        with at(23, 30, day=5):                                 # Thursday night: already Friday in UTC
+            self.assertTrue(self.menu.is_currently_active)  # dates alone say yes
+        with at(23, 30, day=5):  # Thursday night: already Friday in UTC
             self.assertTrue(self.menu.is_showing_now)
 
     def test_promotions_page_and_own_page_show_a_banner_on_off_days(self):
@@ -159,7 +179,9 @@ class MenuDaysTests(TestCase):
 
     def test_own_page_still_404s_outside_its_dates(self):
         from datetime import timedelta
+
         from django.utils import timezone
+
         self.menu.active_until = timezone.now() - timedelta(days=1)
         self.menu.save()
         self.assertEqual(self.client.get(reverse('menu:menu_detail', args=['happy-hour'])).status_code, 404)
@@ -210,7 +232,7 @@ class DaysDisplayTests(TestCase):
                 self.assertEqual(self.days(days).available_days_display, expected)
 
     def test_is_available_today(self):
-        with at(12):                                    # Monday
+        with at(12):  # Monday
             self.assertTrue(self.days([]).is_available_today)
             self.assertTrue(self.days([0, 5]).is_available_today)
             self.assertFalse(self.days([5, 6]).is_available_today)
@@ -220,8 +242,7 @@ class OffDayItemTests(TestCase):
     """Items on an off day stay on public pages with a banner; time bands still hide them."""
 
     def setUp(self):
-        self.pie = MenuItem.objects.create(name='Pecan Pie', slug='pecan-pie', price=Decimal('8'),
-                                           days_of_week=[5, 6])
+        self.pie = MenuItem.objects.create(name='Pecan Pie', slug='pecan-pie', price=Decimal('8'), days_of_week=[5, 6])
         self.cake = MenuItem.objects.create(name='Lava Cake', slug='lava-cake', price=Decimal('9'))
         desserts = MenuCategory.objects.create(name='Desserts', slug='desserts', display_name='Desserts')
         food = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
@@ -232,7 +253,7 @@ class OffDayItemTests(TestCase):
             MenuItemCategoryAssignment.objects.create(menu_item=item, category=desserts)
 
     def test_public_filter_ignores_days_only(self):
-        with at(12):                                    # Monday
+        with at(12):  # Monday
             public = MenuItem.objects.filter(available_now_q(check_days=False))
             self.assertIn(self.pie, public)
             self.assertNotIn(self.pie, MenuItem.objects.filter(available_now_q()))
@@ -241,7 +262,7 @@ class OffDayItemTests(TestCase):
             self.assertNotIn(self.pie, MenuItem.objects.filter(available_now_q(check_days=False)))
 
     def test_menu_page_off_day_shows_item_with_banner(self):
-        with at(12):                                    # Monday
+        with at(12):  # Monday
             response = self.client.get(reverse('menu:full'))
             self.assertContains(response, 'Pecan Pie')
             self.assertContains(response, 'Not available today')
@@ -249,15 +270,18 @@ class OffDayItemTests(TestCase):
             self.assertContains(response, 'avail-off', count=1)
 
     def test_menu_page_on_day_has_no_banner(self):
-        with at(12, day=7):                             # Saturday
+        with at(12, day=7):  # Saturday
             response = self.client.get(reverse('menu:full'))
             self.assertContains(response, 'Pecan Pie')
             self.assertNotContains(response, 'Not available today')
 
     def test_promo_pages_and_homepage_show_the_banner(self):
         with at(12):
-            for url in (reverse('menu:promotions'), reverse('menu:menu_detail', args=['sweets']),
-                        reverse('core:home')):
+            for url in (
+                reverse('menu:promotions'),
+                reverse('menu:menu_detail', args=['sweets']),
+                reverse('core:home'),
+            ):
                 with self.subTest(url=url):
                     response = self.client.get(url)
                     self.assertContains(response, 'Pecan Pie')
@@ -265,6 +289,7 @@ class OffDayItemTests(TestCase):
 
     def test_hero_card_item_banner(self):
         from django.template.loader import render_to_string
+
         pie = MenuItemCategoryAssignment.objects.get(menu_item=self.pie)
         cake = MenuItemCategoryAssignment.objects.get(menu_item=self.cake)
         template = 'menu/partials/homepage_promo_card.html'

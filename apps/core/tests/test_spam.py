@@ -106,7 +106,9 @@ class SitewideCapTests(PublicFormTestCase):
 
 class ContactSpamTests(PublicFormTestCase):
     def test_flagged_contact_message_still_delivered_but_tagged(self):
-        self.client.post(reverse('core:contact_form'), {**VALID_CONTACT, 'message': 'SEO services https://spam.example'})
+        self.client.post(
+            reverse('core:contact_form'), {**VALID_CONTACT, 'message': 'SEO services https://spam.example'}
+        )
         self.assertEqual(len(mail.outbox), 1)
         self.assertTrue(mail.outbox[0].subject.startswith('[Possible spam] '))
         self.assertIn('Flagged as possible spam: link in text', mail.outbox[0].body)
@@ -122,8 +124,9 @@ class StaffSpamReviewTests(TestCase):
         user.groups.add(Group.objects.get(name=MANAGER_GROUP))
         self.client.force_login(user)
         self.real = EventInquiry.objects.create(name='Pat', email='pat@example.com', phone='1')
-        self.spam = EventInquiry.objects.create(name='Bot', email='bot@example.com', phone='1',
-                                                status='spam', spam_reason='link in text')
+        self.spam = EventInquiry.objects.create(
+            name='Bot', email='bot@example.com', phone='1', status='spam', spam_reason='link in text'
+        )
 
     def test_spam_hidden_from_all_and_shown_under_spam_filter(self):
         url = reverse('staff:inquiries')

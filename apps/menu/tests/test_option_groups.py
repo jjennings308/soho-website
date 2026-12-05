@@ -5,7 +5,12 @@ from django.db import IntegrityError
 from django.test import TestCase
 
 from apps.menu.models import (
-    CategoryOptionGroup, MenuCategory, MenuItem, MenuItemAddon, OptionChoice, OptionGroup,
+    CategoryOptionGroup,
+    MenuCategory,
+    MenuItem,
+    MenuItemAddon,
+    OptionChoice,
+    OptionGroup,
     format_upcharge,
 )
 from apps.menu.templatetags.menu_tags import _currency
@@ -95,7 +100,8 @@ class AddonsDisplayTests(TestCase):
         MenuItemAddon.objects.create(menu_item=self.item, name='Pulled pork', price=Decimal('6'), order=2)
         MenuItemAddon.objects.create(menu_item=self.item, name='Grilled chicken', price=Decimal('5'), order=1)
         MenuItemAddon.objects.create(
-            menu_item=self.item, name='Steak', price=Decimal('7'), order=3, is_available=False)
+            menu_item=self.item, name='Steak', price=Decimal('7'), order=3, is_available=False
+        )
         self.assertEqual(self.item.addons_display, 'Grilled chicken +5 | Pulled pork +6')
 
     def test_blank_when_none(self):
@@ -110,6 +116,7 @@ class AddonsDisplayTests(TestCase):
 class OptionGroupAdminTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
+
         self.admin = get_user_model().objects.create_superuser('root', 'root@example.com', 'pw')
         self.client.force_login(self.admin)
         self.salads = MenuCategory.objects.create(name='Soups and Salads', slug='soups-and-salads')
@@ -128,6 +135,7 @@ class OptionGroupAdminTests(TestCase):
 
     def test_pages_load(self):
         from django.urls import reverse
+
         g = OptionGroup.objects.create(name='Dressings')
         OptionChoice.objects.create(group=g, name='Ranch')
         CategoryOptionGroup.objects.create(category=self.salads, group=g)
@@ -141,25 +149,44 @@ class OptionGroupAdminTests(TestCase):
 
     def test_create_add_on_group_with_choices_and_attach(self):
         from django.urls import reverse
-        data = {'name': 'Add to Any Salad', 'slug': 'add-to-any-salad', 'note': '',
-                'is_add_on': 'on', 'is_active': 'on'}
-        data.update(self._inline('choices', [
-            {'name': 'Grilled or Crispy Chicken', 'upcharge': '7', 'order': '1', 'is_active': 'on'},
-            {'name': 'Steak', 'upcharge': '8', 'cooked_to_order': 'on', 'order': '2', 'is_active': 'on'},
-        ]))
-        data.update(self._inline('category_links', [
-            {'category': str(self.salads.pk), 'order': '2', 'is_active': 'on'},
-        ]))
+
+        data = {
+            'name': 'Add to Any Salad',
+            'slug': 'add-to-any-salad',
+            'note': '',
+            'is_add_on': 'on',
+            'is_active': 'on',
+        }
+        data.update(
+            self._inline(
+                'choices',
+                [
+                    {'name': 'Grilled or Crispy Chicken', 'upcharge': '7', 'order': '1', 'is_active': 'on'},
+                    {'name': 'Steak', 'upcharge': '8', 'cooked_to_order': 'on', 'order': '2', 'is_active': 'on'},
+                ],
+            )
+        )
+        data.update(
+            self._inline(
+                'category_links',
+                [
+                    {'category': str(self.salads.pk), 'order': '2', 'is_active': 'on'},
+                ],
+            )
+        )
         resp = self.client.post(reverse('admin:menu_optiongroup_add'), data)
         self.assertEqual(resp.status_code, 302, resp.content[:2000])
         g = OptionGroup.objects.get(slug='add-to-any-salad')
         self.assertTrue(g.is_add_on)
-        self.assertEqual([(c.name, c.display_upcharge, c.cooked_to_order) for c in g.choices.all()],
-                         [('Grilled or Crispy Chicken', '+7', False), ('Steak', '+8', True)])
+        self.assertEqual(
+            [(c.name, c.display_upcharge, c.cooked_to_order) for c in g.choices.all()],
+            [('Grilled or Crispy Chicken', '+7', False), ('Steak', '+8', True)],
+        )
         self.assertEqual(list(self.salads.option_groups.all()), [g])
 
     def test_negative_upcharge_refused_in_admin(self):
         from django.urls import reverse
+
         data = {'name': 'Add to Any Salad', 'slug': 'add-to-any-salad', 'is_add_on': 'on', 'is_active': 'on'}
         data.update(self._inline('choices', [{'name': 'Steak', 'upcharge': '-1', 'order': '1'}]))
         data.update(self._inline('category_links', []))
@@ -173,18 +200,24 @@ class PublicMenuOptionGroupTests(TestCase):
 
     def setUp(self):
         from apps.menu.models import Menu, MenuCategoryAssignment, MenuItemCategoryAssignment
+
         self.food = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
         self.salads = MenuCategory.objects.create(
-            name='Soups and Salads', slug='soups-and-salads', display_name='Soups & Salads',
-            subtitle='Fresh every day', description='Fresh salads and homemade soups')
+            name='Soups and Salads',
+            slug='soups-and-salads',
+            display_name='Soups & Salads',
+            subtitle='Fresh every day',
+            description='Fresh salads and homemade soups',
+        )
         self.salad = MenuItem.objects.create(name='House Salad', slug='house-salad', price=Decimal('9'))
         MenuItemCategoryAssignment.objects.create(menu_item=self.salad, category=self.salads)
         MenuCategoryAssignment.objects.create(menu=self.food, category=self.salads, display_order=1)
 
         self.adds = OptionGroup.objects.create(name='Add to Any Salad', is_add_on=True)
         OptionChoice.objects.create(group=self.adds, name='Chicken', upcharge=Decimal('7'), order=1)
-        OptionChoice.objects.create(group=self.adds, name='Steak', upcharge=Decimal('8'), order=2,
-                                    cooked_to_order=True)
+        OptionChoice.objects.create(
+            group=self.adds, name='Steak', upcharge=Decimal('8'), order=2, cooked_to_order=True
+        )
         OptionChoice.objects.create(group=self.adds, name='Tofu', upcharge=Decimal('5'), order=3, is_active=False)
         self.dressings = OptionGroup.objects.create(name='Dressings')
         OptionChoice.objects.create(group=self.dressings, name='Ranch', upcharge=Decimal('1'), order=1)
@@ -194,15 +227,16 @@ class PublicMenuOptionGroupTests(TestCase):
 
     def get(self):
         from django.urls import reverse
+
         return self.client.get(reverse('menu:full')).content.decode()
 
     def test_groups_render_in_order_with_choices(self):
         html = self.get()
         self.assertLess(html.index('Dressings'), html.index('Add to Any Salad'))
-        self.assertLess(html.index('House Salad'), html.index('Dressings'))   # at the end of the section
+        self.assertLess(html.index('House Salad'), html.index('Dressings'))  # at the end of the section
         self.assertIn('Steak*', html)
         self.assertIn('menu-option-group__upcharge">+8<', html)
-        self.assertNotIn('Tofu', html)                                       # inactive choice
+        self.assertNotIn('Tofu', html)  # inactive choice
 
     def test_upcharge_only_shown_for_add_on_groups(self):
         html = self.get()
@@ -229,6 +263,7 @@ class PublicMenuOptionGroupTests(TestCase):
 
     def test_category_with_only_groups_renders(self):
         from apps.menu.models import MenuCategoryAssignment
+
         sauces_cat = MenuCategory.objects.create(name='Sauces', slug='sauces', display_name='Sauces')
         MenuCategoryAssignment.objects.create(menu=self.food, category=sauces_cat, display_order=2)
         group = OptionGroup.objects.create(name='Signature Sauces')
@@ -240,14 +275,16 @@ class PublicMenuOptionGroupTests(TestCase):
 
     def test_empty_category_still_hidden(self):
         from apps.menu.models import MenuCategoryAssignment
+
         empty = MenuCategory.objects.create(name='Empty', slug='empty', display_name='Empty Section')
         MenuCategoryAssignment.objects.create(menu=self.food, category=empty, display_order=3)
         self.assertNotIn('Empty Section', self.get())
 
     def test_item_addons_line_and_modal_json(self):
         MenuItemAddon.objects.create(menu_item=self.salad, name='Bacon', price=Decimal('2'), order=1)
-        MenuItemAddon.objects.create(menu_item=self.salad, name='Avocado', price=Decimal('3'), order=2,
-                                     is_available=False)
+        MenuItemAddon.objects.create(
+            menu_item=self.salad, name='Avocado', price=Decimal('3'), order=2, is_available=False
+        )
         html = self.get()
         self.assertIn('menu-item__addons mt-1">Bacon +2<', html)
         self.assertNotIn('Avocado', html)
@@ -255,7 +292,9 @@ class PublicMenuOptionGroupTests(TestCase):
 
     def test_promo_page_does_not_show_groups(self):
         from django.urls import reverse
+
         from apps.menu.models import Menu, MenuCategoryAssignment
+
         promo = Menu.objects.create(title='Salad Week', slug='salad-week', menu_type='promo')
         MenuCategoryAssignment.objects.create(menu=promo, category=self.salads)
         html = self.client.get(reverse('menu:menu_detail', args=['salad-week'])).content.decode()
@@ -269,7 +308,7 @@ class PrintedMenuLookTests(PublicMenuOptionGroupTests):
     def block(self, html, name):
         """The markup of one group entry."""
         start = html.rindex('<div class="menu-option-group', 0, html.index(f'card__title">{name}<'))
-        return html[start:html.index('</p>', start)]
+        return html[start : html.index('</p>', start)]
 
     def test_separators_follow_choices_cost_extra(self):
         html = self.get()
@@ -293,7 +332,7 @@ class PrintedMenuLookTests(PublicMenuOptionGroupTests):
         block = self.block(html, 'Dressings')
         self.assertNotIn('open-menu-modal', block)
         self.assertNotIn('View Details', block)
-        self.assertNotIn('t-description', block)            # never clamped to 3 lines
+        self.assertNotIn('t-description', block)  # never clamped to 3 lines
 
     def test_long_list_is_not_cut(self):
         for n in range(30):
@@ -304,6 +343,7 @@ class PrintedMenuLookTests(PublicMenuOptionGroupTests):
 
     def test_groups_only_category_has_the_entry_in_its_grid(self):
         from apps.menu.models import MenuCategoryAssignment
+
         sides = MenuCategory.objects.create(name='Sides', slug='sides')
         MenuCategoryAssignment.objects.create(menu=self.food, category=sides, display_order=2)
         group = OptionGroup.objects.create(name='Premium sides', note='8')
@@ -311,7 +351,7 @@ class PrintedMenuLookTests(PublicMenuOptionGroupTests):
         OptionChoice.objects.create(group=group, name='Mashed Potatoes with Gravy', order=2)
         CategoryOptionGroup.objects.create(category=sides, group=group)
         html = self.get()
-        section = html[html.index('id="cat-sides"'):]
+        section = html[html.index('id="cat-sides"') :]
         self.assertIn('card__title">Premium sides<', section)
         self.assertIn('menu-item__price shrink-0">8<', section)
         self.assertIn('Gravy Fries</span>, <span class="whitespace-nowrap">Mashed Potatoes with Gravy', section)

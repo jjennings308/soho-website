@@ -1,13 +1,12 @@
 import json
-import urllib.request
 import urllib.error
+import urllib.request
 from datetime import date
 
 from decouple import config
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.core.models import Review
-
 
 VALID_SOURCES = ('google', 'yelp')
 
@@ -29,9 +28,7 @@ class Command(BaseCommand):
             imported, skipped = self._import_google()
         else:
             imported, skipped = self._import_yelp()
-        self.stdout.write(
-            f'Done — {imported} imported, {skipped} skipped (already exist).'
-        )
+        self.stdout.write(f'Done — {imported} imported, {skipped} skipped (already exist).')
 
     # ── Google Places API ────────────────────────────────────────────────────
 
@@ -40,15 +37,10 @@ class Command(BaseCommand):
         place_id = config('GOOGLE_PLACE_ID', default='').strip()
 
         if not api_key or not place_id:
-            raise CommandError(
-                'GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID must be set in your .env'
-            )
+            raise CommandError('GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID must be set in your .env')
 
         url = (
-            'https://maps.googleapis.com/maps/api/place/details/json'
-            f'?place_id={place_id}'
-            '&fields=reviews'
-            f'&key={api_key}'
+            f'https://maps.googleapis.com/maps/api/place/details/json?place_id={place_id}&fields=reviews&key={api_key}'
         )
 
         try:
@@ -69,7 +61,7 @@ class Command(BaseCommand):
         imported = skipped = 0
         for r in reviews:
             # Google has no stable review ID — use author + unix time as fingerprint
-            source_id = f"google_{r.get('author_name', '')}_{r.get('time', '')}"
+            source_id = f'google_{r.get("author_name", "")}_{r.get("time", "")}'
 
             if Review.objects.filter(source='google', source_id=source_id).exists():
                 skipped += 1
@@ -97,9 +89,7 @@ class Command(BaseCommand):
         business_id = config('YELP_BUSINESS_ID', default='').strip()
 
         if not api_key or not business_id:
-            raise CommandError(
-                'YELP_API_KEY and YELP_BUSINESS_ID must be set in your .env'
-            )
+            raise CommandError('YELP_API_KEY and YELP_BUSINESS_ID must be set in your .env')
 
         url = f'https://api.yelp.com/v3/businesses/{business_id}/reviews?limit=20'
         req = urllib.request.Request(url, headers={'Authorization': f'Bearer {api_key}'})

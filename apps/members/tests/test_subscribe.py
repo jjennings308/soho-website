@@ -49,15 +49,19 @@ class SubscribeTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
 
     def test_smtp_failure_shows_friendly_error_not_500(self):
-        with mock.patch('apps.members.views.send_mail', side_effect=smtplib.SMTPServerDisconnected()), \
-                self.assertLogs('apps.members.views', level='ERROR'):
+        with (
+            mock.patch('apps.members.views.send_mail', side_effect=smtplib.SMTPServerDisconnected()),
+            self.assertLogs('apps.members.views', level='ERROR'),
+        ):
             response = self.client.post(self.url, {'first_name': 'Pat', 'email': 'pat@example.com'})
         self.assertEqual(response.status_code, 200)
         self.assertIn('try again', response.context['error'])
 
     def test_after_smtp_failure_retry_sends_immediately(self):
-        with mock.patch('apps.members.views.send_mail', side_effect=ConnectionRefusedError()), \
-                self.assertLogs('apps.members.views', level='ERROR'):
+        with (
+            mock.patch('apps.members.views.send_mail', side_effect=ConnectionRefusedError()),
+            self.assertLogs('apps.members.views', level='ERROR'),
+        ):
             self.client.post(self.url, {'first_name': 'Pat', 'email': 'pat@example.com'})
         self.client.post(self.url, {'first_name': 'Pat', 'email': 'pat@example.com'})
         self.assertEqual(len(mail.outbox), 1)
@@ -83,7 +87,10 @@ class SubscribeThrottleTests(TestCase):
 class UnsubscribeTests(TestCase):
     def setUp(self):
         self.member = SoHoMember.objects.create(
-            email='pat@example.com', first_name='Pat', is_active=True, is_email_subscribed=True,
+            email='pat@example.com',
+            first_name='Pat',
+            is_active=True,
+            is_email_subscribed=True,
         )
         self.url = reverse('members:unsubscribe', kwargs={'token': self.member.unsubscribe_token})
 
@@ -115,7 +122,10 @@ class ResubscribeTests(TestCase):
 
     def test_unsubscribed_member_can_resubscribe_via_confirmation(self):
         member = SoHoMember.objects.create(
-            email='pat@example.com', first_name='Pat', is_active=True, is_email_subscribed=False,
+            email='pat@example.com',
+            first_name='Pat',
+            is_active=True,
+            is_email_subscribed=False,
         )
         response = self.client.post(self.url, {'first_name': 'Pat', 'email': 'pat@example.com'})
         self.assertTrue(response.context['success'])

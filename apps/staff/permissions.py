@@ -9,13 +9,14 @@ Staff portal access tiers (see docs/architecture/README.md "Access tiers").
 
 Each view declares its level with StaffRequiredMixin.staff_access.
 """
+
 from django.utils.functional import SimpleLazyObject
 
 MANAGER_GROUP = 'Staff Manager'
 
 # staff_access levels
-STAFF = 'staff'          # Tier 2 may view (GET); changes need a manager
-MANAGER = 'manager'      # Tier 1 only, for every method
+STAFF = 'staff'  # Tier 2 may view (GET); changes need a manager
+MANAGER = 'manager'  # Tier 1 only, for every method
 SUPERUSER = 'superuser'  # superusers only
 
 

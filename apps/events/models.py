@@ -25,20 +25,20 @@ class EventDay(models.Model):
 
     # ── Type ──────────────────────────────────────────────────────────────────
     TYPE_CHOICES = [
-        ('game',          'Game Day'),
+        ('game', 'Game Day'),
         ('private_party', 'Private Party'),
-        ('live_music',    'Live Music'),
-        ('holiday',       'Holiday'),
-        ('other',         'Other'),
+        ('live_music', 'Live Music'),
+        ('holiday', 'Holiday'),
+        ('other', 'Other'),
     ]
 
     # ── Team (relevant for game type only) ────────────────────────────────────
     TEAM_CHOICES = [
-        ('pirates',  'Pittsburgh Pirates'),
+        ('pirates', 'Pittsburgh Pirates'),
         ('steelers', 'Pittsburgh Steelers'),
-        ('pitt',     'Pittsburgh Panthers'),        
+        ('pitt', 'Pittsburgh Panthers'),
         ('penguins', 'Pittsburgh Penguins'),
-        ('other',    'Other'),
+        ('other', 'Other'),
     ]
 
     HOME_AWAY_CHOICES = [
@@ -47,14 +47,12 @@ class EventDay(models.Model):
     ]
 
     # ── Core fields ───────────────────────────────────────────────────────────
-    date = models.DateField(
-        help_text="Date of the event."
-    )
+    date = models.DateField(help_text='Date of the event.')
     event_type = models.CharField(
         max_length=20,
         choices=TYPE_CHOICES,
         default='game',
-        help_text="Type of event. Controls labeling and future type-specific behavior."
+        help_text='Type of event. Controls labeling and future type-specific behavior.',
     )
     label = models.CharField(
         max_length=200,
@@ -62,56 +60,50 @@ class EventDay(models.Model):
         help_text=(
             "Optional display label shown on the site, e.g. 'Pirates vs. Cubs' "
             "or 'Private Event — Patio Reserved'. Leave blank to use the event "
-            "type display name."
-        )
+            'type display name.'
+        ),
     )
 
     # ── Game-specific fields ──────────────────────────────────────────────────
     team = models.CharField(
-        max_length=20,
-        choices=TEAM_CHOICES,
-        blank=True,
-        help_text="Relevant for game day events only."
+        max_length=20, choices=TEAM_CHOICES, blank=True, help_text='Relevant for game day events only.'
     )
     home_away = models.CharField(
         max_length=4,
         choices=HOME_AWAY_CHOICES,
         blank=True,
-        help_text="Home or away game. New away games default to the full menu; switch on limited menu for e.g. a watch party.",
+        help_text='Home or away game. New away games default to the full menu; switch on limited menu for e.g. a watch party.',
     )
     game_time = models.TimeField(
         blank=True,
         null=True,
         help_text=(
-            "Start time of the game or event. Used to calculate when limited "
-            "menu mode activates (see limited_menu_lead_hours). Leave blank to "
-            "activate limited menu all day."
-        )
+            'Start time of the game or event. Used to calculate when limited '
+            'menu mode activates (see limited_menu_lead_hours). Leave blank to '
+            'activate limited menu all day.'
+        ),
     )
     limited_menu_lead_hours = models.PositiveIntegerField(
         default=2,
         help_text=(
-            "How many hours before game_time to activate limited menu mode. "
-            "Default is 2 hours. Ignored if game_time is blank (all-day)."
-        )
+            'How many hours before game_time to activate limited menu mode. '
+            'Default is 2 hours. Ignored if game_time is blank (all-day).'
+        ),
     )
 
     # ── Menu behavior ─────────────────────────────────────────────────────────
     limited_menu = models.BooleanField(
         default=True,
         help_text=(
-            "Activate limited menu mode for this event. Uncheck for events "
+            'Activate limited menu mode for this event. Uncheck for events '
             "that don't restrict the menu (e.g. live music with full service)."
-        )
+        ),
     )
 
     # ── Control ───────────────────────────────────────────────────────────────
     is_active = models.BooleanField(
         default=True,
-        help_text=(
-            "Uncheck to disable this event without deleting it — useful for "
-            "cancelled or rescheduled games."
-        )
+        help_text=('Uncheck to disable this event without deleting it — useful for cancelled or rescheduled games.'),
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -138,7 +130,7 @@ class EventDay(models.Model):
 
     def __str__(self):
         label = self.display_label
-        return f"{self.date} — {label}"
+        return f'{self.date} — {label}'
 
     # ── Properties ────────────────────────────────────────────────────────────
 
@@ -158,7 +150,7 @@ class EventDay(models.Model):
         if self.label:
             return self.label
         if self.event_type == 'game' and self.team:
-            return f"{self.get_event_type_display()} — {self.get_team_display()}"
+            return f'{self.get_event_type_display()} — {self.get_team_display()}'
         return self.get_event_type_display()
 
     @property
@@ -180,6 +172,7 @@ class EventDay(models.Model):
         if now.date() != self.date:
             return False
         from datetime import datetime, timedelta
+
         activation_dt = datetime.combine(
             self.date,
             self.game_time,
@@ -188,12 +181,12 @@ class EventDay(models.Model):
         return now >= activation_dt
 
     TYPE_COLORS = {
-        'game':          '#c9972a',
-        'game_away':     '#5b8db8',
+        'game': '#c9972a',
+        'game_away': '#5b8db8',
         'private_party': '#7c3aed',
-        'live_music':    '#0d9488',
-        'holiday':       '#dc2626',
-        'other':         '#6b7280',
+        'live_music': '#0d9488',
+        'holiday': '#dc2626',
+        'other': '#6b7280',
     }
 
     @property
@@ -223,6 +216,7 @@ class EventDay(models.Model):
         # Import here to avoid circular import; SiteSettings is in apps.core
         try:
             from apps.core.models import SiteSettings
+
             settings = SiteSettings.load()
             if settings.force_full_menu:
                 return 'full'

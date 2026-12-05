@@ -1,11 +1,11 @@
-from django.contrib import admin
-from django.utils import timezone
-from django.utils.html import format_html, mark_safe
-from django.contrib import messages
 import csv
 import io
+
 from django import forms
-from django.shortcuts import render, redirect
+from django.contrib import admin, messages
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.utils.html import format_html, mark_safe
 
 from .models import EventDay
 
@@ -17,7 +17,7 @@ class CSVImportForm(forms.Form):
             'Required columns: date (YYYY-MM-DD), event_type. '
             'Optional columns: label, team, home_away (home/away), '
             'game_time (HH:MM), limited_menu (true/false), limited_menu_lead_hours.'
-        )
+        ),
     )
 
 
@@ -50,19 +50,28 @@ class EventDayAdmin(admin.ModelAdmin):
     ordering = ['date', 'game_time']
 
     fieldsets = (
-        ('Event', {
-            'fields': ('date', 'event_type', 'label', 'is_active'),
-        }),
-        ('Game Details', {
-            'fields': ('team', 'home_away', 'game_time', 'limited_menu_lead_hours'),
-            'description': (
-                'Complete these fields for game day events. '
-                'game_time is used to calculate when limited menu activates.'
-            ),
-        }),
-        ('Menu Behavior', {
-            'fields': ('limited_menu',),
-        }),
+        (
+            'Event',
+            {
+                'fields': ('date', 'event_type', 'label', 'is_active'),
+            },
+        ),
+        (
+            'Game Details',
+            {
+                'fields': ('team', 'home_away', 'game_time', 'limited_menu_lead_hours'),
+                'description': (
+                    'Complete these fields for game day events. '
+                    'game_time is used to calculate when limited menu activates.'
+                ),
+            },
+        ),
+        (
+            'Menu Behavior',
+            {
+                'fields': ('limited_menu',),
+            },
+        ),
     )
 
     actions = ['mark_active', 'mark_inactive', 'mark_limited_menu', 'mark_full_menu']
@@ -73,11 +82,11 @@ class EventDayAdmin(admin.ModelAdmin):
     @admin.display(description='Type')
     def event_type_badge(self, obj):
         colors = {
-            'game':          '#1d6fa5',
+            'game': '#1d6fa5',
             'private_party': '#7c3aed',
-            'live_music':    '#065f46',
-            'holiday':       '#b45309',
-            'other':         '#6b7280',
+            'live_music': '#065f46',
+            'holiday': '#b45309',
+            'other': '#6b7280',
         }
         color = colors.get(obj.event_type, '#6b7280')
         return format_html(
@@ -124,6 +133,7 @@ class EventDayAdmin(admin.ModelAdmin):
 
     def get_urls(self):
         from django.urls import path
+
         urls = super().get_urls()
         custom = [
             path('import-csv/', self.admin_site.admin_view(self.import_csv_view), name='events_eventday_import_csv'),
@@ -158,7 +168,8 @@ class EventDayAdmin(admin.ModelAdmin):
         return render(request, 'admin/events/eventday/csv_import.html', context)
 
     def _process_csv(self, csv_file):
-        from datetime import date, time, datetime
+        from datetime import datetime
+
         created = skipped = errors = 0
         try:
             decoded = csv_file.read().decode('utf-8-sig')
@@ -205,13 +216,13 @@ class EventDayAdmin(admin.ModelAdmin):
                         date=event_date,
                         event_type=event_type,
                         defaults={
-                            'label':                   row.get('label', '').strip(),
-                            'team':                    row.get('team', '').strip(),
-                            'home_away':               row.get('home_away', '').strip().lower(),
-                            'game_time':               game_time,
-                            'limited_menu':            limited_menu,
+                            'label': row.get('label', '').strip(),
+                            'team': row.get('team', '').strip(),
+                            'home_away': row.get('home_away', '').strip().lower(),
+                            'game_time': game_time,
+                            'limited_menu': limited_menu,
                             'limited_menu_lead_hours': lead_hours,
-                        }
+                        },
                     )
                     if was_created:
                         created += 1

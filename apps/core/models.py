@@ -1,12 +1,14 @@
 import os
+
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
-from django.core.validators import RegexValidator
 
 
 class SiteUpload:
     """Always writes to site/<name>.<ext> — no random suffix."""
+
     def __init__(self, name):
         self.name = name
 
@@ -20,6 +22,7 @@ class SiteUpload:
 
 class SlugUpload:
     """Always writes to <folder>/<slug>.<ext> — one file per record, no suffix."""
+
     def __init__(self, folder):
         self.folder = folder
 
@@ -34,6 +37,7 @@ class SlugUpload:
 # =============================================================================
 # BASE MODELS
 # =============================================================================
+
 
 class ScheduledQuerySet(models.QuerySet):
     def active(self):
@@ -60,6 +64,7 @@ class TimeStampedModel(models.Model):
     Inherit this for any model that needs audit trail fields but
     does not require scheduling or active/inactive control.
     """
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -81,19 +86,15 @@ class ScheduledModel(TimeStampedModel):
     Inherit this for any model that needs date-range scheduling:
         Menu, ContentBlock, and any future scheduled model.
     """
+
     is_active = models.BooleanField(
-        default=True,
-        help_text="Master switch. Uncheck to hide regardless of scheduled dates."
+        default=True, help_text='Master switch. Uncheck to hide regardless of scheduled dates.'
     )
     active_from = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="Date and time this becomes visible. Leave blank for immediate."
+        null=True, blank=True, help_text='Date and time this becomes visible. Leave blank for immediate.'
     )
     active_until = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="Date and time this expires. Leave blank for no expiry."
+        null=True, blank=True, help_text='Date and time this expires. Leave blank for no expiry.'
     )
 
     objects = ScheduledManager()
@@ -127,6 +128,7 @@ class RecurrenceMixin(models.Model):
     Use alongside ScheduledModel:
         class Menu(RecurrenceMixin, ScheduledModel): ...
     """
+
     DAYS_OF_WEEK = [
         (0, 'Monday'),
         (1, 'Tuesday'),
@@ -141,9 +143,8 @@ class RecurrenceMixin(models.Model):
         default=list,
         blank=True,
         help_text=(
-            "Days this is active. Leave empty for every day. "
-            "Uses Python weekday integers: 0=Monday … 6=Sunday."
-        )
+            'Days this is active. Leave empty for every day. Uses Python weekday integers: 0=Monday … 6=Sunday.'
+        ),
     )
 
     class Meta:
@@ -198,6 +199,7 @@ class RecurrenceMixin(models.Model):
 # SITE SETTINGS
 # =============================================================================
 
+
 class SiteSettings(models.Model):
     """
     Singleton (pk=1 always) — global site configuration.
@@ -218,17 +220,18 @@ class SiteSettings(models.Model):
         catering_text       → 'catering_body'
         maintenance_message → 'maintenance_message'
     """
-    restaurant_name = models.CharField(max_length=200, default="Your Restaurant")
+
+    restaurant_name = models.CharField(max_length=200, default='Your Restaurant')
 
     phone_regex = RegexValidator(
         regex=r'^\+?1?\d{9,15}$',
-        message="Phone number must be entered in the format: '+999999999'. Up to 15 digits allowed."
+        message="Phone number must be entered in the format: '+999999999'. Up to 15 digits allowed.",
     )
     phone = models.CharField(validators=[phone_regex], max_length=17, blank=True)
     email = models.EmailField(blank=True)
     notification_email = models.EmailField(
         blank=True,
-        help_text="Internal address for staff alerts (new inquiries, etc.). Falls back to the contact email above if blank."
+        help_text='Internal address for staff alerts (new inquiries, etc.). Falls back to the contact email above if blank.',
     )
 
     address_line1 = models.CharField(max_length=200, blank=True)
@@ -236,30 +239,29 @@ class SiteSettings(models.Model):
     city = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=100, blank=True)
     zip_code = models.CharField(max_length=20, blank=True)
-    country = models.CharField(max_length=100, blank=True, default="USA")
+    country = models.CharField(max_length=100, blank=True, default='USA')
 
     facebook_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     twitter_url = models.URLField(blank=True)
     yelp_url = models.URLField(blank=True)
     google_review_url = models.URLField(blank=True, help_text="Google Maps 'Write a review' link")
-    yelp_review_url = models.URLField(blank=True, help_text="Yelp reviews page link")
-    opentable_review_url = models.URLField(blank=True, help_text="OpenTable reviews page link")
-    rewardsnetwork_review_url = models.URLField(blank=True, help_text="Rewards Network reviews page link")
+    yelp_review_url = models.URLField(blank=True, help_text='Yelp reviews page link')
+    opentable_review_url = models.URLField(blank=True, help_text='OpenTable reviews page link')
+    rewardsnetwork_review_url = models.URLField(blank=True, help_text='Rewards Network reviews page link')
     map_embed_url = models.URLField(
         blank=True,
-        help_text="Google Maps embed URL (src= from the iframe). When set, overrides the auto-generated map.",
+        help_text='Google Maps embed URL (src= from the iframe). When set, overrides the auto-generated map.',
     )
 
     reservations_url = models.URLField(
-        blank=True,
-        help_text="OpenTable or other reservations link. Used for the Reservations button on the homepage."
+        blank=True, help_text='OpenTable or other reservations link. Used for the Reservations button on the homepage.'
     )
 
     # ── Online Delivery ───────────────────────────────────────────────────────
-    doordash_url = models.URLField(blank=True, help_text="DoorDash store page URL.")
-    grubhub_url  = models.URLField(blank=True, help_text="Grubhub store page URL.")
-    ubereats_url = models.URLField(blank=True, help_text="Uber Eats store page URL.")
+    doordash_url = models.URLField(blank=True, help_text='DoorDash store page URL.')
+    grubhub_url = models.URLField(blank=True, help_text='Grubhub store page URL.')
+    ubereats_url = models.URLField(blank=True, help_text='Uber Eats store page URL.')
 
     meta_description = models.TextField(blank=True, max_length=160)
     meta_keywords = models.CharField(max_length=255, blank=True)
@@ -273,18 +275,18 @@ class SiteSettings(models.Model):
     force_game_day_mode = models.BooleanField(
         default=False,
         help_text=(
-            "Force limited menu mode on regardless of the event calendar. "
-            "Useful for unexpected busy periods not on the schedule. "
-            "Remember to uncheck this after the situation passes."
-        )
+            'Force limited menu mode on regardless of the event calendar. '
+            'Useful for unexpected busy periods not on the schedule. '
+            'Remember to uncheck this after the situation passes.'
+        ),
     )
     force_full_menu = models.BooleanField(
         default=False,
         help_text=(
-            "Force full menu on regardless of the event calendar or game day mode. "
-            "Takes precedence over force_game_day_mode. "
-            "Use this to override a calendar event that was cancelled or rescheduled."
-        )
+            'Force full menu on regardless of the event calendar or game day mode. '
+            'Takes precedence over force_game_day_mode. '
+            'Use this to override a calendar event that was cancelled or rescheduled.'
+        ),
     )
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -294,7 +296,7 @@ class SiteSettings(models.Model):
         verbose_name_plural = 'Site Settings'
 
     def __str__(self):
-        return f"Site Settings - {self.restaurant_name}"
+        return f'Site Settings - {self.restaurant_name}'
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -308,30 +310,32 @@ class SiteSettings(models.Model):
     @property
     def map_directions_url(self):
         from urllib.parse import quote
+
         parts = [self.address_line1, self.address_line2, self.city, self.state, self.zip_code]
         address_str = ', '.join(p for p in parts if p)
-        return f"https://maps.google.com/?q={quote(address_str)}" if address_str else ''
+        return f'https://maps.google.com/?q={quote(address_str)}' if address_str else ''
+
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 
 BACKGROUND_COLOR_CHOICES = [
-    ('bg-primary',        'Page Background (near-white)'),
-    ('bg-secondary',      'Warm Cream'),
-    ('bg-tertiary',       'Warm Linen'),
-    ('bg-surface',        'Light Panel Surface'),
+    ('bg-primary', 'Page Background (near-white)'),
+    ('bg-secondary', 'Warm Cream'),
+    ('bg-tertiary', 'Warm Linen'),
+    ('bg-surface', 'Light Panel Surface'),
     ('bg-surface-raised', 'Raised Panel Surface'),
-    ('white',             'White'),
-    ('accent-red-light',  'Red Tint'),
+    ('white', 'White'),
+    ('accent-red-light', 'Red Tint'),
 ]
 
 TEXT_COLOR_CHOICES = [
-    ('text-primary',   'Warm Near-Black'),
+    ('text-primary', 'Warm Near-Black'),
     ('text-secondary', 'Medium Brown'),
-    ('text-tertiary',  'Dark Charcoal'),
-    ('text-heading',   'Near-Black Heading'),
-    ('text-accent',    'Gold Accent'),
-    ('steeler-black',  'Black'),
-    ('white',          'White'),
+    ('text-tertiary', 'Dark Charcoal'),
+    ('text-heading', 'Near-Black Heading'),
+    ('text-accent', 'Gold Accent'),
+    ('steeler-black', 'Black'),
+    ('white', 'White'),
 ]
 
 
@@ -343,20 +347,21 @@ class OpeningHours(TimeStampedModel):
     """
 
     class Weekday(models.IntegerChoices):
-        MONDAY    = 0, 'Monday'
-        TUESDAY   = 1, 'Tuesday'
+        MONDAY = 0, 'Monday'
+        TUESDAY = 1, 'Tuesday'
         WEDNESDAY = 2, 'Wednesday'
-        THURSDAY  = 3, 'Thursday'
-        FRIDAY    = 4, 'Friday'
-        SATURDAY  = 5, 'Saturday'
-        SUNDAY    = 6, 'Sunday'
+        THURSDAY = 3, 'Thursday'
+        FRIDAY = 4, 'Friday'
+        SATURDAY = 5, 'Saturday'
+        SUNDAY = 6, 'Sunday'
 
     weekday = models.PositiveSmallIntegerField(choices=Weekday.choices, unique=True)
     is_closed = models.BooleanField(default=False, help_text="Tick for a day the restaurant doesn't open.")
     opens = models.TimeField(null=True, blank=True)
     closes = models.TimeField(
-        null=True, blank=True,
-        help_text="A closing time at or before the opening time means after midnight (e.g. 12:00 AM).",
+        null=True,
+        blank=True,
+        help_text='A closing time at or before the opening time means after midnight (e.g. 12:00 AM).',
     )
 
     class Meta:
@@ -374,6 +379,7 @@ class OpeningHours(TimeStampedModel):
 
     def clean(self):
         from django.core.exceptions import ValidationError
+
         if self.is_closed:
             return
         errors = {}
@@ -391,19 +397,17 @@ class Banner(TimeStampedModel):
     slug = models.SlugField(
         max_length=100,
         unique=True,
-        help_text="Referenced in the view, e.g. 'hero', 'grubhub'. Never change after deploy."
+        help_text="Referenced in the view, e.g. 'hero', 'grubhub'. Never change after deploy.",
     )
-    label = models.CharField(
-        max_length=200,
-        help_text="Admin-only label, e.g. 'Home Hero Banner'"
-    )
+    label = models.CharField(max_length=200, help_text="Admin-only label, e.g. 'Home Hero Banner'")
 
     content_group = models.ForeignKey(
         'content.ContentGroup',
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name='banners',
-        help_text="Content group supplying title, body, and button slots for this banner.",
+        help_text='Content group supplying title, body, and button slots for this banner.',
     )
 
     bg_color = models.CharField(
@@ -418,14 +422,10 @@ class Banner(TimeStampedModel):
     )
     image_alt = models.CharField(max_length=255, blank=True)
     image_opacity = models.DecimalField(
-        max_digits=3,
-        decimal_places=2,
-        default=0.40,
-        help_text="0.00 = invisible, 1.00 = full opacity."
+        max_digits=3, decimal_places=2, default=0.40, help_text='0.00 = invisible, 1.00 = full opacity.'
     )
     image_only = models.BooleanField(
-        default=False,
-        help_text="When checked, all text and buttons are hidden — image background only."
+        default=False, help_text='When checked, all text and buttons are hidden — image background only.'
     )
 
     is_active = models.BooleanField(default=True)
@@ -442,6 +442,7 @@ class Banner(TimeStampedModel):
     def random_image(self):
         """Returns a random active BannerImage using prefetched data when available."""
         import random
+
         active = [img for img in self.images.all() if img.is_active]
         return random.choice(active) if active else None
 
@@ -452,6 +453,7 @@ class BannerImage(TimeStampedModel):
     When multiple images are active, Banner.random_image picks one per load
     — creating a lightweight rotating hero effect.
     """
+
     banner = models.ForeignKey(
         Banner,
         on_delete=models.CASCADE,
@@ -465,7 +467,7 @@ class BannerImage(TimeStampedModel):
     )
     is_active = models.BooleanField(
         default=True,
-        help_text="Uncheck to temporarily hide this image without removing it.",
+        help_text='Uncheck to temporarily hide this image without removing it.',
     )
     display_order = models.PositiveIntegerField(default=0)
 
@@ -476,7 +478,7 @@ class BannerImage(TimeStampedModel):
         verbose_name_plural = 'Banner Images'
 
     def __str__(self):
-        return f"{self.banner.label} — {self.media_item.name}"
+        return f'{self.banner.label} — {self.media_item.name}'
 
 
 # ── Panel Side ───────────────────────────────────────────────────────────────
@@ -497,32 +499,30 @@ class PanelSide(TimeStampedModel):
 
     class Component(models.TextChoices):
         CONTENT = 'content', 'Content (uses ContentGroup)'
-        MAP     = 'map',     'Google Maps Embed'
-        IMAGE   = 'image',   'Full-bleed Image'
+        MAP = 'map', 'Google Maps Embed'
+        IMAGE = 'image', 'Full-bleed Image'
 
     slug = models.SlugField(
         max_length=100,
         unique=True,
-        help_text="Referenced in the view, e.g. 'front-door-image', 'about-text'. Never change after deploy."
+        help_text="Referenced in the view, e.g. 'front-door-image', 'about-text'. Never change after deploy.",
     )
-    label = models.CharField(
-        max_length=200,
-        help_text="Admin-only label, e.g. 'Front Door Image Panel'"
-    )
+    label = models.CharField(max_length=200, help_text="Admin-only label, e.g. 'Front Door Image Panel'")
 
     component = models.CharField(
         max_length=20,
         choices=Component.choices,
         default=Component.CONTENT,
-        help_text="What this panel side renders.",
+        help_text='What this panel side renders.',
     )
 
     content_group = models.ForeignKey(
         'content.ContentGroup',
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name='panel_sides',
-        help_text="Content group for this panel side. Only used when component is Content.",
+        help_text='Content group for this panel side. Only used when component is Content.',
     )
 
     # ── Shared ────────────────────────────────────────────────────────────────
@@ -530,7 +530,7 @@ class PanelSide(TimeStampedModel):
         max_length=50,
         choices=BACKGROUND_COLOR_CHOICES,
         default='bg-primary',
-        help_text="Background color. For image panels, shows while image loads."
+        help_text='Background color. For image panels, shows while image loads.',
     )
     text_color = models.CharField(
         max_length=50,
@@ -546,26 +546,24 @@ class PanelSide(TimeStampedModel):
         on_delete=models.PROTECT,
         related_name='panels',
         limit_choices_to={'owner_type': 'staff'},
-        help_text="Select from the media library.",
+        help_text='Select from the media library.',
     )
     image_alt = models.CharField(max_length=255, blank=True)
     image_fallback_url = models.CharField(
-        max_length=500,
-        blank=True,
-        help_text="Static fallback path, e.g. '/static/img/front_door.webp'."
+        max_length=500, blank=True, help_text="Static fallback path, e.g. '/static/img/front_door.webp'."
     )
 
     # ── Horizontal Align fields ─────────────────────────────────────────────────────
     PANEL_HALIGN_CHOICES = [
-        ('flex-start',  'Left'),
+        ('flex-start', 'Left'),
         ('center', 'Center'),
-        ('flex-end',    'Right'),
+        ('flex-end', 'Right'),
     ]
 
     HALIGN_TO_TEXT = {
         'flex-start': 'left',
-        'center':     'center',
-        'flex-end':   'right',
+        'center': 'center',
+        'flex-end': 'right',
     }
 
     horizontal_align = models.CharField(
@@ -577,9 +575,9 @@ class PanelSide(TimeStampedModel):
 
     # ── Vertical Align fields ─────────────────────────────────────────────────────
     PANEL_ALIGN_CHOICES = [
-        ('flex-start',  'Top'),
-        ('center',      'Middle'),
-        ('flex-end',    'Bottom'),
+        ('flex-start', 'Top'),
+        ('center', 'Middle'),
+        ('flex-end', 'Bottom'),
     ]
 
     vertical_align = models.CharField(
@@ -607,6 +605,7 @@ class PanelSide(TimeStampedModel):
 # =============================================================================
 # EVENT INQUIRY
 # =============================================================================
+
 
 class EventInquiry(TimeStampedModel):
     CONTACT_CHOICES = [('email', 'Email'), ('phone', 'Phone')]
@@ -639,8 +638,9 @@ class EventInquiry(TimeStampedModel):
     message = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
     spam_reason = models.CharField(
-        max_length=200, blank=True,
-        help_text="Why the spam checks flagged this inquiry (see apps/core/spam.py).",
+        max_length=200,
+        blank=True,
+        help_text='Why the spam checks flagged this inquiry (see apps/core/spam.py).',
     )
 
     class Meta:
@@ -649,37 +649,33 @@ class EventInquiry(TimeStampedModel):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.name} — {self.get_event_type_display()} ({self.preferred_date or 'date TBD'})"
+        return f'{self.name} — {self.get_event_type_display()} ({self.preferred_date or "date TBD"})'
 
 
 # =============================================================================
 # COLOR SCHEME
 # =============================================================================
 
+
 class ColorScheme(TimeStampedModel):
     """
     A named, reusable color palette. Used by menus, popups, and any other
     site feature that needs a consistent seasonal or branded color set.
     """
+
     name = models.CharField(
-        max_length=100,
-        unique=True,
-        help_text="Internal label, e.g. 'Black & Gold', 'Holiday Red'."
+        max_length=100, unique=True, help_text="Internal label, e.g. 'Black & Gold', 'Holiday Red'."
     )
-    primary_color = models.CharField(max_length=30, blank=True,
-        help_text="Main color (hex, e.g. #ffb612).")
-    accent_color  = models.CharField(max_length=30, blank=True,
-        help_text="Secondary / highlight color (hex).")
-    text_color    = models.CharField(max_length=30, blank=True,
-        help_text="Text color (hex).")
-    bg_color      = models.CharField(max_length=30, blank=True,
-        help_text="Background color (hex).")
+    primary_color = models.CharField(max_length=30, blank=True, help_text='Main color (hex, e.g. #ffb612).')
+    accent_color = models.CharField(max_length=30, blank=True, help_text='Secondary / highlight color (hex).')
+    text_color = models.CharField(max_length=30, blank=True, help_text='Text color (hex).')
+    bg_color = models.CharField(max_length=30, blank=True, help_text='Background color (hex).')
     is_default = models.BooleanField(
         default=False,
         help_text=(
-            "Use this scheme when a menu has no scheme assigned. "
-            "Saving a new default clears the flag on the previous one."
-        )
+            'Use this scheme when a menu has no scheme assigned. '
+            'Saving a new default clears the flag on the previous one.'
+        ),
     )
 
     class Meta:
@@ -688,21 +684,19 @@ class ColorScheme(TimeStampedModel):
         verbose_name_plural = 'Color Schemes'
 
     def __str__(self):
-        return f"{self.name} (default)" if self.is_default else self.name
+        return f'{self.name} (default)' if self.is_default else self.name
 
     def save(self, *args, **kwargs):
         if self.is_default:
-            ColorScheme.objects.exclude(pk=self.pk).filter(
-                is_default=True
-            ).update(is_default=False)
+            ColorScheme.objects.exclude(pk=self.pk).filter(is_default=True).update(is_default=False)
         super().save(*args, **kwargs)
 
     def as_dict(self):
         return {
             'primary': self.primary_color,
-            'accent':  self.accent_color,
-            'text':    self.text_color,
-            'bg':      self.bg_color,
+            'accent': self.accent_color,
+            'text': self.text_color,
+            'bg': self.bg_color,
         }
 
 
@@ -710,13 +704,14 @@ class ColorScheme(TimeStampedModel):
 # SITE POPUP
 # =============================================================================
 
+
 class SitePopup(TimeStampedModel):
-    title       = models.CharField(max_length=100, help_text="Internal name — not shown to visitors")
-    heading     = models.CharField(max_length=200)
-    body        = models.TextField(blank=True)
-    cta_label   = models.CharField(max_length=100, blank=True, verbose_name="Button label")
-    cta_url     = models.URLField(blank=True, verbose_name="Button URL")
-    image       = models.ForeignKey(
+    title = models.CharField(max_length=100, help_text='Internal name — not shown to visitors')
+    heading = models.CharField(max_length=200)
+    body = models.TextField(blank=True)
+    cta_label = models.CharField(max_length=100, blank=True, verbose_name='Button label')
+    cta_url = models.URLField(blank=True, verbose_name='Button URL')
+    image = models.ForeignKey(
         'media.MediaItem',
         null=True,
         blank=True,
@@ -724,14 +719,17 @@ class SitePopup(TimeStampedModel):
         related_name='popups',
         limit_choices_to={'owner_type': 'staff'},
     )
-    bg_color      = models.CharField(max_length=20, default='#1a1a1a', verbose_name="Background colour")
-    text_color    = models.CharField(max_length=20, default='#ffffff', verbose_name="Text colour")
-    primary_color = models.CharField(max_length=20, default='#c9972a', verbose_name="Primary/heading colour")
-    accent_color  = models.CharField(max_length=20, default='#c9972a', verbose_name="Accent/button colour")
-    show_subscribe_form = models.BooleanField(default=False, verbose_name="Show email signup form",
-                                              help_text="Embed the mailing-list signup form instead of the CTA button")
-    show_delay  = models.PositiveIntegerField(default=2, help_text="Seconds before the popup appears")
-    is_active   = models.BooleanField(default=False)
+    bg_color = models.CharField(max_length=20, default='#1a1a1a', verbose_name='Background colour')
+    text_color = models.CharField(max_length=20, default='#ffffff', verbose_name='Text colour')
+    primary_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Primary/heading colour')
+    accent_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Accent/button colour')
+    show_subscribe_form = models.BooleanField(
+        default=False,
+        verbose_name='Show email signup form',
+        help_text='Embed the mailing-list signup form instead of the CTA button',
+    )
+    show_delay = models.PositiveIntegerField(default=2, help_text='Seconds before the popup appears')
+    is_active = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-created_at']
@@ -759,31 +757,35 @@ class SitePopup(TimeStampedModel):
 # REVIEWS
 # =============================================================================
 
+
 class Review(TimeStampedModel):
     SOURCE_CHOICES = [
-        ('manual',        'Manual'),
-        ('google',        'Google'),
-        ('yelp',          'Yelp'),
-        ('opentable',     'OpenTable'),
-        ('rewardsnetwork','Rewards Network'),
+        ('manual', 'Manual'),
+        ('google', 'Google'),
+        ('yelp', 'Yelp'),
+        ('opentable', 'OpenTable'),
+        ('rewardsnetwork', 'Rewards Network'),
     ]
 
-    source_id         = models.CharField(max_length=200, blank=True, db_index=True,
-                          help_text="Platform's own review ID — used to skip duplicates on re-import.")
-    reviewer_name     = models.CharField(max_length=100)
+    source_id = models.CharField(
+        max_length=200,
+        blank=True,
+        db_index=True,
+        help_text="Platform's own review ID — used to skip duplicates on re-import.",
+    )
+    reviewer_name = models.CharField(max_length=100)
     reviewer_location = models.CharField(max_length=100, blank=True)
-    rating            = models.PositiveSmallIntegerField(
+    rating = models.PositiveSmallIntegerField(
         default=5,
         choices=[(i, str(i)) for i in range(1, 6)],
     )
-    body              = models.TextField()
-    source            = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='google')
-    is_featured       = models.BooleanField(
-        default=False,
-        help_text="Show on the homepage sampling (up to 3 featured reviews displayed)."
+    body = models.TextField()
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='google')
+    is_featured = models.BooleanField(
+        default=False, help_text='Show on the homepage sampling (up to 3 featured reviews displayed).'
     )
-    is_active         = models.BooleanField(default=True)
-    display_order     = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ['display_order', '-created_at']

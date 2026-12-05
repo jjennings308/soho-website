@@ -8,17 +8,29 @@ from apps.events.models import EventDay
 from apps.social.models import QuickLink, SocialChannel
 
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
-PAGES = [('concept_a', 'social/concept_a.html'),
-         ('concept_b', 'social/concept_b.html'),
-         ('concept_c', 'social/concept_c.html')]
+PAGES = [
+    ('concept_a', 'social/concept_a.html'),
+    ('concept_b', 'social/concept_b.html'),
+    ('concept_c', 'social/concept_c.html'),
+]
 
 
 class ConceptPageTests(TestCase):
     def setUp(self):
-        SocialChannel.objects.create(platform='instagram', label='Instagram', handle='@shownhandle',
-                                     url='https://www.instagram.com/shownhandle/', order=1)
-        SocialChannel.objects.create(platform='tiktok', label='TikTok', handle='@hiddenhandle',
-                                     url='https://www.tiktok.com/@hiddenhandle', is_active=False)
+        SocialChannel.objects.create(
+            platform='instagram',
+            label='Instagram',
+            handle='@shownhandle',
+            url='https://www.instagram.com/shownhandle/',
+            order=1,
+        )
+        SocialChannel.objects.create(
+            platform='tiktok',
+            label='TikTok',
+            handle='@hiddenhandle',
+            url='https://www.tiktok.com/@hiddenhandle',
+            is_active=False,
+        )
         SocialChannel.objects.create(platform='google', label='Google', url='https://maps.google.com/?q=x', order=2)
         QuickLink.objects.create(label='Reserve a Table', url='https://example.com/reserve', is_primary=True)
         QuickLink.objects.create(label='Full Menu', url='/menu/', order=1)
@@ -70,8 +82,9 @@ class ConceptPageTests(TestCase):
         today = timezone.localdate()
         for offset, label in [(1, 'Trivia night'), (2, 'Live music'), (3, 'Watch party'), (4, 'Fourth event')]:
             EventDay.objects.create(date=today + datetime.timedelta(days=offset), event_type='other', label=label)
-        EventDay.objects.create(date=today + datetime.timedelta(days=1), event_type='other',
-                                label='Cancelled thing', is_active=False)
+        EventDay.objects.create(
+            date=today + datetime.timedelta(days=1), event_type='other', label='Cancelled thing', is_active=False
+        )
         EventDay.objects.create(date=today - datetime.timedelta(days=1), event_type='other', label='Yesterday thing')
         response = self.get('concept_c')
         for label in ('Trivia night', 'Live music', 'Watch party'):
@@ -81,6 +94,7 @@ class ConceptPageTests(TestCase):
 
     def test_a_and_c_embed_the_real_instagram_post(self):
         from apps.social.views import FEATURED_POST_URL
+
         for name in ('concept_a', 'concept_c'):
             with self.subTest(name):
                 response = self.get(name)
@@ -91,6 +105,7 @@ class ConceptPageTests(TestCase):
 
     def test_no_colour_values_in_page_templates(self):
         from pathlib import Path
+
         folder = Path(__file__).resolve().parents[1] / 'templates' / 'social'
         for path in folder.glob('concept_*.html'):
             text = path.read_text()

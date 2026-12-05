@@ -33,7 +33,7 @@ class EventImportTests(TestCase):
         game = EventDay.objects.get(label='Pirates vs. Cubs')
         self.assertEqual((game.date, game.event_type, game.team), (date(2027, 4, 3), 'game', 'pirates'))
         self.assertEqual(game.game_time, time(18, 40))
-        self.assertTrue(game.limited_menu)                 # home-game default
+        self.assertTrue(game.limited_menu)  # home-game default
         self.assertEqual(EventDay.objects.get(label='Jazz Night').game_time, time(20, 0))
 
     def test_reupload_without_id_updates_instead_of_duplicating(self):
@@ -50,7 +50,7 @@ class EventImportTests(TestCase):
         self.assertEqual(result.rows[0].changes, {'date': ('4/3/2027', '4/4/2027')})
         event.refresh_from_db()
         self.assertEqual(event.date, date(2027, 4, 4))
-        self.assertEqual(event.label, 'Opener')             # blank cells keep
+        self.assertEqual(event.label, 'Opener')  # blank cells keep
 
     def test_unknown_id_and_missing_date_are_errors(self):
         result = parse('id,date,label\n999,,Ghost\n,,No date\n')
@@ -83,8 +83,9 @@ class EventImportTests(TestCase):
         self.assertIn('same record as line 2', result.rows[1].errors[0])
 
     def test_export_round_trips_with_no_changes(self):
-        EventDay.objects.create(date=date(2027, 4, 3), label='Opener', team='pirates',
-                                home_away='home', game_time=time(13, 5))
+        EventDay.objects.create(
+            date=date(2027, 4, 3), label='Opener', team='pirates', home_away='home', game_time=time(13, 5)
+        )
         EventDay.objects.create(date=date(2027, 5, 1), event_type='holiday', is_active=False)
         text = im.export_csv(ei.KIND)
         self.assertIn('4/3/2027', text)

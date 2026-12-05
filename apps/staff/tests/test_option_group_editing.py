@@ -1,4 +1,5 @@
 """Phase 6 of docs/plans/PLAN-menu-option-groups.md: option groups in the staff portal."""
+
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -7,8 +8,14 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.menu.models import (
-    CategoryOptionGroup, Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment,
-    OptionChoice, OptionGroup,
+    CategoryOptionGroup,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemCategoryAssignment,
+    OptionChoice,
+    OptionGroup,
 )
 from apps.staff.permissions import MANAGER_GROUP
 
@@ -24,8 +31,14 @@ def group_data(group, choices, **changes):
     if group.is_active:
         data['is_active'] = 'on'
     saved = [c for c in choices if c.get('id')]
-    data.update({'choices-TOTAL_FORMS': str(len(choices)), 'choices-INITIAL_FORMS': str(len(saved)),
-                 'choices-MIN_NUM_FORMS': '0', 'choices-MAX_NUM_FORMS': '1000'})
+    data.update(
+        {
+            'choices-TOTAL_FORMS': str(len(choices)),
+            'choices-INITIAL_FORMS': str(len(saved)),
+            'choices-MIN_NUM_FORMS': '0',
+            'choices-MAX_NUM_FORMS': '1000',
+        }
+    )
     for i, row in enumerate(choices):
         for key, value in row.items():
             if value is not None:
@@ -42,8 +55,12 @@ def row(choice=None, **fields):
     """One formset row: a saved choice's values (plus changes) or a new one."""
     values = {}
     if choice:
-        values = {'id': str(choice.pk), 'name': choice.name, 'order': str(choice.order),
-                  'upcharge': '' if choice.upcharge is None else str(choice.upcharge)}
+        values = {
+            'id': str(choice.pk),
+            'name': choice.name,
+            'order': str(choice.order),
+            'upcharge': '' if choice.upcharge is None else str(choice.upcharge),
+        }
         if choice.cooked_to_order:
             values['cooked_to_order'] = 'on'
         if choice.is_active:
@@ -83,6 +100,7 @@ class OptionGroupPortalTestCase(TestCase):
 
 def slugify_(text):
     from django.utils.text import slugify
+
     return slugify(text)
 
 
@@ -109,7 +127,7 @@ class DoneWhenTests(OptionGroupPortalTestCase):
         caesar = dressings.choices.get(name='Caesar')
         self.client.post(editor, group_data(dressings, [row(ranch, name='Buttermilk Ranch'), row(caesar)]))
         menu = self.client.get(reverse('menu:full')).content.decode()
-        self.assertEqual(menu.count('Buttermilk Ranch'), 2)           # shown in both categories
+        self.assertEqual(menu.count('Buttermilk Ranch'), 2)  # shown in both categories
 
         link = CategoryOptionGroup.objects.get(category=self.wraps, group=dressings)
         self.act(self.wraps, action='detach', link=str(link.pk))
@@ -131,8 +149,11 @@ class SectionTests(OptionGroupPortalTestCase):
         OptionChoice.objects.create(group=self.adds, name='Steak', upcharge=Decimal('8'), cooked_to_order=True)
 
     def links(self):
-        return list(CategoryOptionGroup.objects.filter(category=self.salads, is_active=True)
-                    .order_by('order').values_list('group__name', 'order'))
+        return list(
+            CategoryOptionGroup.objects.filter(category=self.salads, is_active=True)
+            .order_by('order')
+            .values_list('group__name', 'order')
+        )
 
     def test_attach_goes_to_the_end_numbered(self):
         self.act(self.salads, action='attach', group=str(self.sauces.pk))
@@ -194,16 +215,25 @@ class EditorTests(OptionGroupPortalTestCase):
 
     def test_add_edit_remove_choices_in_one_save(self):
         chicken = OptionChoice.objects.create(group=self.group, name='Chicken', upcharge=Decimal('7'), order=2)
-        response = self.client.post(self.url, group_data(self.group, [
-            row(self.steak, upcharge='9', cooked_to_order='on'),
-            row(chicken, DELETE='on'),
-            row(name='Salmon', upcharge='10', order='3'),
-        ], note='Add a protein'))
+        response = self.client.post(
+            self.url,
+            group_data(
+                self.group,
+                [
+                    row(self.steak, upcharge='9', cooked_to_order='on'),
+                    row(chicken, DELETE='on'),
+                    row(name='Salmon', upcharge='10', order='3'),
+                ],
+                note='Add a protein',
+            ),
+        )
         self.assertRedirects(response, self.url)
         self.group.refresh_from_db()
         self.assertEqual(self.group.note, 'Add a protein')
-        self.assertEqual([(c.name, c.upcharge, c.cooked_to_order) for c in self.group.choices.all()],
-                         [('Steak', Decimal('9.00'), True), ('Salmon', Decimal('10.00'), False)])
+        self.assertEqual(
+            [(c.name, c.upcharge, c.cooked_to_order) for c in self.group.choices.all()],
+            [('Steak', Decimal('9.00'), True), ('Salmon', Decimal('10.00'), False)],
+        )
 
     def test_rename_keeps_slug(self):
         self.client.post(self.url, group_data(self.group, [row(self.steak)], name='Salad Add-ons'))
@@ -224,7 +254,9 @@ class EditorTests(OptionGroupPortalTestCase):
         self.assertEqual(self.group.choices.count(), 1)
 
     def test_group_with_no_choices_saves(self):
-        response = self.client.post(self.url, group_data(self.group, [row(self.steak, DELETE='on')], note='Prices vary'))
+        response = self.client.post(
+            self.url, group_data(self.group, [row(self.steak, DELETE='on')], note='Prices vary')
+        )
         self.assertRedirects(response, self.url)
         self.assertEqual(self.group.choices.count(), 0)
 
@@ -247,8 +279,12 @@ class AccessTests(OptionGroupPortalTestCase):
         editor = self.client.get(reverse('staff:option_group', args=[group.pk]))
         self.assertContains(editor, 'Ranch')
         self.assertNotContains(editor, '>Save</button>')
-        self.assertEqual(self.client.post(reverse('staff:option_group', args=[group.pk]),
-                                          group_data(group, [], name='Hacked')).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                reverse('staff:option_group', args=[group.pk]), group_data(group, [], name='Hacked')
+            ).status_code,
+            403,
+        )
         self.assertEqual(self.act(self.salads, action='new', **{'newgroup-name': 'X'}).status_code, 403)
         group.refresh_from_db()
         self.assertEqual(group.name, 'Dressings')

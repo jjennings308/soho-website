@@ -43,16 +43,16 @@ class ActiveMenusTests(TestCase):
 
     def test_standard_mode_uses_default_menus(self):
         menus = get_active_menus()
-        self.assertEqual((menus['food'], menus['drinks'], menus['event_mode']),
-                         (self.food, self.drinks, False))
+        self.assertEqual((menus['food'], menus['drinks'], menus['event_mode']), (self.food, self.drinks, False))
 
     def test_event_mode_uses_event_menus(self):
         site = SiteSettings.load()
         site.force_game_day_mode = True
         site.save()
         menus = get_active_menus()
-        self.assertEqual((menus['food'], menus['drinks'], menus['event_mode']),
-                         (self.event_food, self.event_drinks, True))
+        self.assertEqual(
+            (menus['food'], menus['drinks'], menus['event_mode']), (self.event_food, self.event_drinks, True)
+        )
 
     def test_home_game_today_switches_to_event_menus(self):
         now = datetime(2026, 10, 18, 12, tzinfo=ZoneInfo('America/New_York'))

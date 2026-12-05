@@ -8,7 +8,7 @@ class HomeActionBarTests(TestCase):
     def bar(self):
         html = self.client.get(reverse('core:home')).content.decode()
         start = html.index('bg-[var(--color-bg-secondary)]')
-        return html[start:html.index('</div>', start)]
+        return html[start : html.index('</div>', start)]
 
     def test_all_three_buttons_when_links_are_set(self):
         site = SiteSettings.load()
@@ -44,6 +44,7 @@ class HeroLayoutTests(TestCase):
 class HeroSideBoxTests(TestCase):
     def test_side_boxes_use_less_padding_and_full_width_text(self):
         from apps.menu.models import Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment
+
         menu = Menu.objects.create(title='Happy Hour', slug='happy-hour', menu_type='promo', homepage_slot='slot_1')
         cat = MenuCategory.objects.create(name='Drafts', slug='drafts')
         MenuCategoryAssignment.objects.create(menu=menu, category=cat)

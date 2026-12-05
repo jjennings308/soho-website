@@ -8,6 +8,7 @@ Channel links come from Site Settings where they are filled in. A channel with
 no link there gets an obviously fake REPLACE_ME address and starts switched off
 (is_active = False) until someone enters the real one in the admin.
 """
+
 from urllib.parse import urlparse
 
 from django.core.management.base import BaseCommand
@@ -30,37 +31,51 @@ def channel_specs(site):
     name = site.restaurant_name
     return [
         {
-            'platform': 'instagram', 'label': 'Instagram', 'source': site.instagram_url,
+            'platform': 'instagram',
+            'label': 'Instagram',
+            'source': site.instagram_url,
             'placeholder': 'https://www.instagram.com/REPLACE_ME/',
             'blurb': 'Plates, pours and the dining room at golden hour. Daily stories with tonight’s features.',
             'cta_label': 'Follow on Instagram',
         },
         {
-            'platform': 'facebook', 'label': 'Facebook', 'source': site.facebook_url,
+            'platform': 'facebook',
+            'label': 'Facebook',
+            'source': site.facebook_url,
             'placeholder': 'https://www.facebook.com/REPLACE_ME/',
             'blurb': 'Event listings, holiday hours, private-party announcements and community news.',
             'cta_label': 'Like our Page',
         },
         {
-            'platform': 'tiktok', 'label': 'TikTok', 'source': '',
+            'platform': 'tiktok',
+            'label': 'TikTok',
+            'source': '',
             'placeholder': 'https://www.tiktok.com/@REPLACE_ME',
             'blurb': 'Behind the bar: cocktail builds, kitchen moments and game-day energy.',
             'cta_label': 'Watch on TikTok',
         },
         {
-            'platform': 'google', 'label': 'Google', 'source': site.google_review_url or site.map_directions_url,
-            'placeholder': 'https://maps.google.com/?q=REPLACE_ME', 'handle': name,
+            'platform': 'google',
+            'label': 'Google',
+            'source': site.google_review_url or site.map_directions_url,
+            'placeholder': 'https://maps.google.com/?q=REPLACE_ME',
+            'handle': name,
             'blurb': 'Directions, hours and guest reviews. Tell us how we did.',
             'cta_label': 'Review us on Google',
         },
         {
-            'platform': 'yelp', 'label': 'Yelp', 'source': site.yelp_url,
-            'placeholder': 'https://www.yelp.com/biz/REPLACE_ME', 'handle': name,
+            'platform': 'yelp',
+            'label': 'Yelp',
+            'source': site.yelp_url,
+            'placeholder': 'https://www.yelp.com/biz/REPLACE_ME',
+            'handle': name,
             'blurb': 'Guest reviews and photos. Tell us how we did.',
             'cta_label': 'Review us on Yelp',
         },
         {
-            'platform': 'x', 'label': 'X', 'source': site.twitter_url,
+            'platform': 'x',
+            'label': 'X',
+            'source': site.twitter_url,
             'placeholder': 'https://x.com/REPLACE_ME',
             'blurb': 'News and updates from the North Shore.',
             'cta_label': 'Follow on X',
@@ -92,20 +107,22 @@ class Command(BaseCommand):
             url = source or placeholder
             handle = spec.pop('handle', '') or (handle_from_url(url) if source else '@REPLACE_ME')
             channel, created = SocialChannel.objects.get_or_create(
-                platform=spec['platform'], label=spec['label'],
+                platform=spec['platform'],
+                label=spec['label'],
                 defaults={**spec, 'url': url, 'handle': handle, 'order': order, 'is_active': bool(source)},
             )
             self.report('Channel', channel, created, '' if source else ' (placeholder link — switched off)')
 
         for order, spec in enumerate(quick_link_specs(site)):
             link, created = QuickLink.objects.get_or_create(
-                label=spec['label'], defaults={**spec, 'order': order},
+                label=spec['label'],
+                defaults={**spec, 'order': order},
             )
             self.report('Quick link', link, created, ' (no page yet — link is #)' if link.url == '#' else '')
 
-        self.stdout.write(self.style.SUCCESS(
-            f'{SocialChannel.objects.count()} channels, {QuickLink.objects.count()} quick links.'
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(f'{SocialChannel.objects.count()} channels, {QuickLink.objects.count()} quick links.')
+        )
 
     def report(self, kind, obj, created, extra):
         state = 'created' if created else 'already there, left as is'

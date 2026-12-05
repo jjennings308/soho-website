@@ -21,6 +21,7 @@ Rows are validated by ModelForms built from exactly the fields a row sets, so
 imports obey the same field and unique rules as manual edits. Imports never
 delete; any row error refuses the whole file.
 """
+
 import csv
 import io
 import re
@@ -41,9 +42,17 @@ from django_ckeditor_5.fields import CKEditor5Field
 from apps.core.models import ColorScheme
 
 from .models import (
-    Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemAddon,
-    MenuItemCategoryAssignment, MenuItemVariation, MenuSubCategory,
-    CategoryOptionGroup, OptionChoice, OptionGroup,
+    CategoryOptionGroup,
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemCategoryAssignment,
+    MenuItemVariation,
+    MenuSubCategory,
+    OptionChoice,
+    OptionGroup,
 )
 
 CLEAR = '-'
@@ -56,6 +65,7 @@ class CellError(ValueError):
 
 
 # ── Rich text ↔ plain text ────────────────────────────────────────────────────
+
 
 def html_to_text(html):
     """Plain text for export: paragraphs separated by a blank line."""
@@ -118,6 +128,7 @@ def parse_datetime(text):
 
 
 # ── Columns ───────────────────────────────────────────────────────────────────
+
 
 class Column:
     """
@@ -259,6 +270,7 @@ class Column:
 
 # ── Lookups (slug or name) ────────────────────────────────────────────────────
 
+
 def _one(queryset, value, what):
     matches = list(queryset[:2])
     if not matches:
@@ -274,6 +286,7 @@ def _by_slug_or_name(model, name_field, what):
         if obj:
             return obj
         return _one(model.objects.filter(**{f'{name_field}__iexact': value}), value, what)
+
     return resolve
 
 
@@ -281,7 +294,7 @@ def _subcategory(value, row):
     category = row.refs.get('category')
     if category is None:
         if row.raw.get('category'):
-            return None                     # the category's own error is reported
+            return None  # the category's own error is reported
         raise CellError('needs a category to look up the subcategory')
     qs = MenuSubCategory.objects.filter(category=category)
     obj = qs.filter(slug=value).first()
@@ -299,6 +312,7 @@ RESOLVERS = {
 
 
 # ── Kinds ─────────────────────────────────────────────────────────────────────
+
 
 @dataclass
 class Kind:
@@ -329,14 +343,17 @@ class Kind:
 
 def _slug_key(name_col):
     """Match by slug, else by the slugified name/title (spec)."""
+
     def find(kind, row):
         slug = row.values.get('slug') or slugify(row.values.get(name_col, ''))
         return kind.model.objects.filter(slug=slug).first() if slug else None
+
     return find
 
 
 def _ref_key(*cols, name_col=None):
     """Match by referenced records (+ case-insensitive name)."""
+
     def find(kind, row):
         if any(row.refs.get(c) is None for c in cols):
             return None
@@ -346,6 +363,7 @@ def _ref_key(*cols, name_col=None):
                 return None
             lookup[f'{name_col}__iexact'] = row.values[name_col]
         return kind.model.objects.filter(**lookup).first()
+
     return find
 
 
@@ -355,86 +373,222 @@ def _sync_option_flags(row):
 
 
 C = Column
-KINDS = {k.name: k for k in [
-    Kind('categories', MenuCategory, [
-        C('name'), C('display_name'), C('slug'), C('category_type'), C('subtitle'), C('description'),
-        C('order'), C('is_active'), C('show_disclaimer'),
-    ], key=('slug',), export_order=('order', 'name'),
-        find=_slug_key('name'),
-        default_slug=lambda row: slugify(row.values.get('name', ''))),
-
-    Kind('subcategories', MenuSubCategory, [
-        C('category', ref='category'), C('name'), C('display_name'), C('slug'), C('description'),
-        C('order'), C('is_active'),
-    ], key=('category', 'name'), export_order=('category__order', 'category__name', 'order', 'name'),
-        find=_ref_key('category', name_col='name'),
-        default_slug=lambda row: (f"{row.refs['category'].slug}-{slugify(row.values.get('name', ''))}"
-                                  if row.refs.get('category') else None)),
-
-    Kind('items', MenuItem, [
-        C('name'), C('slug'), C('short_description'), C('description'), C('price_display'),
-        C('price'), C('sale_price'), C('dietary_type'), C('is_gluten_free'), C('is_vegan'),
-        C('is_dairy_free'), C('is_nut_free'), C('contains_shellfish'), C('allergen_info'),
-        C('spice_level'), C('calories'), C('preparation_time'), C('is_featured'),
-        C('is_chef_special'), C('is_new'), C('is_seasonal'), C('is_available'),
-        C('available_from'), C('available_until'), C('has_variations'), C('has_addons'),
-    ], key=('slug',), export_order=('name', 'slug'),
-        find=_slug_key('name'),
-        default_slug=lambda row: slugify(row.values.get('name', ''))),
-
-    Kind('variations', MenuItemVariation, [
-        C('item', field='menu_item', ref='item'), C('name'), C('description'), C('price'),
-        C('size'), C('quantity'), C('order'), C('is_default'), C('is_available'),
-    ], key=('item', 'name'), export_order=('menu_item__name', 'order', 'name'),
-        find=_ref_key('item', name_col='name'), after_save=_sync_option_flags),
-
-    Kind('addons', MenuItemAddon, [
-        C('item', field='menu_item', ref='item'), C('name'), C('description'), C('price'),
-        C('order'), C('is_default'), C('is_available'),
-    ], key=('item', 'name'), export_order=('menu_item__name', 'order', 'name'),
-        find=_ref_key('item', name_col='name'), after_save=_sync_option_flags),
-
-    Kind('menus', Menu, [
-        C('title'), C('display_name'), C('slug'), C('description'), C('menu_type'), C('role'),
-        C('is_default'), C('color_scheme', ref='color_scheme', ref_field='name'), C('homepage_slot'),
-        C('homepage_card_image'), C('homepage_grid_images'),
-        C('valid_from'), C('valid_until'), C('is_active'), C('active_from'), C('active_until'),
-    ], key=('slug',), export_order=('menu_type', 'title'),
-        find=_slug_key('title'),
-        default_slug=lambda row: slugify(row.values.get('title', ''))),
-
-    Kind('menu_categories', MenuCategoryAssignment, [
-        C('menu', ref='menu'), C('category', ref='category'), C('display_order'),
-    ], key=('menu', 'category'), export_order=('menu__menu_type', 'menu__title', 'display_order'),
-        find=_ref_key('menu', 'category')),
-
-    Kind('placements', MenuItemCategoryAssignment, [
-        C('item', field='menu_item', ref='item'), C('category', ref='category'),
-        C('subcategory', ref='subcategory', ref_field='name'), C('order'), C('override_price'),
-        C('note'), C('is_active'),
-    ], key=('item', 'category'),
-        export_order=('category__order', 'category__name', 'subcategory__order', 'order', 'menu_item__name'),
-        find=_ref_key('item', 'category')),
-
-    # Option groups (docs/architecture/README.md "Menu option groups"). Last in the order so the
-    # export file numbers of the kinds above don't change; they only need categories.
-    Kind('option_groups', OptionGroup, [
-        C('name'), C('slug'), C('note'), C('is_add_on'), C('is_active'),
-    ], key=('slug',), export_order=('name', 'slug'),
-        find=_slug_key('name'),
-        default_slug=lambda row: slugify(row.values.get('name', ''))),
-
-    Kind('option_choices', OptionChoice, [
-        C('group', ref='option_group'), C('name'), C('upcharge'), C('cooked_to_order'),
-        C('order'), C('is_active'),
-    ], key=('group', 'name'), export_order=('group__name', 'order', 'id'),
-        find=_ref_key('group', name_col='name')),
-
-    Kind('category_option_groups', CategoryOptionGroup, [
-        C('category', ref='category'), C('group', ref='option_group'), C('order'), C('is_active'),
-    ], key=('category', 'group'), export_order=('category__order', 'category__name', 'order', 'group__name'),
-        find=_ref_key('category', 'group')),
-]}
+KINDS = {
+    k.name: k
+    for k in [
+        Kind(
+            'categories',
+            MenuCategory,
+            [
+                C('name'),
+                C('display_name'),
+                C('slug'),
+                C('category_type'),
+                C('subtitle'),
+                C('description'),
+                C('order'),
+                C('is_active'),
+                C('show_disclaimer'),
+            ],
+            key=('slug',),
+            export_order=('order', 'name'),
+            find=_slug_key('name'),
+            default_slug=lambda row: slugify(row.values.get('name', '')),
+        ),
+        Kind(
+            'subcategories',
+            MenuSubCategory,
+            [
+                C('category', ref='category'),
+                C('name'),
+                C('display_name'),
+                C('slug'),
+                C('description'),
+                C('order'),
+                C('is_active'),
+            ],
+            key=('category', 'name'),
+            export_order=('category__order', 'category__name', 'order', 'name'),
+            find=_ref_key('category', name_col='name'),
+            default_slug=lambda row: (
+                f'{row.refs["category"].slug}-{slugify(row.values.get("name", ""))}'
+                if row.refs.get('category')
+                else None
+            ),
+        ),
+        Kind(
+            'items',
+            MenuItem,
+            [
+                C('name'),
+                C('slug'),
+                C('short_description'),
+                C('description'),
+                C('price_display'),
+                C('price'),
+                C('sale_price'),
+                C('dietary_type'),
+                C('is_gluten_free'),
+                C('is_vegan'),
+                C('is_dairy_free'),
+                C('is_nut_free'),
+                C('contains_shellfish'),
+                C('allergen_info'),
+                C('spice_level'),
+                C('calories'),
+                C('preparation_time'),
+                C('is_featured'),
+                C('is_chef_special'),
+                C('is_new'),
+                C('is_seasonal'),
+                C('is_available'),
+                C('available_from'),
+                C('available_until'),
+                C('has_variations'),
+                C('has_addons'),
+            ],
+            key=('slug',),
+            export_order=('name', 'slug'),
+            find=_slug_key('name'),
+            default_slug=lambda row: slugify(row.values.get('name', '')),
+        ),
+        Kind(
+            'variations',
+            MenuItemVariation,
+            [
+                C('item', field='menu_item', ref='item'),
+                C('name'),
+                C('description'),
+                C('price'),
+                C('size'),
+                C('quantity'),
+                C('order'),
+                C('is_default'),
+                C('is_available'),
+            ],
+            key=('item', 'name'),
+            export_order=('menu_item__name', 'order', 'name'),
+            find=_ref_key('item', name_col='name'),
+            after_save=_sync_option_flags,
+        ),
+        Kind(
+            'addons',
+            MenuItemAddon,
+            [
+                C('item', field='menu_item', ref='item'),
+                C('name'),
+                C('description'),
+                C('price'),
+                C('order'),
+                C('is_default'),
+                C('is_available'),
+            ],
+            key=('item', 'name'),
+            export_order=('menu_item__name', 'order', 'name'),
+            find=_ref_key('item', name_col='name'),
+            after_save=_sync_option_flags,
+        ),
+        Kind(
+            'menus',
+            Menu,
+            [
+                C('title'),
+                C('display_name'),
+                C('slug'),
+                C('description'),
+                C('menu_type'),
+                C('role'),
+                C('is_default'),
+                C('color_scheme', ref='color_scheme', ref_field='name'),
+                C('homepage_slot'),
+                C('homepage_card_image'),
+                C('homepage_grid_images'),
+                C('valid_from'),
+                C('valid_until'),
+                C('is_active'),
+                C('active_from'),
+                C('active_until'),
+            ],
+            key=('slug',),
+            export_order=('menu_type', 'title'),
+            find=_slug_key('title'),
+            default_slug=lambda row: slugify(row.values.get('title', '')),
+        ),
+        Kind(
+            'menu_categories',
+            MenuCategoryAssignment,
+            [
+                C('menu', ref='menu'),
+                C('category', ref='category'),
+                C('display_order'),
+            ],
+            key=('menu', 'category'),
+            export_order=('menu__menu_type', 'menu__title', 'display_order'),
+            find=_ref_key('menu', 'category'),
+        ),
+        Kind(
+            'placements',
+            MenuItemCategoryAssignment,
+            [
+                C('item', field='menu_item', ref='item'),
+                C('category', ref='category'),
+                C('subcategory', ref='subcategory', ref_field='name'),
+                C('order'),
+                C('override_price'),
+                C('note'),
+                C('is_active'),
+            ],
+            key=('item', 'category'),
+            export_order=('category__order', 'category__name', 'subcategory__order', 'order', 'menu_item__name'),
+            find=_ref_key('item', 'category'),
+        ),
+        # Option groups (docs/architecture/README.md "Menu option groups"). Last in the order so the
+        # export file numbers of the kinds above don't change; they only need categories.
+        Kind(
+            'option_groups',
+            OptionGroup,
+            [
+                C('name'),
+                C('slug'),
+                C('note'),
+                C('is_add_on'),
+                C('is_active'),
+            ],
+            key=('slug',),
+            export_order=('name', 'slug'),
+            find=_slug_key('name'),
+            default_slug=lambda row: slugify(row.values.get('name', '')),
+        ),
+        Kind(
+            'option_choices',
+            OptionChoice,
+            [
+                C('group', ref='option_group'),
+                C('name'),
+                C('upcharge'),
+                C('cooked_to_order'),
+                C('order'),
+                C('is_active'),
+            ],
+            key=('group', 'name'),
+            export_order=('group__name', 'order', 'id'),
+            find=_ref_key('group', name_col='name'),
+        ),
+        Kind(
+            'category_option_groups',
+            CategoryOptionGroup,
+            [
+                C('category', ref='category'),
+                C('group', ref='option_group'),
+                C('order'),
+                C('is_active'),
+            ],
+            key=('category', 'group'),
+            export_order=('category__order', 'category__name', 'order', 'group__name'),
+            find=_ref_key('category', 'group'),
+        ),
+    ]
+}
 KIND_ORDER = list(KINDS)
 
 # One line per kind for the portal's import page.
@@ -442,7 +596,7 @@ KIND_DESCRIPTIONS = {
     'categories': 'Menu sections such as Burgers or Beer.',
     'subcategories': 'Groupings inside a category, such as On Tap or Red wine.',
     'items': 'Dishes and drinks: names, descriptions, prices, dietary flags.',
-    'variations': "Sizes or versions of an item with their own price (Pint, Pitcher).",
+    'variations': 'Sizes or versions of an item with their own price (Pint, Pitcher).',
     'addons': 'Extras that can be added to an item (Add bacon).',
     'menus': 'The menus themselves: food, drinks, promotions, weekly specials.',
     'menu_categories': 'Which categories each menu shows, and in what order.',
@@ -454,45 +608,89 @@ KIND_DESCRIPTIONS = {
 
 # Example row for each kind's downloadable template (header + this row).
 KIND_EXAMPLES = {
-    'categories': {'name': 'Burgers', 'display_name': 'Burgers', 'slug': 'burgers',
-                   'category_type': 'food', 'subtitle': 'Includes your choice of side',
-                   'order': '10', 'is_active': 'yes', 'show_disclaimer': 'no'},
-    'subcategories': {'category': 'beer', 'name': 'On Tap', 'slug': 'beer-on-tap', 'order': '1',
-                      'is_active': 'yes'},
-    'items': {'name': 'Classic Burger', 'slug': 'classic-burger',
-              'short_description': 'Half-pound patty, cheddar, house sauce',
-              'description': 'Our signature burger.', 'price_display': 'price', 'price': '14.50',
-              'dietary_type': 'none', 'is_gluten_free': 'no', 'spice_level': '0',
-              'is_featured': 'no', 'is_available': 'yes'},
-    'variations': {'item': 'classic-burger', 'name': 'Double', 'price': '18.50', 'order': '1',
-                   'is_default': 'no', 'is_available': 'yes'},
-    'addons': {'item': 'classic-burger', 'name': 'Bacon', 'price': '2.00', 'order': '1',
-               'is_default': 'no', 'is_available': 'yes'},
-    'menus': {'title': 'Food Menu', 'slug': 'food-menu', 'menu_type': 'food', 'role': 'default_food',
-              'is_default': 'no', 'homepage_slot': 'none', 'homepage_card_image': 'image',
-              'homepage_grid_images': 'yes', 'is_active': 'yes'},
+    'categories': {
+        'name': 'Burgers',
+        'display_name': 'Burgers',
+        'slug': 'burgers',
+        'category_type': 'food',
+        'subtitle': 'Includes your choice of side',
+        'order': '10',
+        'is_active': 'yes',
+        'show_disclaimer': 'no',
+    },
+    'subcategories': {'category': 'beer', 'name': 'On Tap', 'slug': 'beer-on-tap', 'order': '1', 'is_active': 'yes'},
+    'items': {
+        'name': 'Classic Burger',
+        'slug': 'classic-burger',
+        'short_description': 'Half-pound patty, cheddar, house sauce',
+        'description': 'Our signature burger.',
+        'price_display': 'price',
+        'price': '14.50',
+        'dietary_type': 'none',
+        'is_gluten_free': 'no',
+        'spice_level': '0',
+        'is_featured': 'no',
+        'is_available': 'yes',
+    },
+    'variations': {
+        'item': 'classic-burger',
+        'name': 'Double',
+        'price': '18.50',
+        'order': '1',
+        'is_default': 'no',
+        'is_available': 'yes',
+    },
+    'addons': {
+        'item': 'classic-burger',
+        'name': 'Bacon',
+        'price': '2.00',
+        'order': '1',
+        'is_default': 'no',
+        'is_available': 'yes',
+    },
+    'menus': {
+        'title': 'Food Menu',
+        'slug': 'food-menu',
+        'menu_type': 'food',
+        'role': 'default_food',
+        'is_default': 'no',
+        'homepage_slot': 'none',
+        'homepage_card_image': 'image',
+        'homepage_grid_images': 'yes',
+        'is_active': 'yes',
+    },
     'menu_categories': {'menu': 'food-menu', 'category': 'burgers', 'display_order': '1'},
     'placements': {'item': 'classic-burger', 'category': 'burgers', 'order': '1', 'is_active': 'yes'},
-    'option_groups': {'name': 'Add to Any Salad', 'slug': 'add-to-any-salad', 'is_add_on': 'yes',
-                      'is_active': 'yes'},
-    'option_choices': {'group': 'add-to-any-salad', 'name': 'Steak', 'upcharge': '8.00',
-                       'cooked_to_order': 'yes', 'order': '2', 'is_active': 'yes'},
-    'category_option_groups': {'category': 'soups-and-salads', 'group': 'add-to-any-salad',
-                               'order': '1', 'is_active': 'yes'},
+    'option_groups': {'name': 'Add to Any Salad', 'slug': 'add-to-any-salad', 'is_add_on': 'yes', 'is_active': 'yes'},
+    'option_choices': {
+        'group': 'add-to-any-salad',
+        'name': 'Steak',
+        'upcharge': '8.00',
+        'cooked_to_order': 'yes',
+        'order': '2',
+        'is_active': 'yes',
+    },
+    'category_option_groups': {
+        'category': 'soups-and-salads',
+        'group': 'add-to-any-salad',
+        'order': '1',
+        'is_active': 'yes',
+    },
 }
 
 
 # ── Parse / apply ─────────────────────────────────────────────────────────────
 
+
 @dataclass
 class Row:
     line: int
     raw: dict
-    action: str = ''            # new / update / unchanged / error
+    action: str = ''  # new / update / unchanged / error
     label: str = ''
-    values: dict = field(default_factory=dict)    # column → canonical text (non-blank cells)
-    refs: dict = field(default_factory=dict)      # ref column → resolved object
-    changes: dict = field(default_factory=dict)   # column → (old, new) canonical text
+    values: dict = field(default_factory=dict)  # column → canonical text (non-blank cells)
+    refs: dict = field(default_factory=dict)  # ref column → resolved object
+    changes: dict = field(default_factory=dict)  # column → (old, new) canonical text
     notes: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     instance: object = None
@@ -505,7 +703,7 @@ class Result:
     kind: str
     columns: list = field(default_factory=list)
     rows: list = field(default_factory=list)
-    errors: list = field(default_factory=list)    # file-level
+    errors: list = field(default_factory=list)  # file-level
 
     @property
     def ok(self):
@@ -548,7 +746,8 @@ def parse(kind_name, csv_text):
     unknown = [h for h in headers if h not in kind.by_name]
     if unknown:
         result.errors.append(
-            f'Unknown column(s): {", ".join(unknown)}. Allowed: {", ".join(c.name for c in kind.columns)}.')
+            f'Unknown column(s): {", ".join(unknown)}. Allowed: {", ".join(c.name for c in kind.columns)}.'
+        )
         return result
 
     seen_keys = {}
@@ -562,8 +761,7 @@ def parse(kind_name, csv_text):
         row.label = row.label or _label(kind, row)
         if not row.errors:
             # Two rows for one existing record clash however they found it.
-            key = (('pk', row.instance.pk) if row.instance
-                   else tuple(_key_part(kind, row, c) for c in kind.key))
+            key = ('pk', row.instance.pk) if row.instance else tuple(_key_part(kind, row, c) for c in kind.key)
             if key in seen_keys:
                 row.errors.append(f'same record as line {seen_keys[key]} ({", ".join(kind.key)})')
             else:
@@ -640,7 +838,7 @@ def _parse_row(kind, row):
         else:
             new = value
         if row.instance and new == old:
-            continue                                   # unchanged cell
+            continue  # unchanged cell
         row.changes[col.name] = (old, new)
         fields.append(col.field)
         if col.type == 'ref':
@@ -683,24 +881,26 @@ def _label(kind, row):
     if kind.label:
         return kind.label(row)
     v, refs, inst = row.values, row.refs, row.instance
+
     def ref(name):
         obj = refs.get(name) or (kind.by_name[name]._related(inst) if inst else None)
         return getattr(obj, 'slug', None) or getattr(obj, 'name', '') if obj else row.raw.get(name, '?')
+
     if kind.name in ('categories', 'items', 'option_groups'):
         return v.get('name') or (inst.name if inst else v.get('slug', ''))
     if kind.name == 'menus':
         return v.get('title') or (inst.title if inst else v.get('slug', ''))
     if kind.name == 'subcategories':
-        return f"{ref('category')} / {v.get('name', '')}"
+        return f'{ref("category")} / {v.get("name", "")}'
     if kind.name in ('variations', 'addons'):
-        return f"{ref('item')} / {v.get('name', '')}"
+        return f'{ref("item")} / {v.get("name", "")}'
     if kind.name == 'menu_categories':
-        return f"{ref('menu')} / {ref('category')}"
+        return f'{ref("menu")} / {ref("category")}'
     if kind.name == 'option_choices':
-        return f"{ref('group')} / {v.get('name', '')}"
+        return f'{ref("group")} / {v.get("name", "")}'
     if kind.name == 'category_option_groups':
-        return f"{ref('category')} / {ref('group')}"
-    return f"{ref('item')} in {ref('category')}"
+        return f'{ref("category")} / {ref("group")}'
+    return f'{ref("item")} in {ref("category")}'
 
 
 def _check_menu_roles(result):
@@ -740,6 +940,7 @@ def apply(kind_name, csv_text):
 
 
 # ── Export ────────────────────────────────────────────────────────────────────
+
 
 def export_rows(kind_name):
     kind = get_kind(kind_name)

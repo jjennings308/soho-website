@@ -25,7 +25,6 @@ spaces, then title-cases the result. Staff can rename from the staff portal.
 Non-image files (xlsx, pdf, etc.) are silently skipped.
 """
 
-import os
 from pathlib import Path
 
 from django.conf import settings
@@ -74,18 +73,15 @@ class Command(BaseCommand):
             '--dir',
             dest='scan_dir',
             default=DEFAULT_SCAN_DIR,
-            help=(
-                'Directory to scan, relative to MEDIA_ROOT '
-                f'(default: "{DEFAULT_SCAN_DIR}").'
-            ),
+            help=(f'Directory to scan, relative to MEDIA_ROOT (default: "{DEFAULT_SCAN_DIR}").'),
         )
 
     def handle(self, *args, **options):
-        publish     = options['publish']
+        publish = options['publish']
         scan_subdir = options['scan_dir'].lstrip('/')
 
         media_root = Path(settings.MEDIA_ROOT)
-        scan_path  = media_root / scan_subdir
+        scan_path = media_root / scan_subdir
 
         if not scan_path.exists():
             raise CommandError(f'Directory does not exist: {scan_path}')
@@ -97,17 +93,12 @@ class Command(BaseCommand):
         self.stdout.write('')
 
         # Collect all image files under the scan directory
-        image_files = sorted(
-            p for p in scan_path.rglob('*')
-            if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
-        )
+        image_files = sorted(p for p in scan_path.rglob('*') if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS)
 
         self.stdout.write(f'Found {len(image_files)} image file(s).')
 
         # Build a set of already-tracked relative paths for fast dedup
-        existing_paths = set(
-            MediaItem.objects.values_list('file', flat=True)
-        )
+        existing_paths = set(MediaItem.objects.values_list('file', flat=True))
 
         created_count = 0
         skipped_count = 0
@@ -118,10 +109,7 @@ class Command(BaseCommand):
             rel_path_str = str(rel_path)  # e.g. "gallery/burgers/Burger_Hero.jpg"
 
             # Skip protected subdirectories (e.g. gallery/deleted)
-            if any(
-                rel_path.parts[:len(skip.parts)] == skip.parts
-                for skip in SKIP_SUBDIRS
-            ):
+            if any(rel_path.parts[: len(skip.parts)] == skip.parts for skip in SKIP_SUBDIRS):
                 skipped_count += 1
                 continue
 
@@ -132,19 +120,15 @@ class Command(BaseCommand):
             name = filename_to_name(abs_path.name)
 
             MediaItem.objects.create(
-                name         = name,
-                owner_type   = 'staff',
-                media_type   = 'image',
-                file         = rel_path_str,
-                is_published = publish,
-                is_approved  = True,
-                is_flagged   = False,
+                name=name,
+                owner_type='staff',
+                media_type='image',
+                file=rel_path_str,
+                is_published=publish,
+                is_approved=True,
+                is_flagged=False,
             )
             self.stdout.write(f'  + {rel_path_str}')
             created_count += 1
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f'\nDone. {created_count} imported, {skipped_count} already existed.'
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f'\nDone. {created_count} imported, {skipped_count} already existed.'))

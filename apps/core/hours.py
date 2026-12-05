@@ -5,6 +5,7 @@ Everything that shows hours goes through OpeningWeek so the footer, the About
 page, the JSON-LD and the social page's "Open now" line always agree. Templates
 get it as `opening_hours` from the context processor of the same name.
 """
+
 import json
 from dataclasses import dataclass
 
@@ -38,8 +39,8 @@ def _days_label(days):
 @dataclass(frozen=True)
 class Status:
     is_open: bool
-    time: object = None   # closing time when open, next opening time when closed
-    day: str = ''         # '' (today), 'tomorrow' or a weekday name — when closed
+    time: object = None  # closing time when open, next opening time when closed
+    day: str = ''  # '' (today), 'tomorrow' or a weekday name — when closed
 
     @property
     def text(self):
@@ -58,6 +59,7 @@ class OpeningWeek:
     @classmethod
     def load(cls):
         from .models import OpeningHours
+
         return cls(OpeningHours.objects.all())
 
     @staticmethod
@@ -76,7 +78,11 @@ class OpeningWeek:
             row = self.by_day.get(day)
             if row is None:
                 continue
-            if runs and runs[-1][0] == self._key(row) and runs[-1][1][-1] == DISPLAY_ORDER[DISPLAY_ORDER.index(day) - 1]:
+            if (
+                runs
+                and runs[-1][0] == self._key(row)
+                and runs[-1][1][-1] == DISPLAY_ORDER[DISPLAY_ORDER.index(day) - 1]
+            ):
                 runs[-1][1].append(day)
             else:
                 runs.append((self._key(row), [day]))

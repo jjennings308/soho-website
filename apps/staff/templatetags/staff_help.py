@@ -13,4 +13,4 @@ def staff_page_tip(context):
     if not match or match.namespace != 'staff' or match.url_name not in PAGE_TIPS:
         return None
     topic, text = PAGE_TIPS[match.url_name]
-    return {'text': text, 'url': f"{reverse('staff:help')}#{topic}"}
+    return {'text': text, 'url': f'{reverse("staff:help")}#{topic}'}

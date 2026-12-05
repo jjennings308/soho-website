@@ -24,6 +24,7 @@ def media_upload_path(instance, filename):
 # MEDIA CATEGORY
 # =============================================================================
 
+
 class MediaCategory(TimeStampedModel):
     """
     A named grouping for MediaItems — used to organise the staff library
@@ -35,35 +36,32 @@ class MediaCategory(TimeStampedModel):
     it visible in the staff portal (e.g. a category being prepared for launch).
     """
 
-    name          = models.CharField(max_length=100)
-    slug          = models.SlugField(unique=True, help_text="Auto-generated from name.")
-    description   = models.CharField(
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True, help_text='Auto-generated from name.')
+    description = models.CharField(
         max_length=255,
         blank=True,
-        help_text="Shown as a subtitle on the public gallery page.",
+        help_text='Shown as a subtitle on the public gallery page.',
     )
     display_order = models.PositiveIntegerField(
         default=0,
-        help_text="Controls tab order on the public gallery. Lower numbers appear first.",
+        help_text='Controls tab order on the public gallery. Lower numbers appear first.',
     )
     is_published = models.BooleanField(
         default=True,
-        help_text=(
-            "False = hidden from the public gallery. "
-            "Still visible in the staff portal."
-        ),
+        help_text=('False = hidden from the public gallery. Still visible in the staff portal.'),
     )
     is_gallery_visible = models.BooleanField(
         default=True,
         help_text=(
-            "False = internal library category only (e.g. Banner Images). "
-            "Never shown as a tab on the public gallery page."
+            'False = internal library category only (e.g. Banner Images). '
+            'Never shown as a tab on the public gallery page.'
         ),
     )
 
     class Meta:
         ordering = ['display_order', 'name']
-        verbose_name        = 'Media Category'
+        verbose_name = 'Media Category'
         verbose_name_plural = 'Media Categories'
 
     def __str__(self):
@@ -73,6 +71,7 @@ class MediaCategory(TimeStampedModel):
 # =============================================================================
 # MEDIA ITEM
 # =============================================================================
+
 
 class MediaItem(TimeStampedModel):
     """
@@ -99,7 +98,7 @@ class MediaItem(TimeStampedModel):
     """
 
     OWNER_TYPE_CHOICES = [
-        ('staff',  'Staff'),
+        ('staff', 'Staff'),
         ('member', 'Member submission'),
     ]
 
@@ -112,16 +111,16 @@ class MediaItem(TimeStampedModel):
     name = models.CharField(
         max_length=200,
         help_text=(
-            "Human-readable library name — staff-entered, renameable. "
+            'Human-readable library name — staff-entered, renameable. '
             "E.g. 'Burger Hero Shot Summer 2025'. "
-            "Separate from caption, which is public-facing."
+            'Separate from caption, which is public-facing.'
         ),
     )
     slug = models.SlugField(
         max_length=220,
         unique=True,
         blank=True,
-        help_text="Auto-generated from name. Used internally, not in URLs.",
+        help_text='Auto-generated from name. Used internally, not in URLs.',
     )
 
     # ── Ownership & type ──────────────────────────────────────────────────────
@@ -130,8 +129,8 @@ class MediaItem(TimeStampedModel):
         choices=OWNER_TYPE_CHOICES,
         default='staff',
         help_text=(
-            "Staff items are eligible for site-wide use. "
-            "Member submissions go through moderation and never appear in staff pickers."
+            'Staff items are eligible for site-wide use. '
+            'Member submissions go through moderation and never appear in staff pickers.'
         ),
     )
     media_type = models.CharField(
@@ -150,8 +149,7 @@ class MediaItem(TimeStampedModel):
     video_url = models.URLField(
         blank=True,
         help_text=(
-            "Used when media_type='video'. "
-            "GLightbox auto-detects YouTube, Vimeo, TikTok, and direct MP4 URLs."
+            "Used when media_type='video'. GLightbox auto-detects YouTube, Vimeo, TikTok, and direct MP4 URLs."
         ),
     )
 
@@ -159,12 +157,12 @@ class MediaItem(TimeStampedModel):
     alt_text = models.CharField(
         max_length=255,
         blank=True,
-        help_text="Accessibility alt text. Also used as a fallback caption.",
+        help_text='Accessibility alt text. Also used as a fallback caption.',
     )
     caption = models.CharField(
         max_length=255,
         blank=True,
-        help_text="Public-facing caption shown in the gallery lightbox.",
+        help_text='Public-facing caption shown in the gallery lightbox.',
     )
 
     # ── Organisation ──────────────────────────────────────────────────────────
@@ -174,19 +172,18 @@ class MediaItem(TimeStampedModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name='items',
-        help_text="Primary category for gallery display.",
+        help_text='Primary category for gallery display.',
     )
     display_order = models.PositiveIntegerField(
         default=0,
-        help_text="Order within category on the public gallery.",
+        help_text='Order within category on the public gallery.',
     )
 
     # ── Visibility ────────────────────────────────────────────────────────────
     is_published = models.BooleanField(
         default=False,
         help_text=(
-            "False = not shown on the public gallery. "
-            "Staff items default to False and must be explicitly published."
+            'False = not shown on the public gallery. Staff items default to False and must be explicitly published.'
         ),
     )
 
@@ -197,7 +194,7 @@ class MediaItem(TimeStampedModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name='uploaded_media',
-        help_text="Staff user who uploaded this item. Null for files imported from disk.",
+        help_text='Staff user who uploaded this item. Null for files imported from disk.',
     )
     member = models.ForeignKey(
         'members.SoHoMember',
@@ -211,20 +208,17 @@ class MediaItem(TimeStampedModel):
     # ── Moderation ────────────────────────────────────────────────────────────
     is_approved = models.BooleanField(
         default=True,
-        help_text=(
-            "Staff items: always True. "
-            "Member submissions: starts False, set True by staff after review."
-        ),
+        help_text=('Staff items: always True. Member submissions: starts False, set True by staff after review.'),
     )
     is_flagged = models.BooleanField(
         default=False,
-        help_text="Moderation flag — set True to queue for staff review.",
+        help_text='Moderation flag — set True to queue for staff review.',
     )
     flagged_reason = models.TextField(blank=True)
 
     class Meta:
         ordering = ['category__display_order', 'display_order', 'name']
-        verbose_name        = 'Media Item'
+        verbose_name = 'Media Item'
         verbose_name_plural = 'Media Items'
 
     def save(self, *args, **kwargs):
@@ -261,4 +255,4 @@ class MediaItem(TimeStampedModel):
             size = self.file.size  # bytes; raises OSError if file missing
         except (FileNotFoundError, OSError):
             return ''
-        return f"{size:,} bytes"
+        return f'{size:,} bytes'

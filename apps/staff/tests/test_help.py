@@ -13,10 +13,20 @@ from apps.staff.permissions import MANAGER_GROUP
 User = get_user_model()
 
 # Portal pages that need no tip: auth, the help page itself, and POST-only actions.
-NO_TIP = {'login', 'logout', 'help', 'menu_import_template', 'menu_export',  # + CSV downloads
-          'menu_item_images',                          # redirect to the item page
-          'menu_item_pictures', 'menu_item_picker', 'menu_item_placements', 'menu_categories', 'menu_category_items',
-          'category_option_groups'}  # sections of the item, menu and category pages
+NO_TIP = {
+    'login',
+    'logout',
+    'help',
+    'menu_import_template',
+    'menu_export',  # + CSV downloads
+    'menu_item_images',  # redirect to the item page
+    'menu_item_pictures',
+    'menu_item_picker',
+    'menu_item_placements',
+    'menu_categories',
+    'menu_category_items',
+    'category_option_groups',
+}  # sections of the item, menu and category pages
 POST_ONLY_SUFFIXES = ('_toggle', '_delete', '_send', '_copy', '_import', '_status', '_feature')
 
 
@@ -36,9 +46,11 @@ class HelpContentTests(TestCase):
         self.assertEqual(sections, {t[0] for t in TOPICS})
 
     def test_every_portal_page_has_a_tip(self):
-        pages = [p.name for p in staff_urls.urlpatterns
-                 if isinstance(p, URLPattern) and p.name not in NO_TIP
-                 and not p.name.endswith(POST_ONLY_SUFFIXES)]
+        pages = [
+            p.name
+            for p in staff_urls.urlpatterns
+            if isinstance(p, URLPattern) and p.name not in NO_TIP and not p.name.endswith(POST_ONLY_SUFFIXES)
+        ]
         missing = [name for name in pages if name not in PAGE_TIPS]
         self.assertEqual(missing, [], 'Add these pages to PAGE_TIPS in apps/staff/help.py')
 
@@ -138,8 +150,8 @@ class SizesAndAddonsHelpTests(TestCase):
         response = self.client.get(reverse('staff:help'))
         self.assertContains(response, 'id="sizes-addons"')
         self.assertContains(response, 'This happens automatically once an item has a size.')
-        self.assertNotContains(response, 'Has variations')                 # no box to tick any more
-        self.assertNotContains(response, '+ Add a size')                    # manager-only steps
+        self.assertNotContains(response, 'Has variations')  # no box to tick any more
+        self.assertNotContains(response, '+ Add a size')  # manager-only steps
 
     def test_managers_get_the_editing_instructions(self):
         user = User.objects.create_user('mgr3', password='x', is_staff=True)

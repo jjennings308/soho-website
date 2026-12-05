@@ -1,4 +1,5 @@
 """Phase 5 of docs/plans/PLAN-menu-option-groups.md: category settings in the staff portal."""
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
@@ -14,9 +15,13 @@ User = get_user_model()
 def form_data(category, **changes):
     """POST data for the settings form: the category's current values plus changes (None/False drops a field)."""
     data = {
-        'name': category.name, 'display_name': category.display_name, 'category_type': category.category_type,
-        'subtitle': category.subtitle, 'description': category.description,
-        'background_image': category.background_image_id or '', 'order': category.order,
+        'name': category.name,
+        'display_name': category.display_name,
+        'category_type': category.category_type,
+        'subtitle': category.subtitle,
+        'description': category.description,
+        'background_image': category.background_image_id or '',
+        'order': category.order,
     }
     if category.is_active:
         data['is_active'] = 'on'
@@ -35,8 +40,9 @@ class CategorySettingsTestCase(TestCase):
         self.manager = User.objects.create_user('mgr', password='x', is_staff=True)
         self.manager.groups.add(Group.objects.get(name=MANAGER_GROUP))
         self.client.force_login(self.manager)
-        self.burgers = MenuCategory.objects.create(name='Burgers', slug='burgers', display_name='Burgers',
-                                                   description='Half-pound burgers')
+        self.burgers = MenuCategory.objects.create(
+            name='Burgers', slug='burgers', display_name='Burgers', description='Half-pound burgers'
+        )
         self.food = Menu.objects.create(title='Food Menu', slug='food', menu_type='food')
         self.event = Menu.objects.create(title='Event Food', slug='event-food', menu_type='food')
         for menu in (self.food, self.event):
@@ -52,7 +58,7 @@ class CategoryListTests(CategorySettingsTestCase):
         html = self.client.get(reverse('staff:categories')).content.decode()
         self.assertIn('Burgers', html)
         self.assertIn('Event Food, Food Menu', html)
-        self.assertIn('Old Specials', html)              # inactive and on no menu: still reachable
+        self.assertIn('Old Specials', html)  # inactive and on no menu: still reachable
         self.assertIn('Not on any menu', html)
 
     def test_sidebar_link_for_all_staff(self):
@@ -73,9 +79,19 @@ class CategoryEditTests(CategorySettingsTestCase):
 
     def test_save_all_settings(self):
         photo = MediaItem.objects.create(name='Grill', file='media/library/grill.jpg')
-        response = self.client.post(self.url, form_data(
-            self.burgers, name='Burgers & Melts', display_name='Burgers', subtitle='Includes your choice of side',
-            description='Half-pound burgers', background_image=photo.pk, show_disclaimer='on', order=4))
+        response = self.client.post(
+            self.url,
+            form_data(
+                self.burgers,
+                name='Burgers & Melts',
+                display_name='Burgers',
+                subtitle='Includes your choice of side',
+                description='Half-pound burgers',
+                background_image=photo.pk,
+                show_disclaimer='on',
+                order=4,
+            ),
+        )
         self.assertRedirects(response, self.url)
         self.burgers.refresh_from_db()
         self.assertEqual(self.burgers.name, 'Burgers & Melts')
@@ -83,7 +99,7 @@ class CategoryEditTests(CategorySettingsTestCase):
         self.assertEqual(self.burgers.background_image, photo)
         self.assertTrue(self.burgers.show_disclaimer)
         self.assertEqual(self.burgers.order, 4)
-        self.assertEqual(self.burgers.slug, 'burgers')                # never changes
+        self.assertEqual(self.burgers.slug, 'burgers')  # never changes
 
     def test_background_choices_are_staff_images_only(self):
         MediaItem.objects.create(name='Grill', file='media/library/grill.jpg')
@@ -127,8 +143,11 @@ class CategoryEditTests(CategorySettingsTestCase):
     def test_next_round_trip_back_to_the_menu(self):
         back = reverse('staff:menu_detail', args=[self.food.pk]) + '#categories'
         response = self.client.post(self.url, form_data(self.burgers, next=back))
-        self.assertRedirects(response, self.url + '?next=%2Fstaff%2Fmenu%2Fmenus%2F' + str(self.food.pk)
-                             + '%2F%23categories', fetch_redirect_response=False)
+        self.assertRedirects(
+            response,
+            self.url + '?next=%2Fstaff%2Fmenu%2Fmenus%2F' + str(self.food.pk) + '%2F%23categories',
+            fetch_redirect_response=False,
+        )
         self.assertContains(self.client.get(response.url), f'href="{back}"')
 
     def test_offsite_next_ignored(self):
@@ -150,14 +169,22 @@ class CategoryAccessTests(CategorySettingsTestCase):
 
 class CategoryAddTests(CategorySettingsTestCase):
     def add_data(self, **changes):
-        data = {'name': 'Sides', 'display_name': '', 'category_type': 'food', 'subtitle': '', 'description': '',
-                'background_image': '', 'order': '0', 'is_active': 'on'}
+        data = {
+            'name': 'Sides',
+            'display_name': '',
+            'category_type': 'food',
+            'subtitle': '',
+            'description': '',
+            'background_image': '',
+            'order': '0',
+            'is_active': 'on',
+        }
         data.update(changes)
         return data
 
     def test_button_on_list_for_managers_in_the_header(self):
         html = self.client.get(reverse('staff:categories')).content.decode()
-        actions = html[html.index('sp-topbar__actions'):]
+        actions = html[html.index('sp-topbar__actions') :]
         self.assertIn(reverse('staff:category_add'), actions[:500])
 
     def test_add_creates_category_and_opens_it(self):
@@ -165,10 +192,10 @@ class CategoryAddTests(CategorySettingsTestCase):
         category = MenuCategory.objects.get(name='Sides')
         self.assertRedirects(response, reverse('staff:category', args=[category.pk]))
         self.assertEqual(category.slug, 'sides')
-        self.assertEqual(category.display_name, 'Sides')        # blank heading defaults to the name
+        self.assertEqual(category.display_name, 'Sides')  # blank heading defaults to the name
         self.assertEqual(category.subtitle, 'Choose any two')
         self.assertTrue(category.is_active)
-        self.assertFalse(category.menu_assignments.exists())   # on no menu yet
+        self.assertFalse(category.menu_assignments.exists())  # on no menu yet
 
     def test_given_heading_kept_and_slug_unique(self):
         MenuCategory.objects.create(name='Old Sides', slug='sides')

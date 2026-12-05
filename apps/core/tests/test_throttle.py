@@ -38,8 +38,7 @@ class ThrottleHelperTests(TestCase):
 
 class ClientIpTests(TestCase):
     def test_uses_rightmost_forwarded_for_entry(self):
-        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='6.6.6.6, 203.0.113.9',
-                                       REMOTE_ADDR='127.0.0.1')
+        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='6.6.6.6, 203.0.113.9', REMOTE_ADDR='127.0.0.1')
         self.assertEqual(client_ip(request), '203.0.113.9')
 
     def test_falls_back_to_remote_addr(self):
@@ -79,5 +78,5 @@ class FormThrottleTests(PublicFormTestCase):
             self.client.post(url, VALID_CONTACT)
         mail.outbox.clear()
         response = self.client.post(url, VALID_CONTACT)
-        self.assertContains(response, "try again later")
+        self.assertContains(response, 'try again later')
         self.assertEqual(len(mail.outbox), 0)

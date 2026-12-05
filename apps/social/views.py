@@ -3,6 +3,7 @@ Three alternative social pages for the client to compare (docs/plans/social-app.
 Phase 2). Each view passes the channels and quick links; the page layout
 depends on them, so the view owns that data.
 """
+
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -50,15 +51,17 @@ class ConceptView(TemplateView):
         by_platform = {}
         for channel in channels:
             by_platform.setdefault(channel.platform, channel)
-        context.update({
-            'channels': channels,
-            'quick_links': QuickLink.objects.active(),
-            'instagram': by_platform.get('instagram'),
-            'facebook': by_platform.get('facebook'),
-            'google': by_platform.get('google'),
-            'hashtag': HASHTAG,
-            'featured_post_url': FEATURED_POST_URL,
-        })
+        context.update(
+            {
+                'channels': channels,
+                'quick_links': QuickLink.objects.active(),
+                'instagram': by_platform.get('instagram'),
+                'facebook': by_platform.get('facebook'),
+                'google': by_platform.get('google'),
+                'hashtag': HASHTAG,
+                'featured_post_url': FEATURED_POST_URL,
+            }
+        )
         return context
 
 
@@ -80,11 +83,9 @@ class ConceptCView(ConceptView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['events'] = (
-            EventDay.objects
-            .filter(is_active=True, date__gte=timezone.localdate())
-            .order_by('date', 'game_time')[:3]
-        )
+        context['events'] = EventDay.objects.filter(is_active=True, date__gte=timezone.localdate()).order_by(
+            'date', 'game_time'
+        )[:3]
         context['posts'] = [
             {'label': label, 'source': source, 'when': when, 'caption': caption}
             for label, source, when, caption in FEED_POSTS[1:]

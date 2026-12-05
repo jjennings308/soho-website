@@ -1,26 +1,26 @@
-from django.shortcuts import render, get_object_or_404
-from django.http import Http404, JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Prefetch
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.views.generic import TemplateView
+
 from apps.events.models import EventDay
-from django.utils import timezone
 
 from .models import (
     Menu,
     MenuCategoryAssignment,
+    MenuItem,
+    MenuItemAddon,
     MenuItemCategoryAssignment,
     MenuItemVariation,
-    MenuItemAddon,
-    MenuItem,
     available_now_q,
 )
 from .utils import get_active_menus
 
-
 # =============================================================================
 # HELPERS
 # =============================================================================
+
 
 def _prefetch_category_assignments(menu_qs):
     """
@@ -30,9 +30,7 @@ def _prefetch_category_assignments(menu_qs):
     return menu_qs.prefetch_related(
         Prefetch(
             'menu_category_assignments',
-            queryset=MenuCategoryAssignment.objects.select_related(
-                'category'
-            ).order_by('display_order'),
+            queryset=MenuCategoryAssignment.objects.select_related('category').order_by('display_order'),
         ),
     )
 
@@ -42,32 +40,34 @@ def _item_assignment_qs():
     Returns a base MenuItemCategoryAssignment queryset with item data
     fully prefetched. Used by views and template tags.
     """
-    return MenuItemCategoryAssignment.objects.filter(
-        available_now_q('menu_item__', check_days=False),
-        is_active=True,
-    ).select_related(
-        'menu_item',
-        'subcategory',
-        'category',
-    ).prefetch_related(
-        Prefetch(
-            'menu_item__variations',
-            queryset=MenuItemVariation.objects.filter(
-                is_available=True
-            ).order_by('order', 'price'),
-        ),
-        Prefetch(
-            'menu_item__addons',
-            queryset=MenuItemAddon.objects.filter(
-                is_available=True
-            ).order_by('order', 'price'),
-        ),
-    ).order_by('subcategory__order', 'order')
+    return (
+        MenuItemCategoryAssignment.objects.filter(
+            available_now_q('menu_item__', check_days=False),
+            is_active=True,
+        )
+        .select_related(
+            'menu_item',
+            'subcategory',
+            'category',
+        )
+        .prefetch_related(
+            Prefetch(
+                'menu_item__variations',
+                queryset=MenuItemVariation.objects.filter(is_available=True).order_by('order', 'price'),
+            ),
+            Prefetch(
+                'menu_item__addons',
+                queryset=MenuItemAddon.objects.filter(is_available=True).order_by('order', 'price'),
+            ),
+        )
+        .order_by('subcategory__order', 'order')
+    )
 
 
 # =============================================================================
 # MENU VIEWS
 # =============================================================================
+
 
 def full(request):
     """
@@ -80,11 +80,11 @@ def full(request):
     menus = get_active_menus()
 
     context = {
-        'food_menu':   menus['food'],
-        'drink_menu':  menus['drinks'],
-        'event_mode':  menus['event_mode'],
+        'food_menu': menus['food'],
+        'drink_menu': menus['drinks'],
+        'event_mode': menus['event_mode'],
         'active_type': active_type,
-        'title':       ' - Menu',
+        'title': ' - Menu',
     }
     return render(request, 'menu/menu.html', context)
 
@@ -98,9 +98,7 @@ def menu_detail(request, slug):
         Menu.objects.prefetch_related(
             Prefetch(
                 'menu_category_assignments',
-                queryset=MenuCategoryAssignment.objects.select_related(
-                    'category'
-                ).order_by('display_order'),
+                queryset=MenuCategoryAssignment.objects.select_related('category').order_by('display_order'),
             ),
         ),
         slug=slug,
@@ -114,27 +112,29 @@ def menu_detail(request, slug):
     colors = menu.resolve_colors()
 
     context = {
-        'menu':                 menu,
+        'menu': menu,
         'category_assignments': menu.menu_category_assignments.all(),
-        'colors':               colors,
-        'title':                f' - {menu.title}',
+        'colors': colors,
+        'title': f' - {menu.title}',
     }
     return render(request, 'menu/menu_detail.html', context)
 
 
 def promotions(request):
     """Lists all currently active promotional menus."""
-    promo_menus = Menu.objects.filter(
-        menu_type='promo',
-        is_active=True,
-    ).prefetch_related(
-        Prefetch(
-            'menu_category_assignments',
-            queryset=MenuCategoryAssignment.objects.select_related(
-                'category'
-            ).order_by('display_order'),
-        ),
-    ).order_by('active_from', 'title')
+    promo_menus = (
+        Menu.objects.filter(
+            menu_type='promo',
+            is_active=True,
+        )
+        .prefetch_related(
+            Prefetch(
+                'menu_category_assignments',
+                queryset=MenuCategoryAssignment.objects.select_related('category').order_by('display_order'),
+            ),
+        )
+        .order_by('active_from', 'title')
+    )
 
     active_promos = [m for m in promo_menus if m.is_currently_active]  # off days show a banner
 
@@ -143,7 +143,7 @@ def promotions(request):
 
     context = {
         'promo_menus': active_promos,
-        'title':       ' - Promotions',
+        'title': ' - Promotions',
     }
     return render(request, 'menu/promotions.html', context)
 
@@ -157,14 +157,15 @@ class EventDayMenuView(TemplateView):
     this is the limited menu served during select events.
     When event mode IS active, renders identically to the main menu page.
     """
+
     template_name = 'menu/event_day_menu.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         active_type = self.request.GET.get('type')
-        context['food_menu']   = Menu.objects.filter(role='event_food').first()
-        context['drink_menu']  = Menu.objects.filter(role='event_drinks').first()
-        context['is_preview']  = not (EventDay.get_current_menu_mode() == 'limited')
+        context['food_menu'] = Menu.objects.filter(role='event_food').first()
+        context['drink_menu'] = Menu.objects.filter(role='event_drinks').first()
+        context['is_preview'] = not (EventDay.get_current_menu_mode() == 'limited')
         context['active_type'] = active_type
         return context
 
@@ -174,6 +175,7 @@ class WeeklySpecialsView(TemplateView):
     Renders the current weekly specials menu.
     If no valid specials menu exists today, shows a 'check back soon' page.
     """
+
     template_name = 'menu/weekly_specials.html'
 
     def get_context_data(self, **kwargs):
@@ -181,10 +183,8 @@ class WeeklySpecialsView(TemplateView):
         menu = Menu.get_current_specials()
         context['menu'] = menu
         if menu:
-            context['category_assignments'] = (
-                menu.menu_category_assignments
-                .select_related('category')
-                .order_by('display_order')
+            context['category_assignments'] = menu.menu_category_assignments.select_related('category').order_by(
+                'display_order'
             )
         return context
 
@@ -193,6 +193,7 @@ class WeeklySpecialsView(TemplateView):
 # API ENDPOINT
 # =============================================================================
 
+
 @staff_member_required
 def menu_item_data(request, pk):
     """
@@ -200,8 +201,10 @@ def menu_item_data(request, pk):
     (e.g. auto-filling promo item fields).
     """
     item = get_object_or_404(MenuItem, pk=pk)
-    return JsonResponse({
-        'name':        item.name,
-        'price':       str(item.price) if item.price else '',
-        'description': item.description or '',
-    })
+    return JsonResponse(
+        {
+            'name': item.name,
+            'price': str(item.price) if item.price else '',
+            'description': item.description or '',
+        }
+    )
