@@ -38,6 +38,7 @@ config/                 # project package
     urls.py
 apps/<app>/             # every Django app lives under apps/
     models.py views.py forms.py urls.py admin.py
+    services.py         # multi-step actions (see Where code goes)
     templates/<app>/    # app templates, namespaced
     templatetags/
     management/commands/
@@ -109,6 +110,31 @@ requirements/base.txt development.txt production.txt
 
 ## Django code
 
+- Follow Django's own conventions and best practices unless this file says otherwise.
+- Use clear, meaningful names for variables, functions, classes and URLs; no one-letter names outside short
+  loops and comprehensions.
+- Write reusable code and don't duplicate functionality: before adding a helper, template or query, look for an
+  existing one and extend it.
+- Use the Django ORM. Raw SQL only with a stated reason (e.g. a query the ORM can't express or a measured
+  performance need), always parameterised, never built from user input with string formatting.
+
+### Where code goes
+
+- **Views handle the request only:** read input, call a form or a service, choose the response. No business
+  logic in views or templates.
+- **Data-integrity rules stay on the model** (`clean()`, `save()`, constraints) — e.g. "only one primary
+  image", "an open day needs both times". They must hold however the data changes (admin, shell, imports),
+  so they can't live only in a service.
+- **Simple questions about one record are model methods or properties** — e.g. `is_currently_active`,
+  `available_days_display`.
+- **Multi-step actions with side effects go in `apps/<app>/services.py`** as plain functions — anything that
+  touches several models, sends email, calls an outside API or writes an audit trail (send a newsletter,
+  import a CSV, confirm a booking). Views, admin actions and management commands call the same function.
+- Small shared helpers that aren't actions (formatters, query helpers) go in a module named for what they do,
+  not a catch-all `utils.py`.
+
+### Patterns
+
 - Class-based views by default. Use POST/redirect/GET after every successful form submit.
 - Validation lives in models (`clean()`) and ModelForms; don't re-implement it in views. Imports and other
   bulk paths validate through the same ModelForms, so every path obeys the same rules.
@@ -133,6 +159,21 @@ requirements/base.txt development.txt production.txt
 - Prefer deactivating (`is_active=False`) over deleting. Deleting user-visible files moves them to a
   `deleted/` folder rather than removing them.
 - Mark deprecated code clearly ("DEPRECATED — do not extend") and keep it until its replacement is verified.
+
+## Security
+
+- Never hardcode passwords, API keys or other secrets — they come from `.env` (never committed). Don't log them.
+- Validate all user input through forms or model validation, server-side, even when the browser checks it too.
+  Validate uploads by file type and size.
+- Keep Django's CSRF protection on. Never use `csrf_exempt`; `fetch()` posts send the CSRF token.
+- Enforce permissions in the view (mixins / access checks) for every sensitive operation. Hiding a link or a
+  button is not access control.
+- Never expose administrative functions to unauthorised users: Django admin is superuser-only, and staff
+  tools check the user's tier on every request.
+- Escape user content in templates. Use `|safe` only on trusted content (e.g. sanitised rich-text fields),
+  never on raw user input.
+- Redirect targets from `?next=` must be validated as local URLs.
+- Production runs `manage.py check --deploy` on every deploy, with `DEBUG` off.
 
 ## Media
 
@@ -183,8 +224,11 @@ requirements/base.txt development.txt production.txt
 
 - Write tests for new functionality in `apps/<app>/tests/test_<area>.py`. Cover permissions (each tier,
   including 403s), validation failures, and the main paths.
-- Run `python manage.py test` (or a single app) before committing. Run `ruff check` and `ruff format`.
-- `makemigrations --check --dry-run` must report nothing.
+- After a change, run the relevant tests (`python manage.py test apps.<app>`), and the full suite before
+  committing. Run `ruff check` and `ruff format`.
+- Check for migration problems: `makemigrations --check --dry-run` must report nothing.
+- Don't claim a feature works until its tests pass. Say plainly what wasn't tested (e.g. browser-side
+  JavaScript without a real browser).
 
 ## Git, release and deploy
 
