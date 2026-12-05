@@ -158,6 +158,36 @@ class RecurrenceMixin(models.Model):
             return True
         return timezone.localdate().weekday() in self.days_of_week
 
+    @property
+    def is_available_today(self):
+        """Template-friendly is_active_today(): no days ticked, or today is one of them."""
+        return self.is_active_today()
+
+    @property
+    def available_days_display(self):
+        """
+        The ticked days as words, for "Available …" banners: 'Saturday',
+        'Saturday and Sunday', a run 'Friday–Sunday' (wrapping the week end too,
+        'Saturday–Monday'), otherwise 'Tue, Thu, Sat'. '' when no days are ticked.
+        """
+        names = dict(self.DAYS_OF_WEEK)
+        days = sorted({d for d in self.days_of_week if d in names})
+        if not days:
+            return ''
+        if len(days) == 7:
+            return 'every day'
+        if len(days) == 1:
+            return names[days[0]]
+        if len(days) == 2:
+            return f'{names[days[0]]} and {names[days[1]]}'
+        # A single run of days, possibly over Sunday → Monday: exactly one day starts it.
+        starts = [d for d in days if (d - 1) % 7 not in days]
+        if len(starts) == 1:
+            first = starts[0]
+            last = next(d for d in days if (d + 1) % 7 not in days)
+            return f'{names[first]}–{names[last]}'
+        return ', '.join(names[d][:3] for d in days)
+
     def get_active_days_display(self):
         """Returns a human-readable list of active days, e.g. ['Monday', 'Tuesday']."""
         day_map = dict(self.DAYS_OF_WEEK)

@@ -173,3 +173,29 @@ class MenuDaysTests(TestCase):
             self.assertContains(self.client.get(reverse('menu:menu_detail', args=['happy-hour'])), 'Happy Hour')
             home = self.client.get(reverse('core:home'))
         self.assertContains(home, 'Happy Hour')
+
+
+class DaysDisplayTests(TestCase):
+    def days(self, days):
+        return MenuItem(name='X', days_of_week=days)
+
+    def test_available_days_display(self):
+        for days, expected in [
+            ([], ''),
+            ([5], 'Saturday'),
+            ([6, 5], 'Saturday and Sunday'),
+            ([4, 5, 6], 'Friday–Sunday'),
+            ([0, 1, 2, 3], 'Monday–Thursday'),
+            ([5, 6, 0], 'Saturday–Monday'),
+            ([1, 3, 5], 'Tue, Thu, Sat'),
+            ([0, 1, 4, 5], 'Mon, Tue, Fri, Sat'),
+            (list(range(7)), 'every day'),
+        ]:
+            with self.subTest(days=days):
+                self.assertEqual(self.days(days).available_days_display, expected)
+
+    def test_is_available_today(self):
+        with at(12):                                    # Monday
+            self.assertTrue(self.days([]).is_available_today)
+            self.assertTrue(self.days([0, 5]).is_available_today)
+            self.assertFalse(self.days([5, 6]).is_available_today)
