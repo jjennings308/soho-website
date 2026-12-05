@@ -7,4 +7,4 @@ pygraphviz==1.14
 pyparsing==3.3.2
 
 # Linting / formatting (config in pyproject.toml)
-ruff
+ruff==0.17.4
