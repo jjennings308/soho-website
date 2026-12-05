@@ -2,7 +2,8 @@
 line-length = 119
 target-version = "py313"
 src = ["."]
-extend-exclude = ["migrations", ".venv", "node_modules", "staticfiles"]
+# Markdown is excluded so ruff never rewrites the code samples in specs and plans (S2).
+extend-exclude = ["migrations", ".venv", "node_modules", "staticfiles", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
