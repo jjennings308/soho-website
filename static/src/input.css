@@ -323,6 +323,8 @@
     .site-nav__social--desktop { display: flex; }
   }
   .site-nav__social--mobile { margin-top: 1.5rem; gap: 0.5rem; }
+  .site-nav__social--footer { margin-top: 1.5rem; gap: 1rem; }
+  .site-nav__social--footer svg { width: 2.5rem; height: 2.5rem; }
 
   .site-nav__links {
     @apply flex gap-8 list-none items-center;

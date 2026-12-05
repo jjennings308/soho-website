@@ -532,7 +532,8 @@ Decisions (James, 2026-12-03):
   X and Google (`google_review_url`, else `map_directions_url`) from `SiteSettings`; a channel with no link
   there gets a `REPLACE_ME` URL and `is_active=False`. The footer and the JSON-LD `sameAs` still read
   `SiteSettings` / typed text until a later step moves them to `{% get_social_channels %}`; then the
-  `SiteSettings` social fields go.
+  `SiteSettings` social fields go. The header and footer icons share `partials/_nav_social.html` (`extra_class`
+  `site-nav__social--desktop|--mobile|--footer`), so that step changes one partial.
 - `seed_social` uses `get_or_create` (not update): re-running never overwrites admin edits.
 - `QuickLink.url` accepts `/path`, `http(s)://…` or `#` (a placeholder for a page that doesn't exist yet).
 - Concept pages follow the site's real (light) theme; concept C's palette lives as `.soc-c-page` custom
