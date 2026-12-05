@@ -1,5 +1,5 @@
 {# Social icons for the header and footer. Params: extra_class (site-nav__social--desktop | --mobile | --footer). #}
-{# Styles: .site-nav__social in static/src/input.css. Links still come from SiteSettings (see CLAUDE.md *Social app*). #}
+{# Styles: .site-nav__social in static/src/input.css. Links still come from SiteSettings (see docs/architecture/README.md *Social app*). #}
 {% if site_settings.facebook_url or site_settings.instagram_url or site_settings.twitter_url or site_settings.yelp_url %}
 <div class="site-nav__social {{ extra_class }}">
   {% if site_settings.facebook_url %}

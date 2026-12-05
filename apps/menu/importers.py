@@ -1,5 +1,5 @@
 """
-Menu CSV import / export engine (CLAUDE.md "Menu CSV import / export", Phase M1).
+Menu CSV import / export engine (docs/architecture/README.md "Menu CSV import / export", Phase M1).
 
 One CSV per kind, imported in KIND_ORDER; each kind finds the records before
 it by slug or name. Export writes the same columns, so an export can be edited
@@ -416,7 +416,7 @@ KINDS = {k.name: k for k in [
         export_order=('category__order', 'category__name', 'subcategory__order', 'order', 'menu_item__name'),
         find=_ref_key('item', 'category')),
 
-    # Option groups (CLAUDE.md "Menu option groups"). Last in the order so the
+    # Option groups (docs/architecture/README.md "Menu option groups"). Last in the order so the
     # export file numbers of the kinds above don't change; they only need categories.
     Kind('option_groups', OptionGroup, [
         C('name'), C('slug'), C('note'), C('is_add_on'), C('is_active'),

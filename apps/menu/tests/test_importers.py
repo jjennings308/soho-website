@@ -225,7 +225,7 @@ class CellFormatTests(MenuFixture):
 
 
 class DateFormatTests(MenuFixture):
-    """CSV dates are m/d/yyyy (CLAUDE.md, 2026-10-23); ISO still read; day-first never."""
+    """CSV dates are m/d/yyyy (docs/architecture/README.md, 2026-10-23); ISO still read; day-first never."""
 
     def menu_row(self, **cells):
         return im.parse('menus', make_csv({'slug': 'food-menu', **cells})).rows[0]

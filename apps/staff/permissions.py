@@ -1,5 +1,5 @@
 """
-Staff portal access tiers (see CLAUDE.md "Access tiers").
+Staff portal access tiers (see docs/architecture/README.md "Access tiers").
 
     Tier 2 — any is_staff user: read-only views of the dashboard, menu mode,
              events and menu items.

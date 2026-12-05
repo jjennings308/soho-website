@@ -1,4 +1,4 @@
-"""Phase 5 of docs/PLAN-menu-option-groups.md: category settings in the staff portal."""
+"""Phase 5 of docs/plans/PLAN-menu-option-groups.md: category settings in the staff portal."""
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase

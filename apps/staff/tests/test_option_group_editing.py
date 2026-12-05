@@ -1,4 +1,4 @@
-"""Phase 6 of docs/PLAN-menu-option-groups.md: option groups in the staff portal."""
+"""Phase 6 of docs/plans/PLAN-menu-option-groups.md: option groups in the staff portal."""
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model

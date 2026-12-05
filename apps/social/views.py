@@ -1,5 +1,5 @@
 """
-Three alternative social pages for the client to compare (docs/social-app.md,
+Three alternative social pages for the client to compare (docs/plans/social-app.md,
 Phase 2). Each view passes the channels and quick links; the page layout
 depends on them, so the view owns that data.
 """
