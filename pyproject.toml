@@ -6,9 +6,16 @@ extend-exclude = ["migrations", ".venv", "node_modules", "staticfiles"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
+# Long prose, URLs and template strings that cannot be split; the formatter owns code width (as in
+# ShareBucketList; decided by James 2026-12-05, S2).
+ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config"]
+
+[tool.ruff.lint.per-file-ignores]
+# Split settings deliberately re-export everything from base with `import *`.
+"config/settings/*.py" = ["F403", "F405"]
 
 [tool.ruff.format]
 quote-style = "single"
