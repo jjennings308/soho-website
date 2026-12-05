@@ -46,11 +46,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/*.txt
 
-      - name: System libraries (pygraphviz in the dev requirements)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz libgraphviz-dev
-
       - name: Python packages
-        run: pip install -r requirements/development.txt
+        # The dev requirements without pygraphviz: it only draws model diagrams (django-extensions'
+        # graph_models), and its C extension doesn't build against the runner's graphviz.
+        run: |
+          grep -v '^pygraphviz' requirements/development.txt > /tmp/requirements-ci.txt
+          pip install -r /tmp/requirements-ci.txt
 
       - name: Known vulnerabilities in the production requirements (pip-audit)
         # Fails on any known vulnerability. One that can't be fixed yet goes in .pip-audit-ignore (ID + reason).
