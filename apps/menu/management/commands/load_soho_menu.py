@@ -884,7 +884,7 @@ class Command(BaseCommand):
             ('Gravy Fries', 8, True),
         ]
         for order, (name, price, game_day) in enumerate(sides, start=1):
-            self.create_item(c, name, price, order=order_day)
+            self.create_item(c, name, price, order=order)
 
     def load_kids_menu(self):
         self.stdout.write('  Kids Menu...')

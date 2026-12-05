@@ -386,7 +386,7 @@ class MediaImportView(StaffRequiredMixin, View):
     def post(self, request):
         out = StringIO()
         call_command('import_media_files', stdout=out)
-        lines = [l for l in out.getvalue().strip().splitlines() if l.strip()]
+        lines = [line for line in out.getvalue().strip().splitlines() if line.strip()]
         messages.success(request, lines[-1] if lines else 'Import complete.')
         return redirect('staff:media_library')
 
@@ -1034,7 +1034,7 @@ class ReviewImportView(StaffRequiredMixin, View):
         out = StringIO()
         try:
             call_command('import_reviews', f'--source={source}', stdout=out)
-            lines = [l for l in out.getvalue().strip().splitlines() if l.strip()]
+            lines = [line for line in out.getvalue().strip().splitlines() if line.strip()]
             messages.success(request, lines[-1] if lines else 'Import complete.')
         except Exception as e:
             messages.error(request, f'Import failed: {e}')

@@ -1,7 +1,6 @@
 import json
 import urllib.error
 import urllib.request
-from datetime import date
 
 from decouple import config
 from django.core.management.base import BaseCommand, CommandError
@@ -67,8 +66,6 @@ class Command(BaseCommand):
                 skipped += 1
                 continue
 
-            review_date = date.fromtimestamp(r['time']) if r.get('time') else date.today()
-
             Review.objects.create(
                 source='google',
                 source_id=source_id,
@@ -121,12 +118,6 @@ class Command(BaseCommand):
             user = r.get('user', {})
             location = user.get('location', {}) or {}
             city = location.get('city', '') if isinstance(location, dict) else ''
-
-            time_created = r.get('time_created', '')
-            try:
-                review_date = date.fromisoformat(time_created[:10]) if time_created else date.today()
-            except ValueError:
-                review_date = date.today()
 
             Review.objects.create(
                 source='yelp',
