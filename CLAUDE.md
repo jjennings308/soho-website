@@ -2,9 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+The general standards (stack, workflow, static files, design-system rules, Django patterns, email, CSV
+imports, release and deploy) are in AGENTS.md, imported here. This file holds only what is specific to the
+SoHo site.
+
+@AGENTS.md
+
 ## Stack
 
-Django 6.0, PostgreSQL, Tailwind CSS 3 (CLI build), Alpine.js (vendored at `static/js/alpine.min.js`). No webpack/bundler — Tailwind is compiled directly via its CLI.
+Standard stack (see AGENTS.md). Alpine.js is vendored at `static/js/alpine.min.js`.
 
 ## Commands
 
@@ -24,7 +30,8 @@ npm run dev
 npm run build
 ```
 
-Tailwind runs **only on dev machines**. Commit the built `static/dist/output.css` — `scripts/release.sh` refuses to release if it's stale. Production never runs npm: `collectstatic` copies the committed files and, via `config.staticfiles.HashedStaticFilesStorage`, writes content-hashed copies (`output.<hash>.css`) that `{% static %}` links to, so every deploy busts browser caches. Don't add `?v=` query strings. `static/src/` is excluded from `collectstatic`.
+Tailwind on dev only, `collectstatic` on production — see AGENTS.md *Static files and CSS*. Here the hashed
+storage is `config.staticfiles.HashedStaticFilesStorage`.
 
 ### Database migrations
 ```bash
@@ -50,22 +57,10 @@ Copy `.env.example` to `.env`. Required variables:
 - `DB_PASSWORD` (PostgreSQL; dev also uses `DB_NAME`, `DB_USER`, `DB_HOST`, `DB_PORT`)
 - `DJANGO_SETTINGS_MODULE` — use `config.settings.development` locally
 
-Both dev and prod use PostgreSQL. SQLite config is commented out in the settings files.
-
-### direnv (dev machine)
-
-This project uses `direnv` to auto-set `DJANGO_SETTINGS_MODULE` when entering the project directory. A `.envrc` file at the project root contains:
-
-```bash
-export DJANGO_SETTINGS_MODULE=config.settings.development
-```
-
-If `.envrc` is blocked, run `direnv allow` from the project root. With direnv active, all `manage.py` commands work without passing `--settings` explicitly. The PostgreSQL service for this project runs on port **5433**.
+direnv sets `DJANGO_SETTINGS_MODULE` on the dev machine (see AGENTS.md). The dev PostgreSQL service for this
+project runs on port **5433**.
 
 ## Architecture
-
-### Settings split
-`config/settings/base.py` → `development.py` / `production.py`. Settings module is selected via `DJANGO_SETTINGS_MODULE`.
 
 ### Apps
 
@@ -111,9 +106,7 @@ Template usage:
 
 ### Design system enforcement — CRITICAL
 
-**The single most important rule for all template work:**
-
-Page templates (`about.html`, `home.html`, etc.) must NEVER contain inline color styles, hardcoded CSS variable references, or layout decisions that belong in a component template. All color and presentation logic lives in the component templates.
+The general rule (no colours in page templates) is in AGENTS.md *Templates and design system*. How it applies here:
 
 **The correct pattern:**
 ```django
@@ -130,23 +123,15 @@ Page templates (`about.html`, `home.html`, etc.) must NEVER contain inline color
 </section>
 ```
 
-**Rules Claude Code must follow without exception:**
+- Colours belong only in the component templates (`banner_full.html`, `50_50.html`, `_panel_side.html`), driven by model fields (`banner.bg_color`, `panel.text_color`).
+- If a section needs colour control, it must be a `Banner` or `PanelSide` record — not an inline-styled `<section>` in the page template.
 
-- Color values (`var(--color-bg-primary)`, `var(--color-text-secondary)`, hex codes, etc.) must NEVER appear in page-level templates. They belong only in component templates (`banner_full.html`, `50_50.html`, `_panel_side.html`) where they are driven by model fields (`banner.bg_color`, `panel.text_color`).
-- If a section needs color control, it must be a `Banner` or `PanelSide` record — not an inline-styled `<section>` tag in the page template.
-- If the existing component templates cannot accommodate a layout need, raise it as a question rather than working around them with inline styles. The fix is to extend the component template, not bypass it.
-- `btn btn-primary`, `btn btn-secondary`, `btn btn-ghost` are the only button styles. Never inline-style a button.
-- When Claude Code is tempted to write `style="background-color:..."` or `style="color:..."` in a page template, it must stop and use a Banner or PanelSide component instead.
-- Structural layout (padding, grid, flex) may appear in page templates. Color never does.
-
-**How to check your own work:** Before committing any template change, grep the page template for `background-color`, `color:`, and `var(--color-`. If any appear outside a component template, they are wrong.
+Check the page templates before committing (zero matches expected; colours live only in component templates and `theme.css`):
 
 ```bash
 grep -n "background-color\|color:" templates/about.html
 grep -n "background-color\|color:" templates/home.html
 ```
-
-The result should be zero matches in page templates. All matches should live only in component templates and `theme.css`.
 
 ### Menu color rules — CRITICAL
 
@@ -226,7 +211,6 @@ The same item can appear in multiple categories at different prices.
 - `btn btn-primary` — gold fill; hover goes transparent with gold border/text.
 - `btn btn-secondary` / `btn btn-outline` — same definition (gold outline); hover fills bright gold with lift + shadow.
 - `btn btn-ghost` — white outline for use on dark/image backgrounds.
-- Always use these classes. Never inline-style buttons.
 
 ### `SiteSettings` notable fields
 
@@ -379,7 +363,7 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 ```
 
-`.env` on the VPS holds `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, etc. Do NOT set `EMAIL_BACKEND` in `.env` — production.py hardcodes smtp; development.py hardcodes console.
+`.env` on the VPS holds `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, etc. (never `EMAIL_BACKEND` — see AGENTS.md *Email*).
 
 **Future Option C (Brevo via django-anymail) — settings-only swap, no code changes:**
 ```python
@@ -462,11 +446,12 @@ Purpose-built dashboard for customer's staff. Intentionally simpler than Django 
 
 VPS: `209.46.125.163`, app root `/var/www/soho/`, runs as `www-data`. Service name: `soho.service`.
 
-`main` branch = what's deployed. Work on `dev`; `main` only ever fast-forwards to `dev`.
+Branches, release and deploy follow AGENTS.md *Git, release and deploy*. SoHo specifics:
 
-**Release (local):** `scripts/release.sh` — checks you're on an up-to-date `dev`, no missing migrations, Tailwind `output.css` committed, tests pass; then pushes `dev` → `main`. `--deploy` (with `SOHO_SSH=user@host`) also runs the VPS deploy over SSH; `--skip-tests` if the test DB is unavailable.
-
-**Deploy (VPS):** `/var/www/soho/scripts/deploy.sh` (replaces the old `soho_full` alias). Fast-forward pull → `pip install` if requirements changed → `check --deploy` → `migrate` → `createcachetable` → `collectstatic` → restart `soho.service` → health check against gunicorn on `127.0.0.1:8000` (bypasses nginx's staff-preview basic auth). Logs to `logs/deploy.log`; on failure prints rollback commands. `--force` re-runs all steps when already up to date.
+- **Release:** `scripts/release.sh --deploy` needs `SOHO_SSH=user@host`; `--skip-tests` if the test DB is unavailable.
+- **Deploy:** `/var/www/soho/scripts/deploy.sh` (replaces the old `soho_full` alias); `--force` re-runs every
+  step. The health check hits gunicorn on `127.0.0.1:8000` to bypass nginx's staff-preview basic auth. Logs to
+  `logs/deploy.log`.
 
 The VPS runs its *current* copy of `deploy.sh` — changes to the script take effect on the following deploy.
 
@@ -476,16 +461,14 @@ sudo -u www-data /var/www/soho/.venv/bin/python manage.py collectstatic --clear 
 sudo systemctl restart soho.service
 ```
 
-Media directory must be owned by `www-data` for uploads to work:
+If uploads fail, fix the media directory's owner:
 ```bash
 sudo chown -R www-data:www-data /var/www/soho/media/
 ```
 
-Do not set `EMAIL_BACKEND` in the VPS `.env` — `production.py` hardcodes smtp.
-
 ### Timezone
 
-`TIME_ZONE = 'America/New_York'` with `USE_TZ = True`. Timestamps stored as UTC in the database; `timezone.localdate()` / `timezone.localtime()` return Eastern time. Always use these in views and templates rather than `datetime.date.today()`.
+`TIME_ZONE = 'America/New_York'` (Eastern). Time handling rules are in AGENTS.md.
 
 ---
 
