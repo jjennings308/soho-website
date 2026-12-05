@@ -20,7 +20,9 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Requirements:** `requirements/base.txt`, `development.txt`, `production.txt`.
 - **Static storage:** `config.staticfiles.HashedStaticFilesStorage`.
 - **Rich text:** django-ckeditor-5 (newsletter body, content blocks).
-- **Ruff:** `pyproject.toml`, line length 119, single quotes; E501 ignored (the formatter owns width) and Markdown
+- **CI:** `.github/workflows/test.yml` on pushes and pull requests to `main` and `dev`: AGENTS.md check, pip-audit,
+  ruff, migrations check, production `check --deploy`, the full suite on PostgreSQL 17, the committed-CSS check.
+- **Ruff:** 0.17.4 (pinned in `requirements/development.txt`), `pyproject.toml`, line length 119, single quotes; E501 ignored (the formatter owns width) and Markdown
   excluded.
 - **Vendored front-end files:** Alpine 3.15.8 (`static/js/alpine.min.js`), GLightbox 3.3.1
   (`static/vendor/glightbox-3.3.1/`).
@@ -48,7 +50,7 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 | Shared rule | What SoHo does | Why | Decided |
 |---|---|---|---|
 | `python-dotenv` for settings | `python-decouple` (`config()`) | Already in place; switching is churn for no gain | James, 2026-12-05 |
-| Feature branch → `main` by PR with CI | `dev` branch; `main` fast-forwards to `dev` through `scripts/release.sh` (checks, tests, Tailwind current; `--deploy` runs the server deploy over SSH, needs `SOHO_SSH=user@host`) | No CI yet. **Temporary** — ends when CI is added | James, 2026-12-05 |
+| Feature branch → `main` by PR with CI | `dev` branch; `main` fast-forwards to `dev` through `scripts/release.sh` (checks, tests, Tailwind current; `--deploy` runs the server deploy over SSH, needs `SOHO_SSH=user@host`) | No CI until S3. **Temporary** — ends after the next release of `dev` to `main` (decided by James 2026-12-05); then feature branches go to `main` by pull request and `release.sh` is only for deploying | James, 2026-12-05 |
 
 ## Known gaps
 
@@ -61,7 +63,6 @@ patterns into new code.
 - Tailwind 3 with `tailwind.config.js` (shared: v4 with `@theme`).
 - Settings named `development.py` / `production.py`, no `test.py` (shared: `dev` / `test` / `prod`).
 - Manifest storage is non-strict (`manifest_strict = False`); no test that `{% static %}` paths exist.
-- No CI (GitHub Actions), no `pip-audit`, no committed-CSS check in CI.
 - `templates/gallery/index.html` is left over from the removed `apps.gallery` (no view renders it) and still loads
   GLightbox unpinned from a CDN. **Ask James** before deleting it.
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.

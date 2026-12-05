@@ -3,6 +3,14 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S3 (James)
+
+- CI added (GitHub Actions on `main` and `dev`).
+- Production packages with known vulnerabilities upgraded: Django 6.0.3 → 6.0.11, Pillow 12.1.1 → 13.0.0,
+  sqlparse 0.5.5 → 0.6.1. Ruff pinned to 0.17.4, as in ShareBucketList.
+- The `dev` + `release.sh` branching deviation ends after the next release of `dev` to `main`; then feature
+  branches go to `main` by pull request.
+
 ## 2026-12-05 — S2 (James)
 
 - Ruff ignores E501 (as in ShareBucketList) and the whole codebase was formatted in one commit.
