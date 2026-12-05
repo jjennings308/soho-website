@@ -1,7 +1,7 @@
 # Plan: Menu Option Groups + Staff Category Editor (rev 6)
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Revision note:** Phases 1–6 are built. Rev 5 added **Phase 7**: option groups styled like printed-menu entries. Rev 6 folds in Claude Code's review of rev 5: two Sides groups get different names, group entries get their own unclamped text style and a full row at the bottom of the section, the three-way price setting is dropped for now, and the note is defined as the price shown on the right. Phase 7 **starts with a review and status report**; nothing changes until James approves. If this plan and the code or CLAUDE.md disagree, stop and flag it.
+**Revision note:** Phases 1–6 are built. Rev 5 added **Phase 7**: option groups styled like printed-menu entries. Rev 6 folds in Claude Code's review of rev 5: two Sides groups get different names, group entries get their own unclamped text style and a full row at the bottom of the section, the three-way price setting is dropped for now, and the note is defined as the price shown on the right. Phase 7 **starts with a review and status report**; nothing changes until James approves. If this plan and the code or the docs disagree, stop and flag it.
 
 ---
 
@@ -11,12 +11,12 @@
 |---|---|---|
 | D1 | Item add-ons | **Use the existing `MenuItemAddon`.** No new text field. Show the item's `is_available` add-ons as a muted line on the item card. The formatting is done in Python (a model property or helper) and shared by the card and the item modal, whose add-on data is built in `menu_tags.py`. Don't use a template filter. Prices are formatted with `menu_filters.currency`. Entering the remaining printed-menu add-ons is content work in E2. |
 | D2 | Category subtitle | **Add `MenuCategory.subtitle`** (a short CharField). Subtitle is the small-caps tagline by the heading; description is an optional body-text paragraph below it. No data migration: after deploy, James moves the tagline-style descriptions into `subtitle` through the categories CSV or the portal. |
-| D3 | Base class / names | New models inherit `TimeStampedModel` and use the menu app's ordering field name (`order`), per CLAUDE.md. |
+| D3 | Base class / names | New models inherit `TimeStampedModel` and use the menu app's ordering field name (`order`), per docs/architecture/README.md. |
 | D4 | "Imports never delete" | Keep the rule. `OptionGroup`, `OptionChoice` and `CategoryOptionGroup` get `is_active`. |
 | D5 | CSV layout | New kinds in `apps/menu/importers.py`: `option_groups`, `option_choices` (match on group + name), and `category_option_groups`, placed after `categories` in the kind order. The whole-menu sheet does **not** carry option groups. |
 | D6 | Upcharge format | **`menu_filters.currency` is the only formatter**, the same one `display_price` uses, giving "+7". `display_upcharge` returns `""` when the upcharge is null **or 0**, so a bare "+" never appears. Change the duplicate `_currency` in `menu_tags.py` to call `menu_filters.currency` so the two can't drift apart. |
 | D7 | Category rendering | **No merge.** `menu_detail.html` is the promo / single-menu landing page (`--color-promo-*`, promo cards) and stays separate. The main menu pages already render through `menu_sections.html` → `menu_category_section.html`, so Phase 4 changes **only** `menu_category_section.html`. Optional: move the duplicated disclaimer snippet into a tiny shared partial that both include. |
-| D8 | Portal category settings | Intentional scope change. Update the menu builder spec in CLAUDE.md first. |
+| D8 | Portal category settings | Intentional scope change. Update the menu builder spec in docs/architecture/README.md first. |
 | D9 | Portal styling | Portal convention for Phases 5–6: inline styles with brand CSS variables. |
 | D10 | Commits | Run the release checks, then **ask before committing**. |
 | D11 | Empty groups | Don't require a group to have choices. |
@@ -34,7 +34,7 @@
 - One phase at a time. At the end of each phase, summarize, run the release checks, and wait for James before committing or continuing.
 - Read the existing code first and reuse it: the `Kind` definitions in `importers.py`, `MenuItemAddon`, `sync_option_flags()`, `MenuCategoryAssignment`, and the existing portal pages.
 - Make surgical edits. Put validation on the model.
-- Each phase updates a **Menu option groups** section in CLAUDE.md (implementation notes in the style of the existing built features: new models, the D1/D6/D14/D15 rules, Phase 6's detach-deactivates choice, the new CSV kinds), so the next session knows these rules exist.
+- Each phase updates a **Menu option groups** section in docs/architecture/README.md (implementation notes in the style of the existing built features: new models, the D1/D6/D14/D15 rules, Phase 6's detach-deactivates choice, the new CSV kinds), so the next session knows these rules exist.
 
 ---
 
@@ -120,7 +120,7 @@ class CategoryOptionGroup(TimeStampedModel):
 
 ## Phase 5: Staff portal category settings editor
 
-- First update the CLAUDE.md menu builder spec (D8), with James's OK on the wording.
+- First update the docs/architecture/README.md menu builder spec (D8), with James's OK on the wording.
 - Build an edit screen with every category setting: name / `display_name`, subtitle, description, background image, disclaimer / `show_disclaimer`, order, and visibility. It's reached from the category list in the menu builder. Propose whether B2's "+ New category" stays as is or uses this form.
 - Access: MANAGER edits; Tier 2 is read-only.
 - Add help tips to new pages (tests require them). Styling per D9.
@@ -167,7 +167,7 @@ Then **stop and wait** for James to pick what goes ahead.
 - In `menu_category_section.html`, render active option groups as **entries in the section grid, each spanning a full row** (`md:col-span-3`), after the items and subcategory groups. They use item-like styling: bold name, the list underneath. No photo, no "View details", no modal.
 - **Own unclamped text style:** the list must not use `.t-description` (it clamps to 3 lines and would cut long sauce or dressing lists). Add a group text class in `input.css` that matches the description's look without the clamp, using theme variables only.
 - Match the item card frame only as far as the 7.0 review recommends and James approves.
-- **Group note in the price position:** the note shows on the right, where an item's price goes ("Sides | 7"). The note is now defined as **the price or a short note shown on the right**, e.g. "7" or "Prices vary". Update the portal help text for `note` (Phase 6 says "e.g. 'Choose one' or 'Prices vary'"), the staff help topic and CLAUDE.md to match.
+- **Group note in the price position:** the note shows on the right, where an item's price goes ("Sides | 7"). The note is now defined as **the price or a short note shown on the right**, e.g. "7" or "Prices vary". Update the portal help text for `note` (Phase 6 says "e.g. 'Choose one' or 'Prices vary'"), the staff help topic and docs/architecture/README.md to match.
 - **Separators:** choices with upcharges are joined with " | " ("Steak* +8 | Six shrimp* +8"). Unpriced lists (sauces, dressings) are joined with ", ".
 - Promo pages stay unchanged (D7).
 - **Done when:** Starters and Soups and Salads on dev read like the printed menu; long lists aren't cut off; groups sit in full rows at the bottom; mobile still reads cleanly; promo pages are unchanged.

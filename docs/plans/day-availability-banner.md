@@ -3,7 +3,7 @@
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`), branch `dev`
 **Decision (James, 2026-12-04):** Items limited to certain days (desserts first, via the ticked-days fix James just made) are **no longer hidden** on off days. They stay visible, slightly dimmed, with a banner saying when they're available.
 **Mockup:** https://claude.ai/artifact/4MVstsKa1kAFSUXaY6yaK9 (bar style is the chosen default)
-**How to work:** Follow CLAUDE.md. Make surgical edits. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or CLAUDE.md disagree, stop and flag it.
+**How to work:** Follow AGENTS.md and AGENTS.project.md. Make surgical edits. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or the docs disagree, stop and flag it.
 
 ---
 

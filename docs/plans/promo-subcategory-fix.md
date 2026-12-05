@@ -2,7 +2,7 @@
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`), branch `dev`
 **Decision (James, 2026-11-19):** Option (a). On the homepage, each subcategory box counts as **one** grid slot, and a box shows **all** of its items.
-**How to work:** Follow CLAUDE.md. Make surgical edits. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or CLAUDE.md disagree, stop and flag it.
+**How to work:** Follow AGENTS.md and AGENTS.project.md. Make surgical edits. Run the release checks (`python manage.py test`), then **ask before committing**. If this doc and the code or the docs disagree, stop and flag it.
 
 ---
 
