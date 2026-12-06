@@ -13,7 +13,7 @@
 <div class="sp-card" style="margin-bottom:1.5rem;">
   <h2 class="sp-section-title">Upcoming</h2>
   {% if upcoming %}
-    <table class="sp-table">
+    <table class="sp-table sp-table--stack">
       <thead>
         <tr>
           <th>Date</th>
@@ -29,17 +29,17 @@
         {% for event in upcoming %}
         <tr>
           <td style="white-space:nowrap;">{{ event.date|date:"M j, Y" }}</td>
-          <td style="font-weight:500;">{{ event.display_label }}</td>
-          <td>{{ event.type_label }}</td>
-          <td>{% if event.game_time %}{{ event.game_time|time:"g:i A" }}{% else %}&mdash;{% endif %}</td>
-          <td>
+          <td data-label="Event" style="font-weight:500;">{{ event.display_label }}</td>
+          <td data-label="Type">{{ event.type_label }}</td>
+          <td data-label="Time">{% if event.game_time %}{{ event.game_time|time:"g:i A" }}{% else %}&mdash;{% endif %}</td>
+          <td data-label="Menu">
             {% if event.limited_menu and event.home_away != 'away' %}
               <span class="sp-pill sp-pill--gold">Limited</span>
             {% else %}
               <span class="sp-pill sp-pill--green">Full</span>
             {% endif %}
           </td>
-          <td>
+          <td data-label="Status">
             {% if event.is_active %}
               <span class="sp-pill sp-pill--green">Active</span>
             {% else %}
@@ -74,7 +74,7 @@
 {% if past %}
 <div class="sp-card">
   <h2 class="sp-section-title">Recent Past (last 20)</h2>
-  <table class="sp-table">
+  <table class="sp-table sp-table--stack">
     <thead>
       <tr><th>Date</th><th>Event</th><th>Type</th><th></th></tr>
     </thead>
@@ -82,8 +82,8 @@
       {% for event in past %}
       <tr>
         <td class="sp-muted" style="white-space:nowrap;">{{ event.date|date:"M j, Y" }}</td>
-        <td class="sp-muted">{{ event.display_label }}</td>
-        <td class="sp-muted">{{ event.type_label }}</td>
+        <td data-label="Event" class="sp-muted">{{ event.display_label }}</td>
+        <td data-label="Type" class="sp-muted">{{ event.type_label }}</td>
         <td>
           {% if staff_is_manager %}
           <form method="post" action="{% url 'staff:event_delete' event.pk %}" style="display:inline;"

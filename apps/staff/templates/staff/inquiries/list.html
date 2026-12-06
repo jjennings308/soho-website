@@ -13,7 +13,7 @@
 
 <div class="sp-card">
   {% if inquiries %}
-    <table class="sp-table">
+    <table class="sp-table sp-table--stack">
       <thead>
         <tr>
           <th>Name</th>
@@ -41,7 +41,7 @@
               </div>
             {% endif %}
           </td>
-          <td>
+          <td data-label="Contact">
             <div style="font-size:0.85rem;">
               <a class="sp-link" href="mailto:{{ inq.email }}">{{ inq.email }}</a>
             </div>
@@ -50,11 +50,11 @@
             </div>
             <div class="sp-meta" style="margin-top:0.2rem;">Prefers {{ inq.get_preferred_contact_display }}</div>
           </td>
-          <td>{{ inq.get_event_type_display }}</td>
-          <td style="white-space:nowrap;">{{ inq.preferred_date|default:"—" }}</td>
-          <td>{{ inq.guest_count|default:"—" }}</td>
-          <td style="white-space:nowrap;">{{ inq.get_menu_preference_display }}</td>
-          <td>
+          <td data-label="Event">{{ inq.get_event_type_display }}</td>
+          <td data-label="Date" style="white-space:nowrap;">{{ inq.preferred_date|default:"—" }}</td>
+          <td data-label="Guests">{{ inq.guest_count|default:"—" }}</td>
+          <td data-label="Menu" style="white-space:nowrap;">{{ inq.get_menu_preference_display }}</td>
+          <td data-label="Status">
             <form method="post" action="{% url 'staff:inquiry_status' inq.pk %}">
               {% csrf_token %}
               <select class="sp-select-sm" name="status" onchange="this.form.submit()">
@@ -65,7 +65,7 @@
               </select>
             </form>
           </td>
-          <td class="sp-note" style="white-space:nowrap;">{{ inq.created_at|date:"M j" }}</td>
+          <td data-label="Received" class="sp-note" style="white-space:nowrap;">{{ inq.created_at|date:"M j" }}</td>
           <td>
             <form method="post" action="{% url 'staff:inquiry_delete' inq.pk %}"
                   onsubmit="return confirm('Delete this inquiry?')">

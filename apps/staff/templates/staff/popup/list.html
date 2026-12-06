@@ -8,7 +8,7 @@
 {% block content %}
 <div class="sp-card">
   {% if popups %}
-    <table class="sp-table">
+    <table class="sp-table sp-table--stack">
       <thead>
         <tr>
           <th>Name</th>
@@ -23,8 +23,8 @@
         {% for popup in popups %}
         <tr>
           <td style="font-weight:500;">{{ popup.title }}</td>
-          <td class="sp-text-secondary">{{ popup.heading }}</td>
-          <td>
+          <td data-label="Heading" class="sp-text-secondary">{{ popup.heading }}</td>
+          <td data-label="Colors">
             <div style="display:flex;gap:6px;align-items:center;">
               {% include "staff/components/color_swatch.html" with color=popup.bg_color title="Background" size=20 only %}
               {% include "staff/components/color_swatch.html" with color=popup.text_color title="Text" size=20 only %}
@@ -32,8 +32,8 @@
               {% include "staff/components/color_swatch.html" with color=popup.accent_color title="Accent" size=20 only %}
             </div>
           </td>
-          <td class="sp-muted">{{ popup.show_delay }}s</td>
-          <td>
+          <td data-label="Delay" class="sp-muted">{{ popup.show_delay }}s</td>
+          <td data-label="Status">
             {% if popup.is_active %}
               <span class="sp-pill sp-pill--green">Active</span>
             {% else %}
