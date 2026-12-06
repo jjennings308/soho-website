@@ -1,6 +1,8 @@
 # core/views.py
 from django.core.cache import cache
 from django.core.mail import send_mail
+from django.db import connection
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.views import View
@@ -435,3 +437,16 @@ def _alert_inquiry_emails_paused():
             recipient_list=[recipient],
             fail_silently=True,
         )
+
+
+def healthz(request):
+    """For deploy.sh's health check (plan S7): 200 "ok" once the app is up and the database answers, else 503.
+
+    Cheap on purpose: no templates, no cache, no session. Nothing in it identifies the site's data.
+    """
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+    except Exception:  # noqa: BLE001 - any database failure means "not healthy"
+        return HttpResponse('database unavailable', status=503, content_type='text/plain')
+    return HttpResponse('ok', content_type='text/plain')

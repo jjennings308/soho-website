@@ -16,4 +16,5 @@ urlpatterns = [
     path('terms/', views.terms, name='terms'),
     path('accessibility/', views.accessibility, name='accessibility'),
     path('reviews/', views.reviews, name='reviews'),
+    path('healthz/', views.healthz, name='healthz'),
 ]

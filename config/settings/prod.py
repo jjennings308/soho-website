@@ -53,6 +53,9 @@ SECURE_HSTS_PRELOAD = True
 # Email
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER', default='noreply@sohopittsburgh.com')
+# Error and job emails come from SERVER_EMAIL; Django's default (root@localhost) is not an address the SMTP provider
+# lets us send as, so they use the same sender as everything else (plan S7, 2026-12-06).
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_HOST = config('EMAIL_HOST')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
@@ -69,8 +72,16 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'config.staticfiles.HashedStaticFilesStorage'},
 }
 
-# Logging — errors go to logs/django_errors.log; server errors (500s) are
-# also emailed to ADMINS (set ADMIN_EMAIL in .env).
+# The error-email flood guard counts in its own small file cache (apps/core/alerts.py): shared by both Gunicorn
+# workers, and still there when the database, which holds the default cache, is what's failing.
+CACHES['alerts'] = {
+    'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+    'LOCATION': '/tmp/soho-alerts',
+}
+
+# Logging — errors go to logs/django_errors.log; server errors are also emailed to ADMINS (set ADMIN_EMAIL in .env)
+# through apps.core.alerts.AlertEmailHandler: no POST data, cookies, headers or local variables, and one email per
+# distinct error per hour (plan S7; replaced Django's AdminEmailHandler).
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -86,7 +97,7 @@ LOGGING = {
         },
         'mail_admins': {
             'level': 'ERROR',
-            'class': 'django.utils.log.AdminEmailHandler',
+            'class': 'apps.core.alerts.AlertEmailHandler',
         },
     },
     'loggers': {
