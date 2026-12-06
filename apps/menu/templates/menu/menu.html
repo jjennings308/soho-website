@@ -7,8 +7,7 @@
 {% block content %}
 
 {# ── Tab bar ── #}
-<div class="menu-tab-bar flex justify-center gap-4 py-4 sticky top-0 z-10"
-     style="background-color: var(--color-bg-primary);">
+<div class="menu-tab-bar flex justify-center gap-4 py-4 sticky top-0 z-10 surface-page">
   <a href="?type=food"
      class="menu-tab {% if active_type == 'food' %}menu-tab--active{% endif %}">Food</a>
   <a href="?type=drinks"
@@ -19,8 +18,7 @@
 
 {# ── Event mode notice ── #}
 {% if event_mode %}
-<div class="menu-game-day-notice text-center py-3 px-6"
-     style="background-color: var(--color-bg-accent); color: var(--color-text-accent);">
+<div class="menu-game-day-notice text-center py-3 px-6 event-day-notice">
   <strong>Event Menu</strong> — We're serving a limited selection today.
   Full menu returns after the event.
 </div>
@@ -31,8 +29,7 @@
   {% if food_menu %}
     {% include "menu/partials/menu_sections.html" with menu=food_menu section_offset=0 %}
   {% else %}
-    <section class="menu-category-section py-12 px-12 text-center"
-             style="background-color: var(--color-bg-primary); color: var(--color-text-primary);">
+    <section class="menu-category-section py-12 px-12 text-center menu-section-primary">
       <p class="opacity-60">Food menu coming soon.</p>
     </section>
   {% endif %}
@@ -45,8 +42,7 @@
       {% include "menu/partials/menu_sections.html" with menu=drink_menu section_offset=food_count %}
     {% endwith %}
   {% else %}
-    <section class="menu-category-section py-12 px-12 text-center"
-             style="background-color: var(--color-bg-secondary); color: var(--color-text-secondary);">
+    <section class="menu-category-section py-12 px-12 text-center menu-section-secondary">
       <p class="opacity-60">Drinks menu coming soon.</p>
     </section>
   {% endif %}

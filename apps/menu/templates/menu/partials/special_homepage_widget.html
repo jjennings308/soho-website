@@ -11,29 +11,21 @@
 {% endcomment %}
 
 {% if menu %}
-<section class="py-12 px-4"
-         style="
-           --color-promo-primary: var(--color-text-heading);
-           --color-promo-accent:  var(--color-text-accent);
-           --color-promo-text:    var(--color-text-primary);
-           --color-promo-bg:      var(--color-bg-secondary);
-           background-color: var(--color-white);
-           color: var(--color-text-primary);
-         ">
+<section class="py-12 px-4 specials-widget">
   <div class="max-w-6xl mx-auto">
 
     <p class="text-eyebrow text-center mb-2">On The Menu This Week</p>
 
     <div class="flex items-center gap-6 mb-2">
-      <div style="flex:1;height:1px;background:var(--color-gold-deep);"></div>
-      <h2 class="text-2xl font-bold shrink-0" style="color:var(--color-text-heading);">
+      <div class="rule-gold"></div>
+      <h2 class="text-2xl font-bold shrink-0 heading-tone">
         Weekly Specials
       </h2>
-      <div style="flex:1;height:1px;background:var(--color-gold-deep);"></div>
+      <div class="rule-gold"></div>
     </div>
 
     {% if menu.valid_from %}
-      <p class="t-description text-center mb-6" style="color:var(--color-text-accent);">
+      <p class="t-description text-center mb-6 text-accent-tone">
         {{ menu.valid_from|date:"N j, Y" }}
       </p>
     {% endif %}
@@ -44,8 +36,7 @@
         {% if assignments %}
 
           {% if category.display_name %}
-            <h3 class="text-base font-semibold uppercase tracking-widest mt-6 mb-3 text-center"
-                style="color:var(--color-text-accent);">
+            <h3 class="text-base font-semibold uppercase tracking-widest mt-6 mb-3 text-center text-accent-tone">
               {{ category.display_name }}
             </h3>
           {% endif %}

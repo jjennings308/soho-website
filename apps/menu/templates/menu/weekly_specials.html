@@ -6,9 +6,7 @@
 {% block content %}
 
 {# ── Page header ── #}
-<section class="py-8 px-6 text-center"
-         style="background-color: var(--color-bg-primary);
-                padding-top: calc(64px + 1.5rem);">
+<section class="py-8 px-6 text-center specials-page">
   <p class="text-eyebrow mb-2">Fresh From Our Kitchen</p>
   <h1 class="mb-2">This Week's Specials</h1>
   {% if menu %}
@@ -27,9 +25,7 @@
 {% if menu %}
   {% include "menu/partials/menu_sections.html" with menu=menu section_offset=0 %}
 {% else %}
-  <section class="menu-category-section py-16 px-12 text-center"
-           style="background-color: var(--color-bg-primary);
-                  color: var(--color-text-primary);">
+  <section class="menu-category-section py-16 px-12 text-center menu-section-primary">
     <h2 class="mb-4">Check Back Soon</h2>
     <p class="t-description max-w-md mx-auto">
       We update our specials weekly — something new is always on the way.

@@ -8,19 +8,16 @@
 
 {# ── Preview banner — only shown when event mode is not currently active ── #}
 {% if is_preview %}
-<div class="text-center py-4 px-6"
-     style="background-color: var(--color-bg-accent); color: var(--color-text-accent);">
+<div class="text-center py-4 px-6 event-day-notice">
   <strong>Event Menu Preview</strong> — This is our limited menu served during select events.
-  <a href="{% url 'events:calendar' %}"
-     style="color: var(--color-text-accent); text-decoration: underline; margin-left: 0.5rem;">
+  <a class="event-day-notice__link" href="{% url 'events:calendar' %}">
     Check our events calendar →
   </a>
 </div>
 {% endif %}
 
 {# ── Tab bar ── #}
-<div class="menu-tab-bar flex justify-center gap-4 py-4 sticky top-0 z-10"
-     style="background-color: var(--color-bg-primary);">
+<div class="menu-tab-bar flex justify-center gap-4 py-4 sticky top-0 z-10 surface-page">
   <a href="?type=food"
      class="menu-tab {% if active_type == 'food' %}menu-tab--active{% endif %}">Food</a>
   <a href="?type=drinks"
@@ -34,8 +31,7 @@
   {% if food_menu %}
     {% include "menu/partials/menu_sections.html" with menu=food_menu section_offset=0 %}
   {% else %}
-    <section class="menu-category-section py-12 px-12 text-center"
-             style="background-color: var(--color-bg-primary); color: var(--color-text-primary);">
+    <section class="menu-category-section py-12 px-12 text-center menu-section-primary">
       <p class="opacity-60">Event food menu not yet configured.</p>
     </section>
   {% endif %}
@@ -48,8 +44,7 @@
       {% include "menu/partials/menu_sections.html" with menu=drink_menu section_offset=food_count %}
     {% endwith %}
   {% else %}
-    <section class="menu-category-section py-12 px-12 text-center"
-             style="background-color: var(--color-bg-secondary); color: var(--color-text-secondary);">
+    <section class="menu-category-section py-12 px-12 text-center menu-section-secondary">
       <p class="opacity-60">Event drinks menu not yet configured.</p>
     </section>
   {% endif %}

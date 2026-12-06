@@ -14,14 +14,7 @@
 
 {% with colors=menu.resolve_colors off_item=assignment.menu_item %}
 <div
-  class="flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off{% endif %}"
-  style="
-    --color-promo-primary: {{ colors.primary }};
-    --color-promo-accent:  {{ colors.accent }};
-    --color-promo-text:    {{ colors.text }};
-    --color-promo-bg:      {{ colors.bg }};
-    background-color: color-mix(in srgb, var(--color-bg-secondary) 90%, transparent);
-    color: var(--color-text-secondary); "
+  class="flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off{% endif %} promo-home-card"{% include "menu/components/promo_colors.html" with colors=colors only %}
   >
 
   {% if not menu.is_available_today %}
@@ -31,8 +24,7 @@
   {% endif %}
 
   {# ── Menu title ── #}
-  <p class="text-xs font-semibold uppercase tracking-widest opacity-75"
-     style="color: var(--color-text-accent);">
+  <p class="text-xs font-semibold uppercase tracking-widest opacity-75 text-accent-tone">
     {{ menu.display_name|default:menu.title }}
   </p>
 
@@ -58,19 +50,16 @@
 
       {# ── Subcategory + item name ── #}
       {% if assignment.subcategory %}
-        <p class="text-xs font-semibold tracking-wide"
-           style="color: var(--color-promo-accent);">
+        <p class="text-xs font-semibold tracking-wide promo-subheading">
           {{ assignment.subcategory.display_name|default:assignment.subcategory.name }}
         </p>
       {% endif %}
-      <h3 class="text-lg font-bold leading-tight"
-          style="color: var(--color-steeler-black);">
+      <h3 class="text-lg font-bold leading-tight text-steeler-black">
         {{ item.name }}
       </h3>
 
       {# ── Price ── #}
-      <p class="font-semibold text-sm"
-         style="color: var(--color-text-accent);">
+      <p class="font-semibold text-sm text-accent-tone">
         {{ assignment.display_price }}
       </p>
 
@@ -86,8 +75,7 @@
 
   {# ── Link to promo on homepage or promo if not declared ── #}
   <a href="{% if anchor %}#{{ anchor }}{% else %}{% url 'menu:menu_detail' menu.slug %}{% endif %}"
-    class="mt-1 text-xs font-semibold uppercase tracking-wide hover:underline"
-    style="color: var(--color-steeler-black);">
+    class="mt-1 text-xs font-semibold uppercase tracking-wide hover:underline text-steeler-black">
     View Menu →
   </a>
 </div>

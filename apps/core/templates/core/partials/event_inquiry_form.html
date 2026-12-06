@@ -1,8 +1,8 @@
 {% if success %}
   <div style="text-align:center;padding:2rem 0;">
     <div style="font-size:2rem;margin-bottom:1rem;">&#10003;</div>
-    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;color:var(--color-gold-primary);">We got it!</h3>
-    <p style="color:var(--color-text-secondary);line-height:1.6;">
+    <h3 class="inquiry-title">We got it!</h3>
+    <p class="inquiry-intro">
       Thanks, {{ inquiry.name }}. We'll be in touch via {{ inquiry.get_preferred_contact_display|lower }} soon.
       {% if confirmation_sent %}<br>A confirmation has been sent to {{ inquiry.email }}.{% endif %}
     </p>
@@ -25,34 +25,33 @@
     {% csrf_token %}
     {% include 'core/partials/_honeypot.html' %}
 
-    {% if errors.form %}<div style="font-size:0.85rem;color:var(--color-accent-red);margin-bottom:0.75rem;">{{ errors.form }}</div>{% endif %}
+    {% if errors.form %}<div class="inquiry-error">{{ errors.form }}</div>{% endif %}
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Name *</label>
+        <label class="form-label">Name *</label>
         <input type="text" name="name" value="{{ data.name|default:'' }}" required
-               style="width:100%;padding:0.5rem 0.75rem;border:1px solid {% if errors.name %}var(--color-accent-red){% else %}var(--color-footer-divider){% endif %};border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
-        {% if errors.name %}<div style="font-size:0.75rem;color:var(--color-accent-red);margin-top:0.25rem;">{{ errors.name }}</div>{% endif %}
+               class="inquiry-input{% if errors.name %} is-invalid{% endif %}">
+        {% if errors.name %}<div class="inquiry-field-error">{{ errors.name }}</div>{% endif %}
       </div>
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Phone *</label>
+        <label class="form-label">Phone *</label>
         <input type="tel" name="phone" value="{{ data.phone|default:'' }}" required
-               style="width:100%;padding:0.5rem 0.75rem;border:1px solid {% if errors.phone %}var(--color-accent-red){% else %}var(--color-footer-divider){% endif %};border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
-        {% if errors.phone %}<div style="font-size:0.75rem;color:var(--color-accent-red);margin-top:0.25rem;">{{ errors.phone }}</div>{% endif %}
+               class="inquiry-input{% if errors.phone %} is-invalid{% endif %}">
+        {% if errors.phone %}<div class="inquiry-field-error">{{ errors.phone }}</div>{% endif %}
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Email *</label>
+        <label class="form-label">Email *</label>
         <input type="email" name="email" value="{{ data.email|default:'' }}" required
-               style="width:100%;padding:0.5rem 0.75rem;border:1px solid {% if errors.email %}var(--color-accent-red){% else %}var(--color-footer-divider){% endif %};border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
-        {% if errors.email %}<div style="font-size:0.75rem;color:var(--color-accent-red);margin-top:0.25rem;">{{ errors.email }}</div>{% endif %}
+               class="inquiry-input{% if errors.email %} is-invalid{% endif %}">
+        {% if errors.email %}<div class="inquiry-field-error">{{ errors.email }}</div>{% endif %}
       </div>
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Preferred Contact</label>
-        <select name="preferred_contact"
-                style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
+        <label class="form-label">Preferred Contact</label>
+        <select class="inquiry-input" name="preferred_contact">
           <option value="email" {% if data.preferred_contact == 'email' or not data.preferred_contact %}selected{% endif %}>Email</option>
           <option value="phone" {% if data.preferred_contact == 'phone' %}selected{% endif %}>Phone</option>
         </select>
@@ -61,9 +60,8 @@
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Event Type</label>
-        <select name="event_type"
-                style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
+        <label class="form-label">Event Type</label>
+        <select class="inquiry-input" name="event_type">
           <option value="private_party" {% if data.event_type == 'private_party' or not data.event_type %}selected{% endif %}>Private Party</option>
           <option value="corporate" {% if data.event_type == 'corporate' %}selected{% endif %}>Corporate Event</option>
           <option value="birthday" {% if data.event_type == 'birthday' %}selected{% endif %}>Birthday</option>
@@ -71,24 +69,23 @@
         </select>
       </div>
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Estimated Guests</label>
+        <label class="form-label">Estimated Guests</label>
         <input type="number" name="guest_count" value="{{ data.guest_count|default:'' }}" min="1"
-               style="width:100%;padding:0.5rem 0.75rem;border:1px solid {% if errors.guest_count %}var(--color-accent-red){% else %}var(--color-footer-divider){% endif %};border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;" placeholder="e.g. 30">
-        {% if errors.guest_count %}<div style="font-size:0.75rem;color:var(--color-accent-red);margin-top:0.25rem;">{{ errors.guest_count }}</div>{% endif %}
+               class="inquiry-input{% if errors.guest_count %} is-invalid{% endif %}" placeholder="e.g. 30">
+        {% if errors.guest_count %}<div class="inquiry-field-error">{{ errors.guest_count }}</div>{% endif %}
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Preferred Date</label>
+        <label class="form-label">Preferred Date</label>
         <input type="date" name="preferred_date" value="{{ data.preferred_date|default:'' }}"
-               style="width:100%;padding:0.5rem 0.75rem;border:1px solid {% if errors.preferred_date %}var(--color-accent-red){% else %}var(--color-footer-divider){% endif %};border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
-        {% if errors.preferred_date %}<div style="font-size:0.75rem;color:var(--color-accent-red);margin-top:0.25rem;">{{ errors.preferred_date }}</div>{% endif %}
+               class="inquiry-input{% if errors.preferred_date %} is-invalid{% endif %}">
+        {% if errors.preferred_date %}<div class="inquiry-field-error">{{ errors.preferred_date }}</div>{% endif %}
       </div>
       <div>
-        <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Menu Preference</label>
-        <select name="menu_preference"
-                style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;">
+        <label class="form-label">Menu Preference</label>
+        <select class="inquiry-input" name="menu_preference">
           <option value="not_sure" {% if data.menu_preference == 'not_sure' or not data.menu_preference %}selected{% endif %}>Not Sure / Flexible</option>
           <option value="full" {% if data.menu_preference == 'full' %}selected{% endif %}>Full Menu</option>
           <option value="limited" {% if data.menu_preference == 'limited' %}selected{% endif %}>Limited Menu</option>
@@ -97,14 +94,12 @@
     </div>
 
     <div style="margin-bottom:1rem;">
-      <label style="display:block;font-size:0.78rem;font-weight:500;margin-bottom:0.3rem;color:var(--color-text-secondary);">Additional Details</label>
-      <textarea name="message" rows="3"
-                style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;resize:vertical;"
+      <label class="form-label">Additional Details</label>
+      <textarea class="inquiry-input" style="resize:vertical;" name="message" rows="3"
                 placeholder="Any special requests, timing details, etc.">{{ data.message|default:'' }}</textarea>
     </div>
 
-    <button type="submit" :disabled="loading"
-            style="width:100%;padding:0.65rem;background:var(--color-bg-accent);color:var(--color-white);border:none;border-radius:4px;font-size:0.95rem;font-weight:600;cursor:pointer;opacity:1;transition:opacity 0.15s;"
+    <button class="inquiry-submit" type="submit" :disabled="loading"
             :style="loading ? 'opacity:0.6' : ''">
       <span x-show="!loading">Send Inquiry</span>
       <span x-show="loading">Sending&hellip;</span>

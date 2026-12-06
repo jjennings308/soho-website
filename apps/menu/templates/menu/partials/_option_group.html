@@ -13,7 +13,7 @@
 {#   on → " | " with upcharges; off → ", ".                     #}
 {# ============================================================ #}
 <div class="menu-option-group md:col-span-3">
-  <div class="p-4" style="color: var(--color-text-{{ color_key }});">
+  <div class="p-4 text-tone-{{ color_key }}">
     <div class="flex justify-between items-start gap-2 mb-1">
       <h4 class="card__title">{{ group.name }}</h4>
       {% if group.note %}<span class="menu-item__price shrink-0">{{ group.note }}</span>{% endif %}

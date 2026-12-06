@@ -78,7 +78,7 @@ def events_calendar(request):
         key = (event.event_type, event.home_away)
         if key not in seen_legend:
             seen_legend.add(key)
-            legend_items.append({'label': event.type_label, 'color': event.color})
+            legend_items.append({'label': event.type_label, 'type_key': event.type_key})
 
     has_limited_menu = any(e.limited_menu and e.home_away != 'away' for e in events_qs)
 

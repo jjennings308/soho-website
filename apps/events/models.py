@@ -180,19 +180,14 @@ class EventDay(models.Model):
         activation_dt = timezone.make_aware(activation_dt)
         return now >= activation_dt
 
-    TYPE_COLORS = {
-        'game': '#c9972a',
-        'game_away': '#5b8db8',
-        'private_party': '#7c3aed',
-        'live_music': '#0d9488',
-        'holiday': '#dc2626',
-        'other': '#6b7280',
-    }
+    # Each key has a colour token, --color-event-<key>, in static/src/input.css (S6b moved the hex values there).
+    TYPE_KEYS = ('game', 'game_away', 'private_party', 'live_music', 'holiday', 'other')
 
     @property
-    def color(self):
+    def type_key(self):
+        """The calendar's colour key for this event: its type, with away games apart."""
         key = 'game_away' if (self.event_type == 'game' and self.home_away == 'away') else self.event_type
-        return self.TYPE_COLORS.get(key, '#6b7280')
+        return key if key in self.TYPE_KEYS else 'other'
 
     # ── Class methods ─────────────────────────────────────────────────────────
 
