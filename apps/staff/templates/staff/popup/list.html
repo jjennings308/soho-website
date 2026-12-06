@@ -49,10 +49,9 @@
                 </button>
               </form>
               <a href="{% url 'staff:popup_edit' popup.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a>
-              <form method="post" action="{% url 'staff:popup_delete' popup.pk %}"
-                    onsubmit="return confirm('Delete {{ popup.title }}?')">
+              <form method="post" action="{% url 'staff:popup_delete' popup.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+                {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete "|add:popup.title|add:"?" only %}
               </form>
             </div>
           </td>

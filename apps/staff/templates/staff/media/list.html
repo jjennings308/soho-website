@@ -5,10 +5,7 @@
 {% block topbar_actions %}
   <form method="post" action="{% url 'staff:media_import' %}" style="display:inline;">
     {% csrf_token %}
-    <button type="submit" class="sp-btn sp-btn--outline"
-            onclick="return confirm('Scan media/gallery/ on disk and import any new image files?')">
-      Import from Disk
-    </button>
+    {% include "staff/partials/_confirm_button.html" with label="Import from Disk" question="Import any new image files from media/gallery/?" button_class="sp-btn sp-btn--outline" yes="Import" only %}
   </form>
   <a href="{% url 'staff:media_upload' %}" class="sp-btn sp-btn--primary">+ Upload</a>
 {% endblock %}
@@ -96,11 +93,10 @@
         </button>
       </form>
 
-      <form method="post" action="{% url 'staff:media_delete' item.pk %}"
-            onsubmit="return confirm('Delete \'{{ item.name|escapejs }}\'? This cannot be undone.')">
+      <form method="post" action="{% url 'staff:media_delete' item.pk %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">✕</button>
+        {% include "staff/partials/_confirm_button.html" with label="✕" question="Delete?" only %}
       </form>
     </div>
 

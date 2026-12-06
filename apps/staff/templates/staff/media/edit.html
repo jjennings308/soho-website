@@ -52,12 +52,10 @@
     </form>
 
     {# Delete #}
-    <form method="post" action="{% url 'staff:media_delete' item.pk %}"
-          onsubmit="return confirm('Delete \'{{ item.name|escapejs }}\'? This cannot be undone.')"
-          style="margin-top:0.5rem;">
+    <form method="post" action="{% url 'staff:media_delete' item.pk %}" style="margin-top:0.5rem;">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ back_url }}">
-      <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm" style="width:100%;">Delete</button>
+      {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete "|add:item.name|add:"? This can’t be undone." block=True only %}
     </form>
   </div>
 

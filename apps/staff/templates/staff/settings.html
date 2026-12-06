@@ -99,10 +99,9 @@
             <td>
               <div style="display:flex;gap:0.5rem;">
                 <a href="{% url 'staff:color_scheme_edit' scheme.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a>
-                <form method="post" action="{% url 'staff:color_scheme_delete' scheme.pk %}"
-                      onsubmit="return confirm('Delete {{ scheme.name }}?')">
+                <form method="post" action="{% url 'staff:color_scheme_delete' scheme.pk %}">
                   {% csrf_token %}
-                  <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+                  {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete "|add:scheme.name|add:"?" only %}
                 </form>
               </div>
             </td>

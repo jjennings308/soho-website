@@ -42,10 +42,9 @@
               {% if nl.is_draft %}Review{% else %}View{% endif %}
             </a>
             {% if nl.is_draft %}
-              <form method="post" action="{% url 'staff:newsletter_delete' nl.pk %}" style="display:inline;"
-                    onsubmit="return confirm('Delete this draft?')">
+              <form method="post" action="{% url 'staff:newsletter_delete' nl.pk %}" style="display:inline;">
                 {% csrf_token %}
-                <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+                {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete this draft?" only %}
               </form>
             {% endif %}
           </td>
