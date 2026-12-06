@@ -31,6 +31,12 @@
   --color-event-holiday: #dc2626;
   --color-event-other: #6b7280;
 
+  /* Social icons: each platform's own brand colour (header and footer, partials/_nav_social.html) */
+  --color-social-facebook: #0866ff;
+  --color-social-instagram: #e4405f;
+  --color-social-x: #000000;
+  --color-social-yelp: #ff1a1a;
+
   --color-primary-50: #fef2f2;
   --color-primary-100: #fee2e2;
   --color-primary-200: #fecaca;
@@ -571,13 +577,24 @@
     min-width: 2.75rem;
     min-height: 2.75rem; /* 44px touch target around a 24px icon */
     color: var(--color-footer-subtle);
-    transition: color 0.2s;
+    transition: opacity 0.2s, transform 0.2s;
   }
-  & a:hover {
-    color: var(--color-gold-primary);
+  & a[data-social='facebook'] {
+    color: var(--color-social-facebook);
   }
+  & a[data-social='instagram'] {
+    color: var(--color-social-instagram);
+  }
+  & a[data-social='x'] {
+    color: var(--color-social-x);
+  }
+  & a[data-social='yelp'] {
+    color: var(--color-social-yelp);
+  }
+  & a:hover,
   & a:focus-visible {
-    color: var(--color-gold-primary);
+    opacity: 0.8;
+    transform: translateY(-1px);
   }
   & svg {
     width: 1.5rem;

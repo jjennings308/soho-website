@@ -530,6 +530,8 @@ Decisions (James, 2026-12-03):
   `SiteSettings` / typed text until a later step moves them to `{% get_social_channels %}`; then the
   `SiteSettings` social fields go. The header and footer icons share `partials/_nav_social.html` (`extra_class`
   `site-nav__social--desktop|--mobile|--footer`), so that step changes one partial.
+  Each icon is in its platform's brand colour (`data-social` on the link → `--color-social-*` tokens in
+  `input.css`; hover dims it slightly) — decided by James 2026-12-06.
 - `seed_social` uses `get_or_create` (not update): re-running never overwrites admin edits.
 - `QuickLink.url` accepts `/path`, `http(s)://…` or `#` (a placeholder for a page that doesn't exist yet).
 - Concept pages follow the site's real (light) theme; concept C's palette lives as `.soc-c-page` custom
