@@ -119,6 +119,7 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
-- **No staging site** (decided by James 2026-12-05 to close): planned in `docs/plans/staging.md`.
+- **No staging site** (decided by James 2026-12-05 to close): on hold until production moves to sohopittsburgh.com on
+  the same VPS; today's soho.tazcomputer.com install then becomes staging (`docs/plans/staging.md`).
 - **20 known layer exceptions** (see Dependency layers): removed by `docs/plans/layers.md`.
 - `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); it splits in layers plan step 2.
