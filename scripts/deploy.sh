@@ -6,20 +6,29 @@
 #     /var/www/soho/scripts/deploy.sh            # deploy if origin/main has new commits
 #     /var/www/soho/scripts/deploy.sh --force    # re-run every step even if up to date
 #
-# Steps: pull (fast-forward only) → pip install if requirements changed →
-# Django deploy checks → migrate → createcachetable → collectstatic →
-# restart soho.service → health check. Every deploy is logged to
+# Steps: lock → refuse a dirty checkout → pull (fast-forward only) → pip install
+# if requirements changed → Django deploy checks → pg_dump + migrate when
+# migrations are pending → createcachetable → collectstatic → restart
+# soho.service → health check (Gunicorn directly, then through nginx) → prune
+# hashed static files older than a week. Every deploy is logged to
 # logs/deploy.log.
 #
 # Rollback is deliberately manual (the failure message prints the exact
 # commands), because migrations that already ran may need reversing by hand.
+# The pre-migration dumps are in backups/pre-migrate/ (newest 10 kept).
 #
 # Environment overrides:
-#     SOHO_HEALTH_URL   URL that must return 2xx/3xx after restart. Defaults to
-#                       gunicorn directly (http://127.0.0.1:8000/), bypassing nginx
-#                       and its staff-preview basic auth, which would return 401.
-#     SOHO_HEALTH_HOST  Host header sent with the health check; must be in
-#                       ALLOWED_HOSTS (default soho.tazcomputer.com)
+#     SOHO_HEALTH_URL    Gunicorn's address for the direct check (default
+#                        http://127.0.0.1:8000).
+#     SOHO_HEALTH_HOST   The site's host name: the Host header for the direct
+#                        check and the name nginx is asked for (default
+#                        soho.tazcomputer.com; must be in ALLOWED_HOSTS).
+#     SOHO_HEALTH_NETRC  The nginx basic-auth login for the check through nginx
+#                        (default /etc/soho/healthcheck.netrc, readable by root
+#                        only), one line:
+#                            machine soho.tazcomputer.com login USER password PASS
+#                        Without it the check through nginx is skipped, with a
+#                        warning.
 
 set -Eeuo pipefail  # -E: the ERR trap also fires inside helper functions
 
@@ -30,8 +39,13 @@ BRANCH=main
 PYTHON="$APP_DIR/.venv/bin/python"
 PIP="$APP_DIR/.venv/bin/pip"
 REQUIREMENTS=requirements/production.txt
-HEALTH_URL="${SOHO_HEALTH_URL:-http://127.0.0.1:8000/}"
+HEALTH_URL="${SOHO_HEALTH_URL:-http://127.0.0.1:8000}"
+HEALTH_URL="${HEALTH_URL%/}"
 HEALTH_HOST="${SOHO_HEALTH_HOST:-soho.tazcomputer.com}"
+HEALTH_NETRC="${SOHO_HEALTH_NETRC:-/etc/soho/healthcheck.netrc}"
+DB_BACKUP_DIR="$APP_DIR/backups/pre-migrate"
+DB_BACKUPS_KEPT=10
+DB_BACKUP=""
 LOG_FILE="$APP_DIR/logs/deploy.log"
 LOCK_FILE=/tmp/soho-deploy.lock
 
@@ -42,6 +56,44 @@ as_app() { sudo -u "$APP_USER" "$@"; }
 manage() { as_app "$PYTHON" manage.py "$@"; }
 step()   { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die()    { printf '\n\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
+warn()   { printf '\033[33m! %s\033[0m\n' "$*" >&2; }
+
+# Dump the database before migrating (AGENTS.md: the deploy takes a pg_dump before migrate). Runs as the app user,
+# reading the connection from .env there, so the password is never on a command line or in this script's output.
+backup_db() {
+    DB_BACKUP="$DB_BACKUP_DIR/$(date '+%Y%m%d-%H%M%S')-${PREV_COMMIT:0:7}.dump"
+    as_app bash -s "$APP_DIR" "$DB_BACKUP" <<'DUMP'
+set -euo pipefail
+cd "$1"
+envval() { local v; v=$(grep -m1 "^$1=" .env | cut -d= -f2- | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/' || true); echo "${v:-$2}"; }
+umask 077
+mkdir -p "$(dirname "$2")"
+PGPASSWORD="$(envval DB_PASSWORD '')" pg_dump -Fc -f "$2.partial" -h "$(envval DB_HOST localhost)" \
+    -p "$(envval DB_PORT 5432)" -U "$(envval DB_USER soho_user)" "$(envval DB_NAME soho_db)"
+mv "$2.partial" "$2"
+DUMP
+    echo "Saved $DB_BACKUP ($(as_app du -h "$DB_BACKUP" | cut -f1))"
+    # Keep the newest few; older ones are covered by the nightly off-server backup.
+    as_app find "$DB_BACKUP_DIR" -maxdepth 1 -name '*.dump' -printf '%f\n' | sort -r \
+        | tail -n +$((DB_BACKUPS_KEPT + 1)) | while read -r old; do as_app rm -f "$DB_BACKUP_DIR/$old"; done
+}
+
+# check NAME URL [curl args…]: 2xx/3xx within a few tries, else print what came back and fail.
+check() {
+    local name=$1 url=$2 code=""
+    shift 2
+    for _ in 1 2 3 4 5; do
+        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" "$url" || true)
+        [[ $code =~ ^[23] ]] && break
+        sleep 2
+    done
+    if [[ $code =~ ^[23] ]]; then
+        printf '  %-12s HTTP %s\n' "$name" "$code"
+    else
+        printf '  %-12s HTTP %s\n' "$name" "${code:-no response}" >&2
+        return 1
+    fi
+}
 
 log_result() {
     local status=$1
@@ -76,6 +128,15 @@ To roll back the code:
 If migrations ran in this deploy, reverse them first (while still on the new
 code) with:  sudo -u $APP_USER $PYTHON manage.py migrate <app> <previous_migration>
 EOF
+        if [[ -n $DB_BACKUP ]]; then
+            cat >&2 <<EOF
+
+The database as it was before this deploy's migrations is in:
+    $DB_BACKUP
+Restore it only if reversing the migrations isn't enough (take a fresh pg_dump first):
+    sudo -u $APP_USER pg_restore --clean --if-exists --no-owner -d <DB_NAME from .env> $DB_BACKUP
+EOF
+        fi
     fi
 }
 
@@ -145,7 +206,16 @@ $dirty"
     manage check --deploy --fail-level ERROR
 
     step "Applying migrations"
-    manage migrate --noinput
+    if manage migrate --check >/dev/null 2>&1; then
+        echo "No migrations to apply."
+    else
+        echo "Pending:"
+        manage showmigrations --plan | grep '^\[ \]' || true
+        step "Backing up the database before migrating"
+        backup_db
+        step "Migrating"
+        manage migrate --noinput
+    fi
 
     step "Ensuring cache table exists"
     manage createcachetable
@@ -159,20 +229,34 @@ $dirty"
     systemctl is-active --quiet "$SERVICE" \
         || { sudo systemctl status "$SERVICE" --no-pager -n 20 || true; false; }
 
-    step "Health check: $HEALTH_URL (Host: $HEALTH_HOST)"
-    local code=""
-    for _ in 1 2 3 4 5; do
-        # X-Forwarded-Proto mimics nginx so Django treats the request as https.
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
-            -H "Host: $HEALTH_HOST" -H "X-Forwarded-Proto: https" "$HEALTH_URL" || true)
-        [[ $code =~ ^[23] ]] && break
-        sleep 2
-    done
-    [[ $code =~ ^[23] ]] || { echo "Health check returned HTTP ${code:-no response}" >&2; false; }
-    echo "HTTP $code"
+    step "Health check: Gunicorn directly ($HEALTH_URL)"
+    # X-Forwarded-Proto mimics nginx so Django treats the request as https.
+    local direct=(-H "Host: $HEALTH_HOST" -H "X-Forwarded-Proto: https")
+    check "home page" "$HEALTH_URL/" "${direct[@]}"
+    check "/healthz/" "$HEALTH_URL/healthz/" "${direct[@]}"
+
+    step "Health check: through nginx (https://$HEALTH_HOST)"
+    if sudo test -r "$HEALTH_NETRC"; then
+        # Ask this server's nginx for the site by name, with the basic-auth login (read by root, never printed).
+        local site="https://$HEALTH_HOST" home stylesheet
+        nginx_check() { sudo bash -c "$(declare -f check); check \"\$@\"" _ "$@" \
+                            --resolve "$HEALTH_HOST:443:127.0.0.1" --netrc-file "$HEALTH_NETRC"; }
+        home=$(sudo curl -s --max-time 10 --resolve "$HEALTH_HOST:443:127.0.0.1" --netrc-file "$HEALTH_NETRC" \
+            "$site/" || true)
+        stylesheet=$(grep -oE '/static/dist/output\.[0-9a-f]{12}\.css' <<<"$home" | head -1 || true)
+        nginx_check "home page" "$site/"
+        [[ -n $stylesheet ]] || { echo "  stylesheet   not linked from the home page" >&2; false; }
+        nginx_check "stylesheet" "$site$stylesheet"
+        nginx_check "/healthz/" "$site/healthz/"
+    else
+        warn "Skipped: no $HEALTH_NETRC (see the top of this script). The direct check above passed."
+    fi
 
     trap - ERR
     log_result OK
+
+    step "Pruning hashed static files older than a week"
+    manage prune_static --days 7 || warn "Pruning failed; the deploy itself succeeded."
     printf '\n\033[32m✓ Deployed %s\033[0m (%s)\n' \
         "$(as_app git --no-pager log -1 --format='%h %s')" "$(cat VERSION)"
 }
