@@ -6,7 +6,7 @@
   {% for row in group_rows %}
   <div class="ip-option" x-data="{ confirming: false }">
     <p style="font-size:0.9rem;">
-      <a href="{% url 'staff:option_group' row.group.pk %}?next={{ category_url|urlencode }}%23option-groups" style="color:inherit;font-weight:600;">{{ row.group.name }}</a>
+      <a class="sp-link-plain" href="{% url 'staff:option_group' row.group.pk %}?next={{ category_url|urlencode }}%23option-groups" style="font-weight:600;">{{ row.group.name }}</a>
       {% if row.group.is_add_on %}<span class="sp-pill sp-pill--gold">Prices shown</span>{% endif %}
       {% if not row.group.is_active %}<span class="sp-pill sp-pill--gray">Switched off</span>{% endif %}
     </p>
@@ -38,7 +38,7 @@
   {% endfor %}
 
   {% if can_edit %}
-  <div class="mc-add">
+  <div class="mc-add mc-add--tight">
     {% if attachable_groups %}
     <form method="post" action="{% url 'staff:category_option_groups' category.pk %}" class="mc-add-row" style="margin-bottom:1rem;">
       {% csrf_token %}

@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S4 merged and released (2026-12-05); S5 built (branch `standards-v2-s5`, awaiting review).
+Status: S1–S5 merged and released (2026-12-05); S6 built (branch `standards-v2-s6`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -44,7 +44,7 @@ one-line shims so the server keeps working before its unit changes. CI and docs 
 storage and `apps/core/tests/test_static_references.py` (every path already existed). The `dev` + `release.sh`
 deviation ended with the S3 release: `release.sh` now only deploys `main`.
 
-## S5 — Tailwind v4 (built on the branch)
+## S5 — Tailwind v4 (merged)
 
 Upgrade from Tailwind 3 to v4; move `tailwind.config.js` tokens into an `@theme` block; check every page.
 
@@ -55,10 +55,35 @@ restored. Checked by screenshotting 44 pages at desktop and phone width before a
 identical except the file inputs on the staff CSV-import and media-upload pages (6 px shorter) and the home
 page's randomly chosen promo item.
 
-## S6 — Staff portal colours
+## S6 — Staff portal colours (built on the branch)
 
 Convert the inline `style` colours under `apps/staff/templates` (about 190) to shared component classes; add a
 test that portal and page templates carry no colours. Check each portal page on a phone.
+
+Built: about 200 inline colour styles and the 13 `<style>` blocks (about 80 more colour lines) moved into the Staff
+Portal section of `static/src/input.css` as `sp-*` helper classes and the pages' own classes (`ip-*`, `pk-*`,
+`mi-*`, `cr-*`, `help-*`, `login-*` …); `staff/menu/_item_styles.html` (only a `<style>` block) deleted. Colours
+that come from records (colour scheme and popup swatches, the popup form's scheme buttons, the colour reference
+page's token samples) are drawn by `apps/staff/templates/staff/components/`. The media library and reviews pages
+showed every flash message twice (their own copy plus `staff/base.html`'s); their copies are gone.
+`apps/staff/tests/test_template_colours.py` covers the staff templates; public templates follow in S6b.
+
+Checked by screenshotting 44 portal pages (seeded data, including the import preview) at desktop and phone width
+before and after: identical except the popup form, whose colour fields no longer push the page wider than a phone;
+the "(optional)" notes on the popup form, now the mid-grey every other form uses; and the "Featured" tag on the
+menu items list, now outlined like the other tags (1 px). Each portal page was checked on a phone: ten already
+scrolled sideways before S6 (S6c).
+
+## S6b — Public page colours
+
+Convert the inline colours in the public templates (about 500 lines across 55 templates; emails and component
+templates are allowed and are part of that count) the same way, and extend the test to page templates. Screenshot
+every public page before and after.
+
+## S6c — Staff portal on phones
+
+Make the ten portal pages that scroll sideways at 390 px fit: dashboard, events, inquiries, media edit, menu items,
+picture picker, newsletter, popups, reviews, settings (mostly wide tables).
 
 ## S7 — Errors, jobs and deploy
 

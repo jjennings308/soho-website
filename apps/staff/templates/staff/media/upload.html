@@ -13,31 +13,31 @@
       {% csrf_token %}
 
       <div class="sp-field">
-        <label class="sp-label">Image file <span style="color:#e87;font-size:0.8rem;">required</span></label>
+        <label class="sp-label">Image file <span class="sp-required">required</span></label>
         <input class="sp-input" type="file" name="file" accept="image/*" required>
         {% if form.file.errors %}
           <div class="sp-field-error">{{ form.file.errors.0 }}</div>
         {% endif %}
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.3rem;">
+        <div class="sp-help">
           Accepted: JPG, PNG, GIF, WebP, AVIF. File will be saved to <code>media/library/</code>.
         </div>
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Name <span style="color:#e87;font-size:0.8rem;">required</span></label>
+        <label class="sp-label">Name <span class="sp-required">required</span></label>
         <input class="sp-input" type="text" name="name"
                value="{{ form.name.value|default:'' }}"
                placeholder="e.g. Burger Hero Shot Summer 2025" required>
         {% if form.name.errors %}
           <div class="sp-field-error">{{ form.name.errors.0 }}</div>
         {% endif %}
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.3rem;">
+        <div class="sp-help">
           Internal name for the library — not shown publicly.
         </div>
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Category <span style="color:var(--color-mid-gray);font-weight:400;">(optional)</span></label>
+        <label class="sp-label">Category <span class="sp-label-note">(optional)</span></label>
         <select class="sp-select" name="category">
           <option value="">— None —</option>
           {% for cat in form.fields.category.queryset %}
@@ -50,14 +50,14 @@
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Alt text <span style="color:var(--color-mid-gray);font-weight:400;">(accessibility)</span></label>
+        <label class="sp-label">Alt text <span class="sp-label-note">(accessibility)</span></label>
         <input class="sp-input" type="text" name="alt_text"
                value="{{ form.alt_text.value|default:'' }}"
                placeholder="Describe the image for screen readers">
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Caption <span style="color:var(--color-mid-gray);font-weight:400;">(public — shown in gallery lightbox)</span></label>
+        <label class="sp-label">Caption <span class="sp-label-note">(public — shown in gallery lightbox)</span></label>
         <input class="sp-input" type="text" name="caption"
                value="{{ form.caption.value|default:'' }}"
                placeholder="Optional public caption">
@@ -69,7 +69,7 @@
                  {% if form.is_published.value %}checked{% endif %}>
           <span class="sp-label" style="margin:0;">Publish immediately</span>
         </label>
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.25rem;margin-left:1.5rem;">
+        <div class="sp-meta" style="margin-top:0.25rem;margin-left:1.5rem;">
           When checked, the image appears on the public gallery page (if in a gallery-visible category).
         </div>
       </div>

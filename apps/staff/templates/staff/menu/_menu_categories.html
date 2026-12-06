@@ -19,7 +19,7 @@
             {% for placement in row.placements %}
             <tr>
               {% if row.has_groups %}<td class="ip-meta">{{ placement.subcategory.name|default:"—" }}</td>{% endif %}
-              <td><a href="{% url 'staff:menu_item' placement.menu_item_id %}" style="color:inherit;">{{ placement.menu_item.name }}</a></td>
+              <td><a class="sp-link-plain" href="{% url 'staff:menu_item' placement.menu_item_id %}">{{ placement.menu_item.name }}</a></td>
               <td>{% if placement.override_price is not None %}${{ placement.override_price }} <span class="ip-meta">special</span>{% else %}{{ placement.menu_item.display_price|default:"—" }}{% endif %}</td>
               <td style="text-align:right;">
                 {% if not placement.menu_item.is_available %}<span class="sp-pill sp-pill--gray">Unavailable</span>{% endif %}
@@ -59,7 +59,7 @@
     </details>
 
     {% if row.also_on %}<p class="ip-meta" style="margin-top:0.5rem;">Also on: {{ row.also_on|join:", " }}. Changing its items changes those menus too.</p>{% endif %}
-    <p class="ip-meta" style="margin-top:0.4rem;"><a href="{% url 'staff:category' row.category.pk %}?next={{ menu_url|urlencode }}" style="color:inherit;text-decoration:underline;">Category settings</a> — heading, subtitle, description, background, disclaimer.</p>
+    <p class="ip-meta" style="margin-top:0.4rem;"><a class="sp-link-quiet" href="{% url 'staff:category' row.category.pk %}?next={{ menu_url|urlencode }}">Category settings</a> — heading, subtitle, description, background, disclaimer.</p>
 
     {% if can_edit %}
     <form method="post" action="{% url 'staff:menu_categories' menu.pk %}" class="ip-pic-actions" style="margin:0.6rem 0 0.85rem;">

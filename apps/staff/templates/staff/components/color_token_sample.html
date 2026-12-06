@@ -1,0 +1,13 @@
+{% comment %}
+  One sample on the colour reference page (/staff/colors/), drawn from a theme variable such as --color-bg-primary.
+  Page templates carry no colours (AGENTS.md), so the reference page draws its samples here.
+    kind="tile"   a background tile; token, outlined (add a border for light colours)
+    kind="text"   "The quick brown fox" in the token's colour; token
+    kind="combo"  sample text on a background; bg and text are tokens
+{% endcomment %}{% if kind == 'tile' %}<div class="cr-swatch__color{% if outlined %} cr-swatch__color--outlined{% endif %}" style="background:var({{ token }});"></div>
+{% elif kind == 'text' %}<span class="cr-text-row__sample" style="color:var({{ token }});">The quick brown fox</span>
+{% elif kind == 'combo' %}<div class="cr-combo__inner" style="background:var({{ bg }});min-height:80px;">
+  <div class="cr-combo__label" style="color:var({{ text }});">{{ bg }} / {{ text }}</div>
+  <div class="cr-combo__sample" style="color:var({{ text }});">Sample text</div>
+</div>
+{% endif %}

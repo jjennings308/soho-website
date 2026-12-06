@@ -1,0 +1,7 @@
+{% comment %}
+  A "use this colour scheme" button on the popup form, edged in the scheme's background colour.
+  The colour comes from the ColorScheme record, so it is drawn here rather than in the page (AGENTS.md).
+    scheme  a ColorScheme; the page's applyPreset(pk) fills in the colour fields
+{% endcomment %}<button type="button" class="sp-btn sp-btn--outline sp-btn--sm sp-preset" onclick="applyPreset('{{ scheme.pk }}')"{% if scheme.bg_color %} style="--preset-color:{{ scheme.bg_color }};"{% endif %}>
+  {{ scheme.name }}
+</button>

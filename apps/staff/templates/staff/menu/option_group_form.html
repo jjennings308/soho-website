@@ -4,10 +4,6 @@
 {% block page_title %}{{ group.name }}{% endblock %}
 
 {% block extra_head %}
-{% include "staff/menu/_item_styles.html" %}
-<style>
-  .og-shared { border-left: 3px solid var(--color-gold-primary); padding: 0.6rem 0.75rem; margin-bottom: 1rem; font-size: 0.875rem; }
-</style>
 {% endblock %}
 
 {% block topbar_actions %}
@@ -22,11 +18,11 @@
   </p>
   {% if used_in|length > 1 %}
   <div class="og-shared">
-    Also used in: {% for category in used_in %}<a href="{% url 'staff:category' category.pk %}#option-groups" style="color:inherit;text-decoration:underline;">{{ category.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+    Also used in: {% for category in used_in %}<a class="sp-link-quiet" href="{% url 'staff:category' category.pk %}#option-groups">{{ category.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
     Changes here show in all of them.
   </div>
   {% elif used_in %}
-  <p class="ip-meta" style="margin-bottom:1rem;">Shown in <a href="{% url 'staff:category' used_in.0.pk %}#option-groups" style="color:inherit;text-decoration:underline;">{{ used_in.0.name }}</a>.</p>
+  <p class="ip-meta" style="margin-bottom:1rem;">Shown in <a class="sp-link-quiet" href="{% url 'staff:category' used_in.0.pk %}#option-groups">{{ used_in.0.name }}</a>.</p>
   {% else %}
   <p class="ip-meta" style="margin-bottom:1rem;">Not in any category, so customers don't see it. Add it from a category's Option groups section.</p>
   {% endif %}

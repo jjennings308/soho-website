@@ -3,16 +3,6 @@
 {% block page_title %}Opening Hours{% endblock %}
 
 {% block content %}
-<style>
-  .hr-day { display:flex; flex-wrap:wrap; align-items:flex-end; gap:0.75rem 1.25rem; padding:0.9rem 0;
-            border-bottom:1px solid var(--color-footer-divider); }
-  .hr-day:last-of-type { border-bottom:0; }
-  .hr-day__name { flex:0 0 7.5rem; font-weight:600; font-size:0.9rem; padding-bottom:0.6rem; }
-  .hr-day__time { flex:0 1 9rem; margin:0; }
-  .hr-day__closed { padding-bottom:0.6rem; min-height:44px; display:flex; align-items:center; }
-  .hr-day__errors { flex:1 0 100%; }
-  .hr-preview p { font-size:0.9rem; margin:0.2rem 0; }
-</style>
 
 <div style="max-width:640px;">
 
@@ -58,14 +48,14 @@
       {% endfor %}
 
       {% if staff_is_manager %}
-        <p style="font-size:0.8rem;color:var(--color-mid-gray);margin:1rem 0 0;">
+        <p class="sp-note" style="margin:1rem 0 0;">
           Closing at or before the opening time means after midnight — e.g. opens 11:00 AM, closes 12:00 AM.
         </p>
         <div style="margin-top:1.25rem;">
           <button type="submit" class="sp-btn sp-btn--primary">Save Hours</button>
         </div>
       {% else %}
-        <p style="font-size:0.875rem;color:var(--color-mid-gray);margin-top:1rem;">Ask a manager if the hours need to change.</p>
+        <p class="sp-empty" style="margin-top:1rem;">Ask a manager if the hours need to change.</p>
       {% endif %}
     </form>
   </div>

@@ -1,13 +1,6 @@
 {% extends "staff/base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
-{% block extra_head %}
-<style>
-  .cs-grid-2 > .sp-field { min-width: 0; }
-  .cs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  @media (max-width: 600px) { .cs-grid-2 { grid-template-columns: 1fr; } }
-</style>
-{% endblock %}
 {% block topbar_actions %}
   <a href="{% url 'staff:settings' %}" class="sp-btn sp-btn--outline">← Back to Settings</a>
 {% endblock %}
@@ -30,12 +23,10 @@
         <div class="sp-field">
           <label class="sp-label">Background</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_bg_color" type="color" name="bg_color"
-                   value="{{ form.bg_color.value|default:'#1a1a1a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_bg_hex" type="text" value="{{ form.bg_color.value|default:'#1a1a1a' }}"
-                   oninput="document.getElementById('id_bg_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_bg_color" type="color" name="bg_color"
+                   value="{{ form.bg_color.value|default:'#1a1a1a' }}">
+            <input class="sp-input" id="id_bg_hex" type="text" value="{{ form.bg_color.value|default:'#1a1a1a' }}"
+                   oninput="document.getElementById('id_bg_color').value=this.value" style="flex:1;min-width:0;">
           </div>
           {% if form.bg_color.errors %}<div class="sp-field-error">{{ form.bg_color.errors.0 }}</div>{% endif %}
         </div>
@@ -43,12 +34,10 @@
         <div class="sp-field">
           <label class="sp-label">Text</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_text_color" type="color" name="text_color"
-                   value="{{ form.text_color.value|default:'#ffffff' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_text_hex" type="text" value="{{ form.text_color.value|default:'#ffffff' }}"
-                   oninput="document.getElementById('id_text_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_text_color" type="color" name="text_color"
+                   value="{{ form.text_color.value|default:'#ffffff' }}">
+            <input class="sp-input" id="id_text_hex" type="text" value="{{ form.text_color.value|default:'#ffffff' }}"
+                   oninput="document.getElementById('id_text_color').value=this.value" style="flex:1;min-width:0;">
           </div>
           {% if form.text_color.errors %}<div class="sp-field-error">{{ form.text_color.errors.0 }}</div>{% endif %}
         </div>
@@ -56,12 +45,10 @@
         <div class="sp-field">
           <label class="sp-label">Primary</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_primary_color" type="color" name="primary_color"
-                   value="{{ form.primary_color.value|default:'#c9b07a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_primary_hex" type="text" value="{{ form.primary_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_primary_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_primary_color" type="color" name="primary_color"
+                   value="{{ form.primary_color.value|default:'#c9b07a' }}">
+            <input class="sp-input" id="id_primary_hex" type="text" value="{{ form.primary_color.value|default:'#c9b07a' }}"
+                   oninput="document.getElementById('id_primary_color').value=this.value" style="flex:1;min-width:0;">
           </div>
           {% if form.primary_color.errors %}<div class="sp-field-error">{{ form.primary_color.errors.0 }}</div>{% endif %}
         </div>
@@ -69,12 +56,10 @@
         <div class="sp-field">
           <label class="sp-label">Accent</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_accent_color" type="color" name="accent_color"
-                   value="{{ form.accent_color.value|default:'#c9b07a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_accent_hex" type="text" value="{{ form.accent_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_accent_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_accent_color" type="color" name="accent_color"
+                   value="{{ form.accent_color.value|default:'#c9b07a' }}">
+            <input class="sp-input" id="id_accent_hex" type="text" value="{{ form.accent_color.value|default:'#c9b07a' }}"
+                   oninput="document.getElementById('id_accent_color').value=this.value" style="flex:1;min-width:0;">
           </div>
           {% if form.accent_color.errors %}<div class="sp-field-error">{{ form.accent_color.errors.0 }}</div>{% endif %}
         </div>
@@ -82,12 +67,11 @@
 
       <div class="sp-field">
         <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
-          <input type="checkbox" name="is_default"
-                 {% if form.is_default.value %}checked{% endif %}
-                 style="width:16px;height:16px;accent-color:var(--color-gold-primary);">
+          <input class="sp-check" type="checkbox" name="is_default"
+                 {% if form.is_default.value %}checked{% endif %}>
           <span class="sp-label" style="margin:0;">Set as default scheme</span>
         </label>
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.3rem;margin-left:1.6rem;">
+        <div class="sp-help" style="margin-left:1.6rem;">
           Used when a menu has no scheme assigned. Saving will clear the flag from any other default.
         </div>
       </div>
@@ -95,7 +79,7 @@
       {# Live preview #}
       <div class="sp-field" style="margin-top:0.5rem;">
         <label class="sp-label">Preview</label>
-        <div style="background:var(--color-bg-tertiary);padding:1.25rem;border-radius:6px;">
+        <div class="sp-well" style="padding:1.25rem;">
           <div id="cs-preview" style="border-radius:6px;overflow:hidden;padding:1.5rem;transition:background 0.15s,color 0.15s;">
             <div id="cs-preview-heading"
                  style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;transition:color 0.15s;">

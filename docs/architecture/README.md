@@ -436,7 +436,7 @@ Purpose-built dashboard for customer's staff. Intentionally simpler than Django 
 ### Design decisions
 
 - No models of its own. One data migration (`staff/0001`) creates the `Staff Manager` group used for access tiers (`apps/staff/permissions.py`).
-- ~~All styles are inline CSS using brand CSS custom properties~~ — **withdrawn by James 2026-12-05**: portal templates move to shared component classes (`docs/plans/standards-alignment.md`). Don't add inline colours.
+- ~~All styles are inline CSS using brand CSS custom properties~~ — **withdrawn by James 2026-12-05**. Since S6 the portal's colours are `sp-*` classes (and each page's own classes) in the Staff Portal section of `static/src/input.css`; colours from records go through `staff/components/`. Templates have no `<style>` blocks or inline colours (`apps/staff/tests/test_template_colours.py`).
 - Alpine.js collapsible sidebar sections (Operations, Content, Tools) with state persisted in `sessionStorage`.
 - Newsletter body is a plain `<textarea>` in the staff portal (the `Newsletter` model stores it as `CKEditor5Field`, but staff don't need rich text for basic sends). Django admin still available for rich-text composition if needed.
 
@@ -2317,7 +2317,8 @@ fail if a portal page has no tip.
 
 - `/staff/menu/items/add/` (`staff:menu_item_add`, `MenuItemAddView`, `MANAGER`), linked by **+ Add Item** on
   the list (managers only, with `?next=`). Template `staff/menu/item_add.html`: the Details fields only, via
-  the partials `_item_details_fields.html` and `_item_styles.html` shared with the item page.
+  the partial `_item_details_fields.html` shared with the item page (their styles are `ip-*` classes in
+  `static/src/input.css` since S6).
 - The slug comes from the name (`_unique_item_slug`: `-2`, `-3` … if taken). Saving redirects to the item
   page for sizes and pictures.
 - A new item has no placement, so saving opens it on the On menus tab to place it; the message says so.

@@ -43,7 +43,16 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Staff help:** topics and per-page tips in `apps/staff/help.py` and `staff/help.html`; each portal page has a "?"
   tip (`staff/partials/_page_tip.html`). Tests fail if a page has no tip or the two drift apart.
 - **Content system:** editable copy lives in `ContentGroup` / `ContentSlot` / `ContentBlock`; components hold
-  colours, images and layout. Colour fields store token slugs; colour schemes are `ColorScheme` records.
+  colours, images and layout. Colour fields store token slugs, except colour schemes (`ColorScheme`) and site
+  popups (`SitePopup`), which store hex (see Deviations).
+- **Staff portal components:** the `sp-*` classes in the Staff Portal section of `static/src/input.css` — layout
+  (`sp-shell`, `sp-topbar`, `sp-content`), `sp-card`, `sp-btn` + `--primary` / `--gold` / `--outline` /
+  `--danger` / `--sm`, `sp-pill--*`, `sp-table`, `sp-input` / `sp-select` / `sp-textarea` / `sp-label` /
+  `sp-help`, `sp-alert--*`, `sp-tag--*`, and text helpers (`sp-muted`, `sp-note`, `sp-meta`, `sp-empty`,
+  `sp-eyebrow`, `sp-link`, `sp-card-link`). A colour that comes from a record is drawn by a template in
+  `apps/staff/templates/staff/components/` (`color_swatch.html`, `color_token_sample.html`,
+  `scheme_preset_button.html`). `apps/staff/tests/test_template_colours.py` fails on a `<style>` block or a
+  colour in a `style` attribute anywhere else under `apps/staff/templates`.
 - **Menu colour rules and the design-system enforcement rules** in `docs/architecture/README.md` are binding.
 - **Site-wide settings:** `SiteSettings` singleton, injected by context processor.
 - **Media:** `apps/media` is the single library. Deleted files move to `media/gallery/deleted/`;
@@ -58,15 +67,17 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 | Shared rule | What SoHo does | Why | Decided |
 |---|---|---|---|
 | `python-dotenv` for settings | `python-decouple` (`config()`) | Already in place; switching is churn for no gain | James, 2026-12-05 |
+| Colour fields store token slugs | `ColorScheme` and `SitePopup` colours are hex values staff pick; the staff portal draws them through `staff/components/` templates and the public site through its components | Seasonal and team palettes are data staff choose, not design tokens | James, 2026-12-05 |
 
 ## Known gaps
 
 Where the code doesn't follow `AGENTS.md` yet. Fix through `docs/plans/standards-alignment.md`; don't copy these
 patterns into new code.
 
-- **Staff portal templates use inline CSS with `var(--color-…)`** (about 190 `style` attributes with colours under
-  `apps/staff/templates`). Convert to shared component classes (decided by James 2026-12-05); the old "all styles
-  are inline CSS" staff-portal design decision is withdrawn.
+- **Public page templates carry inline colours** (about 500 lines across 55 templates outside the staff portal;
+  emails and component templates are allowed and are part of that count). Convert like the portal (plan S6b).
+- **Ten staff portal pages scroll sideways on a 390 px phone** (dashboard, events, inquiries, media edit, menu items,
+  picture picker, newsletter, popups, reviews, settings), mostly wide tables (plan S6c).
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).

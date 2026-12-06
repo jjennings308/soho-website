@@ -4,13 +4,6 @@
 
 {% block extra_head %}
   {{ form.media }}
-  <style>
-    /* Scope CKEditor5 inside the staff portal card */
-    .ck-editor__editable { min-height: 380px; font-family: Georgia, serif; font-size: 15px; line-height: 1.7; }
-    .ck.ck-toolbar { border-color: var(--color-footer-divider) !important; background: var(--color-bg-secondary) !important; }
-    .ck.ck-editor__main > .ck-editor__editable { border-color: var(--color-footer-divider) !important; }
-    .ck.ck-editor__main > .ck-editor__editable:focus { border-color: var(--color-gold-primary) !important; }
-  </style>
 {% endblock %}
 
 {% block topbar_actions %}

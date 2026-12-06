@@ -1,0 +1,8 @@
+{% comment %}
+  A small square showing one colour, e.g. a colour scheme's or popup's stored colours.
+  Page templates carry no colours (AGENTS.md); a colour that comes from a record is drawn here.
+    color  the stored value (e.g. "#c9972a"); empty shows a grey placeholder
+    title  hover text, e.g. "Background"
+    size   width and height in px (default 18)
+    dot    a 10 px round dot instead of a square
+{% endcomment %}<span class="sp-swatch{% if dot %} sp-swatch--dot{% endif %}{% if not color %} sp-swatch--empty{% endif %}"{% if title %} title="{{ title }}"{% endif %} style="{% if color %}background:{{ color }};{% endif %}{% if size %}width:{{ size }}px;height:{{ size }}px;{% endif %}"></span>

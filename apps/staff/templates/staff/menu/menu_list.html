@@ -18,8 +18,8 @@
     <tbody>
       {% for menu in menus %}
       <tr>
-        <td><a href="{% url 'staff:menu_detail' menu.pk %}" style="color:inherit;font-weight:500;">{{ menu.title }}</a>
-          {% if menu.display_name %}<div style="font-size:0.75rem;color:var(--color-mid-gray);">{{ menu.display_name }}</div>{% endif %}
+        <td><a class="sp-link-plain" href="{% url 'staff:menu_detail' menu.pk %}" style="font-weight:500;">{{ menu.title }}</a>
+          {% if menu.display_name %}<div class="sp-meta">{{ menu.display_name }}</div>{% endif %}
         </td>
         <td>{{ menu.get_menu_type_display }}</td>
         <td>{% if menu.role != 'none' %}<span class="sp-pill sp-pill--gold">{{ menu.get_role_display }}</span>{% else %}&mdash;{% endif %}</td>
@@ -34,7 +34,7 @@
     </tbody>
   </table>
   {% else %}
-  <p style="color:var(--color-mid-gray);padding:1rem 0;">No menus yet.</p>
+  <p class="sp-muted" style="padding:1rem 0;">No menus yet.</p>
   {% endif %}
 </div>
 {% endblock %}

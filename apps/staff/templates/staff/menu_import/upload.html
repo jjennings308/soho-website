@@ -3,25 +3,10 @@
 {% block title %}Import / Export{% endblock %}
 {% block page_title %}Import / Export{% endblock %}
 
-{% block extra_head %}
-<style>
-  [x-cloak] { display: none !important; }
-  .mi-kinds { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-  .mi-kind { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; cursor: pointer; }
-  .mi-kind input { accent-color: var(--color-gold-primary, #c9b07a); width: 1rem; height: 1rem; }
-  .mi-help { font-size: 0.78rem; color: var(--color-mid-gray); margin-top: 0.4rem; line-height: 1.5; }
-  .mi-link { color: var(--color-gold-deep); text-decoration: underline; }
-  .mi-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-               border-top: 1px solid var(--color-bg-tertiary); padding-top: 1rem; }
-  .mi-list { list-style: disc; padding-left: 1.25rem; font-size: 0.85rem; color: var(--color-text-tertiary); line-height: 1.55; }
-  .mi-cols td { padding: 0.4rem 0.75rem; }
-  .mi-list li + li { margin-top: 0.3rem; }
-</style>
-{% endblock %}
 
 {% block content %}
 {% if pending %}
-<div class="sp-card" style="border-left:3px solid var(--color-gold-primary);margin-bottom:1.25rem;">
+<div class="sp-card sp-callout" style="margin-bottom:1.25rem;">
   <p style="font-size:0.875rem;margin-bottom:0.75rem;">
     <strong>{{ pending.filename }}</strong> ({{ pending.kind }}) is uploaded but not imported yet.
   </p>
@@ -91,7 +76,7 @@
 
     {% for kind in kinds %}
       <div x-show="kind === '{{ kind.name }}'" {% if kind.name != selected %}x-cloak{% endif %} style="margin-top:1.25rem;">
-        <h3 style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-mid-gray);margin-bottom:0.3rem;">
+        <h3 class="sp-eyebrow" style="font-size:0.75rem;font-weight:600;letter-spacing:0.05em;margin-bottom:0.3rem;">
           Columns for {{ kind.label }}
         </h3>
         <p class="mi-help" style="margin:0 0 0.6rem;">{{ kind.description }}</p>
@@ -102,7 +87,7 @@
               {% for name, example in kind.columns %}
               <tr>
                 <td style="font-family:monospace;white-space:nowrap;">{{ name }}</td>
-                <td style="font-size:0.8rem;color:var(--color-mid-gray);">{{ example }}</td>
+                <td class="sp-note">{{ example }}</td>
               </tr>
               {% endfor %}
             </tbody>
