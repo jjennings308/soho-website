@@ -82,6 +82,28 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **After a Django upgrade**, if admin CSS looks wrong, run `collectstatic --clear` once and restart
   (an exception to "no `--clear`", run by James).
 
+## Dependency layers
+
+Imports and foreign keys only point down this table; an app may depend on its own layer only where listed. The staff
+portal is the top layer and may use anything. Enforced by `scripts/check_layers.py` (imports, in CI) and
+`apps/core/tests/test_layers.py` (imports and foreign keys, in the suite).
+
+| Layer | Apps | May depend on |
+|---|---|---|
+| 0. Base | `core` | Django and third-party packages only |
+| 1. People | `members` | `core` |
+| 2. Library and content | `media`, `content` | layers 0–1 |
+| 3. Menus and events | `events`, `menu` | layers 0–2; within the layer `menu` → `events` (game-day mode reads event days) |
+| 4. Social | `social` | layers 0–3 |
+| 5. Staff portal | `staff` | anything |
+
+`config` sits outside the table; every app lives in `apps/` with its `label` pinned. The 20 places that break the
+table today are listed in `KNOWN_EXCEPTIONS` in `scripts/check_layers.py` with their reasons: `core` still holds the
+site's own pages, banners and popups (which point at `content` and `media`), `events` reuses `menu`'s CSV importer
+framework, and some tests in lower apps import the staff manager group's name. `docs/plans/layers.md` removes them; the
+check fails on any new violation and on a listed one that has gone, so the list only shrinks. Never use the concrete
+`User`; use `settings.AUTH_USER_MODEL` or `get_user_model()`.
+
 ## Deviations
 
 | Shared rule | What SoHo does | Why | Decided |
@@ -97,7 +119,6 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
-- No staging site (gap to close, decided by James 2026-12-05).
-- No dependency-layer table or layer-check script (gap to close, decided by James 2026-12-05).
-- `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); split by purpose when
-  touched.
+- **No staging site** (decided by James 2026-12-05 to close): planned in `docs/plans/staging.md`.
+- **20 known layer exceptions** (see Dependency layers): removed by `docs/plans/layers.md`.
+- `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); it splits in layers plan step 2.

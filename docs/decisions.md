@@ -3,6 +3,13 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — S8 (built; awaiting James's review)
+
+- The layer table describes the target; today's 20 violations are listed exceptions the check holds steady until
+  `docs/plans/layers.md` removes them, rather than being fixed inside S8 (one step moves models between apps).
+- `menu` may depend on `events` (game-day mode reads event days); `events` reusing `menu`'s CSV importer is an
+  exception, fixed by moving the importer framework to `core`.
+
 ## 2026-12-06 — S6b (James)
 
 - The 400 and 500 pages take the 403/404 look (light, the site's own stylesheet and fonts); their old dark page and

@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S6d merged and released; S7 and S6b built (branches `standards-v2-s7`, `standards-v2-s6b`, awaiting review, 2026-12-06).
+Status: S1–S7 merged and released; S8 built (branch `standards-v2-s8`, awaiting review, 2026-12-06).
 
 ## S1 — Agent files and docs (merged)
 
@@ -74,7 +74,7 @@ the "(optional)" notes on the popup form, now the mid-grey every other form uses
 menu items list, now outlined like the other tags (1 px). Each portal page was checked on a phone: ten already
 scrolled sideways before S6 (S6c).
 
-## S6b — Public page colours (built on the branch)
+## S6b — Public page colours (merged)
 
 Convert the inline colours in the public templates (about 500 lines across 55 templates; emails and component
 templates are allowed and are part of that count) the same way, and extend the test to page templates. Screenshot
@@ -128,7 +128,7 @@ adding pictures to an item) now show their message in the picker's footer. The q
 width, so asking never widens a table. `InlineConfirmTests` fails on `confirm(` or `alert(` in staff templates.
 Checked in a browser: ask, No, Yes (deletes), no dialogs and no script errors on the pages touched.
 
-## S7 — Errors, jobs and deploy (built on the branch)
+## S7 — Errors, jobs and deploy (merged)
 
 Scrubbed error-email handler (no locals, POST data, cookies or headers; one email per error per hour) and one
 job-email helper to `ADMINS`. `deploy.sh`: `pg_dump` before `migrate`, prune old hashed static files, health
@@ -157,10 +157,18 @@ drill's restore, migration check and row counts run against local Postgres (Dock
 build machine, so the container start itself is SBL's unchanged code). Not checkable here: the real VPS and nginx,
 the backup machine, and mail delivery: James's first deploy and backup run do that.
 
-## S8 — Layers and staging
+## S8 — Layers and staging (built on the branch)
 
 Write the dependency-layer table into `AGENTS.project.md` and a `scripts/check_layers.py` run by the tests.
 Plan a staging site (its own plan: server, database, basic auth, data copy with personal data disguised).
+
+Built: the layer table (six layers, from what the apps really import and point at) in `AGENTS.project.md`;
+`scripts/check_layers.py`, ported from ShareBucketList and extended to check foreign keys (a string reference such as
+`'media.MediaItem'` isn't an import) and to carry the 20 current violations as `KNOWN_EXCEPTIONS`, each with its
+reason; a CI step and `apps/core/tests/test_layers.py` (the suite checks foreign keys too). Two plans:
+`docs/plans/layers.md` removes the exceptions in three steps (the CSV importer framework to `core`; `core`'s site
+pages, banners and popups to a new top-layer app, which moves models and so waits for James; the staff group name to
+`core`), and `docs/plans/staging.md` sets up staging on the same VPS, modelled on ShareBucketList's.
 
 ## S9 — Small code tidy-ups
 
