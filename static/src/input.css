@@ -1,6 +1,1084 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+@plugin '@tailwindcss/aspect-ratio';
+
+/* Colours that point at the theme's own custom properties (theme.css, overridden per ThemeStyle at runtime).
+   `inline` makes utilities use var(--color-…) directly instead of re-declaring the variable, which would
+   otherwise refer to itself (Tailwind v4 names its colour variables the same way). */
+@theme inline {
+  --color-brand-primary: var(--color-bg-primary);
+  --color-brand-secondary: var(--color-bg-secondary);
+  --color-brand-tertiary: var(--color-bg-tertiary);
+  --color-brand-accent: var(--color-bg-accent);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-text-accent: var(--color-text-accent);
+  --color-text-heading: var(--color-text-heading);
+  --color-text-nav: var(--color-text-nav);
+  --color-theme-badge: var(--color-bg-accent);
+}
+
+@theme {
+
+  --color-primary-50: #fef2f2;
+  --color-primary-100: #fee2e2;
+  --color-primary-200: #fecaca;
+  --color-primary-300: #fca5a5;
+  --color-primary-400: #f87171;
+  --color-primary-500: #ef4444;
+  --color-primary-600: #dc2626;
+  --color-primary-700: #b91c1c;
+  --color-primary-800: #991b1b;
+  --color-primary-900: #7f1d1d;
+
+  --color-secondary-50: #fefce8;
+  --color-secondary-100: #fef9c3;
+  --color-secondary-200: #fef08a;
+  --color-secondary-300: #fde047;
+  --color-secondary-400: #facc15;
+  --color-secondary-500: #eab308;
+  --color-secondary-600: #ca8a04;
+  --color-secondary-700: #a16207;
+  --color-secondary-800: #854d0e;
+  --color-secondary-900: #713f12;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-serif: Playfair Display, Georgia, serif;
+  --font-display: Montserrat, sans-serif;
+
+  --radius-4xl: 2rem;
+
+  /* Tailwind 3's fixed line heights for text-* (v4 uses ratios, which shrink when a page overrides the font
+     size). Kept so pages look exactly as they did before the v4 upgrade (standards-alignment S5). */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl--line-height: 1;
+  --text-6xl--line-height: 1;
+  --text-7xl--line-height: 1;
+  --text-8xl--line-height: 1;
+  --text-9xl--line-height: 1;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* =============================================================================
+   @layer components
+   All BEM component classes. No hardcoded colors — everything references
+   a CSS custom property so ThemeStyle + ThemeOverlay control the output.
+
+   Rule: if a value needs to change per-theme, it uses a var().
+         if it's structural (flex, grid, padding), it uses Tailwind utilities
+         or plain CSS values.
+   ============================================================================= */
+
+@utility t-heading {
+  /* ── Typography System ─────────────────────────────────────────────────── */
+
+  /* Theme layer: what a piece of text IS */
+  font-family: var(--font-primary);
+  color: var(--color-text-heading, var(--color-text-primary));
+  @apply font-bold tracking-wide;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility t-title {
+  font-family: var(--font-primary);
+  color: var(--color-text-primary);
+  @apply font-semibold;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility t-body {
+  font-family: var(--font-secondary);
+  color: var(--color-text-secondary);
+  @apply font-normal leading-relaxed;
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility t-price {
+  font-family: var(--font-accent, var(--font-secondary));
+  color: var(--color-text-accent);
+  @apply font-semibold;
+}
+
+@utility t-label {
+  font-family: var(--font-secondary);
+  color: var(--color-text-secondary);
+  @apply font-medium uppercase tracking-widest;
+  .surface-light & {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+  .surface-dark & {
+    color: var(--color-mid-gray);
+  }
+}
+
+@utility t-nav {
+  font-family: var(--font-accent);
+  color: var(--color-text-primary);
+  @apply font-medium tracking-wide;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+
+  .surface-dark & {
+    color: var(--color-mid-gray);
+  }
+}
+
+@utility t-accent {
+  font-family: var(--font-accent, var(--font-primary));
+  color: var(--color-text-accent);
+  @apply font-semibold;
+}
+
+@utility t-card {
+  /* Application layer: HOW text fits its container */
+  @apply text-lg truncate max-w-full;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility t-table {
+  @apply text-sm truncate max-w-xs;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility t-badge {
+  @apply text-xs px-2 py-0.5 rounded-full inline-block;
+}
+
+@utility t-page {
+  @apply text-4xl leading-tight;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility t-section {
+  @apply text-3xl leading-snug;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility t-subheading {
+  @apply text-xl leading-snug;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility t-price-lg {
+  @apply text-xl;
+}
+
+@utility t-price-sm {
+  @apply text-sm;
+}
+
+@utility t-description {
+  @apply text-sm leading-relaxed;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility t-description-full {
+  @apply text-base leading-relaxed;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility text-eyebrow {
+  /* Eyebrow / section label */
+  font-family: var(--font-accent);
+  color: var(--color-text-accent);
+  @apply text-xs font-semibold uppercase tracking-widest;
+}
+
+@utility bg-theme-primary {
+  /* ── Background Helpers ────────────────────────────────────────────────── */
+  background-color: var(--color-bg-primary);
+}
+
+@utility bg-theme-secondary {
+  background-color: var(--color-bg-secondary);
+}
+
+@utility bg-theme-accent {
+  background-color: var(--color-bg-accent);
+}
+
+@utility bg-theme-nav {
+  background-color: var(--color-nav-bg);
+}
+
+@utility card {
+  /* ── Cards ─────────────────────────────────────────────────────────────── */
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-dark-gray);
+  @apply overflow-hidden transition-all duration-200;
+  &:hover {
+    border-color: var(--color-gold-deep);
+    box-shadow: var(--shadow-gold);
+  }
+  &:hover .card__image {
+    filter: brightness(1.05);
+    @apply scale-[1.02];
+  }
+}
+
+@utility menu-item-card {
+  /* menu-item-card — alias used in existing templates */
+  @apply relative rounded-lg overflow-hidden cursor-pointer transition-shadow duration-200;
+  &:hover {
+    box-shadow: var(--shadow-gold);
+  }
+}
+
+@utility card__image {
+  @apply object-cover transition-all duration-500;
+  filter: brightness(0.9);
+  .card:hover & {
+    filter: brightness(1.05);
+    @apply scale-[1.02];
+  }
+}
+
+@utility card__body {
+  @apply p-6;
+}
+
+@utility card__label {
+  font-family: var(--font-accent);
+  color: var(--color-text-accent);
+  @apply block text-xs font-semibold uppercase tracking-widest mb-2;
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility card__title {
+  font-family: var(--font-primary);
+  color: inherit;
+  @apply text-xl mb-3 leading-snug;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-heading);
+  }
+}
+
+@utility card__desc {
+  color: var(--color-text-secondary);
+  @apply text-sm leading-relaxed;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+
+  .surface-dark & {
+    color: var(--color-mid-gray);
+  }
+}
+
+@utility menu-item {
+  /* ── Menu Items ─────────────────────────────────────────────────────────── */
+  border-bottom: 1px dotted var(--color-dark-gray);
+  @apply flex justify-between items-baseline gap-4 py-5;
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+@utility menu-item__name {
+  font-family: var(--font-primary);
+  color: var(--color-text-primary);
+  @apply text-base font-semibold mb-1;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility menu-item__desc {
+  color: var(--color-text-secondary);
+  @apply text-sm italic leading-snug;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility menu-item__price {
+  font-family: var(--font-accent);
+  color: var(--color-text-accent);
+  @apply text-base font-semibold whitespace-nowrap shrink-0;
+}
+
+@utility menu-item__prices {
+  @apply flex flex-col items-end gap-0.5;
+}
+
+@utility menu-item__addons {
+  /* Item add-ons line: "Bacon +2 · Guacamole +2" */
+  color: var(--color-text-secondary);
+  @apply text-xs leading-snug opacity-80;
+}
+
+@utility avail-banner--row {
+  /* "Not available today" — an item or menu limited to certain days, on an off day
+     (menu/partials/_availability_banner.html). Own background, so it reads on any
+     section colour, promo colours included. */
+  background-color: color-mix(
+    in srgb,
+    var(--color-gold-light) 70%,
+    var(--color-white)
+  );
+  border: 1px solid var(--color-gold-deep);
+  color: var(--color-text-primary);
+  @apply flex w-full items-center gap-2.5 rounded-md px-3.5 py-2.5 mt-2 text-sm not-italic text-left;
+  & strong {
+    color: var(--color-text-heading);
+    @apply font-semibold;
+  }
+  & svg {
+    color: var(--color-gold-deep);
+    @apply shrink-0;
+  }
+}
+
+@utility avail-banner--card {
+  background-color: color-mix(
+    in srgb,
+    var(--color-gold-primary) 94%,
+    transparent
+  );
+  color: var(--color-text-heading);
+  @apply absolute inset-x-0 top-0 z-10 flex flex-col px-3.5 py-2 text-[13px] leading-snug;
+  & strong {
+    @apply block font-semibold uppercase tracking-wider;
+  }
+}
+
+@utility avail-banner--flow {
+  /* Card strip in the flow at the top of a padded card (hero promo card), edge to edge */
+  @apply static -mx-3 -mt-3 self-stretch text-center;
+}
+
+@utility menu-category-subtitle {
+  /* Category tagline by the heading: "Includes your choice of side" */
+  font-family: var(--font-accent);
+  color: var(--color-text-accent);
+  font-variant: small-caps;
+  @apply text-center text-sm tracking-wider mb-2;
+}
+
+@utility menu-option-group {
+  /* Option group (sauces, dressings, add-ons): an entry like an item card — a full row at the
+     bottom of the section, not clickable. Its list looks like .menu-item__desc but is never
+     clamped (.t-description cuts at 3 lines). */
+  @apply rounded-lg;
+}
+
+@utility menu-option-group__choices {
+  color: var(--color-text-secondary);
+  @apply text-sm italic leading-relaxed mt-1;
+}
+
+@utility menu-option-group__upcharge {
+  color: var(--color-text-accent);
+  @apply font-semibold;
+}
+
+@utility menu-item__price-label {
+  color: var(--color-mid-gray);
+  @apply text-xs uppercase tracking-wide mr-1;
+
+  .surface-light & {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+
+  .surface-dark & {
+    color: var(--color-mid-gray);
+  }
+}
+
+@utility site-nav {
+  /* ── Navigation ─────────────────────────────────────────────────────────── */
+  background-color: var(--color-nav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  padding: 0 1.5rem;
+  height: 64px;
+  z-index: 100;
+}
+
+@utility site-nav__hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@utility site-nav__center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@utility site-nav__logo {
+  font-family: var(--font-primary);
+  color: var(--color-text-accent);
+  @apply text-xl font-bold uppercase tracking-wide;
+  & span {
+    color: var(--color-text-primary);
+  }
+}
+
+@utility site-nav__social {
+  /* Social icons: beside the logo from 1024px, inside the mobile menu below that */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem; /* 44px touch target around a 24px icon */
+    color: var(--color-footer-subtle);
+    transition: color 0.2s;
+  }
+  & a:hover {
+    color: var(--color-gold-primary);
+  }
+  & a:focus-visible {
+    color: var(--color-gold-primary);
+  }
+  & svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+@utility site-nav__social--desktop {
+  display: none;
+  margin-left: 1rem;
+  margin-right: auto;
+  gap: 0.25rem;
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+}
+
+@utility site-nav__social--mobile {
+  margin-top: 1.5rem;
+  gap: 0.5rem;
+}
+
+@utility site-nav__social--footer {
+  margin-top: 1.5rem;
+  gap: 1rem;
+  & svg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@utility site-nav__links {
+  @apply flex gap-8 list-none items-center;
+
+  /* Nudge non-dropdown links up to share baseline with the dropdown trigger */
+  & > li:not(:has(.nav-dropdown__link)) {
+    margin-top: -3px;
+  }
+
+  /* Scoped to exclude dropdown panel links */
+  & a:not(.nav-dropdown__link) {
+    font-family: var(--font-accent);
+    color: var(--color-text-nav);
+    @apply relative text-xs font-semibold uppercase tracking-widest pb-0.5
+           transition-colors duration-150;
+  }
+  & a:not(.nav-dropdown__link)::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-px transition-all duration-200;
+    background-color: var(--color-text-accent);
+  }
+  & a:not(.nav-dropdown__link):hover {
+    color: var(--color-gold-bright);
+  }
+  & a:not(.nav-dropdown__link).active {
+    color: var(--color-gold-bright);
+  }
+  & a:not(.nav-dropdown__link):hover::after {
+    @apply w-full;
+  }
+  & a:not(.nav-dropdown__link).active::after {
+    @apply w-full;
+  }
+
+  /* Dropdown trigger li — flex so it doesn't stretch taller than siblings */
+  & li:has(.nav-dropdown__link) {
+    display: flex;
+    align-items: center;
+    margin-top: 1px;
+  }
+}
+
+@utility active {
+  .site-nav__links &a:not(.nav-dropdown__link) {
+    color: var(--color-gold-bright);
+  }
+
+  .site-nav__links &a:not(.nav-dropdown__link)::after {
+    @apply w-full;
+  }
+}
+
+@utility nav-dropdown__link {
+  /* Dropdown trigger li — flex so it doesn't stretch taller than siblings */
+  .site-nav__links li:has(&) {
+    display: flex;
+    align-items: center;
+    margin-top: 1px;
+  }
+
+  /* Dropdown panel links — fully isolated from site-nav__links a rules */
+  display: block;
+  font-family: var(--font-accent);
+  color: var(--color-nav-dropdown-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+  padding: 0.6rem 1.25rem;
+  transition:
+    color 0.15s,
+    background 0.15s;
+  &:hover {
+    color: var(--color-text-accent);
+    background: var(--color-nav-dropdown-hover);
+  }
+}
+
+@utility container-custom {
+  /* ── Section Helpers ────────────────────────────────────────────────────── */
+  max-width: var(--max-width);
+  @apply mx-auto px-6;
+}
+
+@utility section-padding {
+  @apply py-20 px-4 md:px-8;
+}
+
+@utility section--surface {
+  background-color: var(--color-bg-secondary);
+}
+
+@utility section__header {
+  @apply text-center mb-16;
+}
+
+@utility section__eyebrow {
+  font-family: var(--font-accent);
+  color: var(--color-text-accent);
+  @apply block text-xs font-semibold uppercase tracking-widest mb-3;
+}
+
+@utility section__title {
+  font-family: var(--font-primary);
+  color: var(--color-text-heading);
+  @apply text-4xl mb-4;
+}
+
+@utility section__subtitle {
+  color: var(--color-text-secondary);
+  @apply text-lg max-w-xl mx-auto leading-relaxed;
+}
+
+@utility heading-decorated {
+  /* Decorative heading with centered gold underline */
+  @apply relative inline-block pb-4;
+  &::after {
+    content: '';
+    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-0.5;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-bg-accent),
+      transparent
+    );
+  }
+}
+
+@utility gold-divider {
+  /* Gold decorative horizontal rule */
+  @apply flex items-center gap-4 mx-auto my-8;
+  max-width: 200px;
+  &::before {
+    content: '';
+    @apply flex-1 h-px;
+    background: linear-gradient(90deg, transparent, var(--color-gold-deep));
+  }
+  &::after {
+    content: '';
+    @apply flex-1 h-px;
+    background: linear-gradient(90deg, var(--color-gold-deep), transparent);
+  }
+}
+
+@utility gold-divider__dot {
+  background-color: var(--color-text-accent);
+  @apply w-1 h-1 rounded-full;
+}
+
+@utility hero {
+  /* ── Hero ───────────────────────────────────────────────────────────────── */
+  background-color: var(--color-bg-primary);
+  @apply relative min-h-[80vh] flex items-center justify-center
+           text-center overflow-hidden;
+}
+
+@utility hero__bg {
+  @apply absolute inset-0 bg-cover bg-center;
+  filter: brightness(0.5);
+}
+
+@utility hero__overlay {
+  @apply absolute inset-0 z-1;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+@utility hero__content {
+  @apply relative z-2 max-w-4xl px-6 py-8;
+}
+
+@utility hero__title {
+  font-family: var(--font-primary);
+  @apply text-7xl font-black text-white leading-none mb-6;
+  & em {
+    @apply italic;
+    color: var(--color-text-accent);
+  }
+}
+
+@utility hero__subtitle {
+  color: var(--color-hero-subtitle);
+  @apply text-lg font-light max-w-lg mx-auto mb-10 leading-relaxed tracking-wide;
+}
+
+@utility site-footer {
+  /* ── Footer ─────────────────────────────────────────────────────────────── */
+  background-color: var(--color-footer-bg);
+  border-top: var(--gold-rule-thick);
+  color: var(--color-footer-text);
+  @apply pt-0 pb-8;
+}
+
+@utility site-footer__logo {
+  font-family: var(--font-primary);
+  color: var(--color-gold-deep);
+  @apply text-3xl uppercase tracking-wide mb-2;
+}
+
+@utility site-footer__nav {
+  @apply list-none flex flex-wrap gap-6;
+
+  & a {
+    font-family: var(--font-accent);
+    color: var(--color-footer-muted);
+    @apply text-xs uppercase tracking-widest transition-colors duration-150;
+  }
+  & a:hover {
+    color: var(--color-gold-deep);
+  }
+}
+
+@utility site-footer__bottom {
+  border-top: 1px solid var(--color-footer-divider);
+  color: var(--color-footer-subtle);
+  @apply pt-8 flex flex-wrap items-center justify-between gap-2 text-xs tracking-wide;
+}
+
+@utility seasonal-badge {
+  /* ── Seasonal Badge ──────────────────────────────────────────────────────── */
+  /* Used in templates to surface an active overlay (Christmas, etc.) */
+  font-family: var(--font-accent);
+  background-color: var(--color-bg-accent);
+  color: #0a0a0a;
+  @apply text-xs uppercase tracking-widest px-3 py-1 inline-block;
+}
+
+/* =============================================================================
+   @layer utilities
+   One-off helpers that need to beat component styles.
+   ============================================================================= */
+
+@utility text-shadow {
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+@utility text-shadow-lg {
+  text-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+@utility sr-only-focusable {
+  /* Hide element but keep accessible to screen readers */
+  &:focus {
+    @apply not-sr-only;
+  }
+}
+
+@utility full-img {
+  /* Use when container height is explicitly set (e.g., h-64, h-screen) */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  .img-container & {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@utility img-container {
+  /* Use when content inside drives the container height, or for image overlays */
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  & .full-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@utility surface-light {
+  /* ── Surface Contexts ───────────────────────────────────────────────────────
+     Apply .surface-light or .surface-dark to any container (modal, drawer,
+     card, panel) to automatically flip all t-* text classes to the correct
+     contrast values for that background.
+
+     Rules:
+     - Accent-colored text (t-price, text-eyebrow, t-accent) is NOT overridden
+       here — --color-text-accent (gold) reads well on both light and dark.
+     - Structural styles (padding, borders, layout) are never touched here.
+     - These classes only set background + scoped text color. Nothing else.
+  ── */
+  background-color: var(--color-bg-surface-light);
+  & h1 {
+    color: var(--color-text-primary);
+  }
+  & h2 {
+    color: var(--color-text-primary);
+  }
+  & h3 {
+    color: var(--color-text-primary);
+  }
+  & h4 {
+    color: var(--color-text-primary);
+  }
+  & h5 {
+    color: var(--color-text-primary);
+  }
+  & h6 {
+    color: var(--color-text-primary);
+  }
+  & .t-title {
+    color: var(--color-text-primary);
+  }
+  & .t-heading {
+    color: var(--color-text-primary);
+  }
+  & .t-subheading {
+    color: var(--color-text-primary);
+  }
+  & .t-page {
+    color: var(--color-text-primary);
+  }
+  & .t-section {
+    color: var(--color-text-primary);
+  }
+  & .t-body {
+    color: var(--color-text-primary);
+  }
+  & .t-description {
+    color: var(--color-text-primary);
+  }
+  & .t-description-full {
+    color: var(--color-text-primary);
+  }
+  & .t-card {
+    color: var(--color-text-primary);
+  }
+  & .t-table {
+    color: var(--color-text-primary);
+  }
+  & .menu-item__name {
+    color: var(--color-text-primary);
+  }
+  & .menu-item__desc {
+    color: var(--color-text-primary);
+  }
+  & .menu-modal-variation-row {
+    color: var(--color-text-primary);
+  }
+  & .variation-label {
+    color: var(--color-text-primary);
+  }
+  & .t-label {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+  & .t-nav {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+  & .card__desc {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+  & .menu-item__price-label {
+    color: var(--color-text-primary);
+    opacity: 0.65;
+  }
+  & .card__label {
+    color: var(--color-text-primary);
+  }
+  & .card__title {
+    color: var(--color-text-primary);
+  }
+}
+
+@utility menu-modal-variation-row {
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility variation-label {
+  .surface-light & {
+    color: var(--color-text-primary);
+  }
+
+  .surface-dark & {
+    color: var(--color-text-secondary);
+  }
+}
+
+@utility surface-dark {
+  background-color: var(--color-bg-surface);
+  & h1 {
+    color: var(--color-text-heading);
+  }
+  & h2 {
+    color: var(--color-text-heading);
+  }
+  & h3 {
+    color: var(--color-text-heading);
+  }
+  & h4 {
+    color: var(--color-text-heading);
+  }
+  & h5 {
+    color: var(--color-text-heading);
+  }
+  & h6 {
+    color: var(--color-text-heading);
+  }
+  & .t-title {
+    color: var(--color-text-heading);
+  }
+  & .t-heading {
+    color: var(--color-text-heading);
+  }
+  & .t-subheading {
+    color: var(--color-text-heading);
+  }
+  & .t-page {
+    color: var(--color-text-heading);
+  }
+  & .t-section {
+    color: var(--color-text-heading);
+  }
+  & .t-body {
+    color: var(--color-text-secondary);
+  }
+  & .t-description {
+    color: var(--color-text-secondary);
+  }
+  & .t-description-full {
+    color: var(--color-text-secondary);
+  }
+  & .t-card {
+    color: var(--color-text-secondary);
+  }
+  & .t-table {
+    color: var(--color-text-secondary);
+  }
+  & .menu-item__name {
+    color: var(--color-text-secondary);
+  }
+  & .menu-item__desc {
+    color: var(--color-text-secondary);
+  }
+  & .menu-modal-variation-row {
+    color: var(--color-text-secondary);
+  }
+  & .variation-label {
+    color: var(--color-text-secondary);
+  }
+  & .t-label {
+    color: var(--color-mid-gray);
+  }
+  & .t-nav {
+    color: var(--color-mid-gray);
+  }
+  & .card__desc {
+    color: var(--color-mid-gray);
+  }
+  & .menu-item__price-label {
+    color: var(--color-mid-gray);
+  }
+  & .card__label {
+    color: var(--color-text-heading);
+  }
+  & .card__title {
+    color: var(--color-text-heading);
+  }
+}
 
 /* =============================================================================
    @layer base
@@ -42,6 +1120,13 @@
     line-height: 1.8;
   }
 
+  /* Tailwind v4's reset also strips the browser's "Choose File" button; give it back its own look, as under
+     Tailwind 3 (standards-alignment S5). */
+  input[type="file"]::file-selector-button {
+    all: revert;
+    font: inherit;  /* Tailwind 3's reset gave the button the page font, which sets its height */
+  }
+
   /* Links — theme-driven color, hover from extended gold token */
   a {
     color: var(--color-text-accent);
@@ -50,604 +1135,6 @@
   }
   a:hover {
     color: var(--color-gold-bright);
-  }
-}
-
-/* =============================================================================
-   @layer components
-   All BEM component classes. No hardcoded colors — everything references
-   a CSS custom property so ThemeStyle + ThemeOverlay control the output.
-
-   Rule: if a value needs to change per-theme, it uses a var().
-         if it's structural (flex, grid, padding), it uses Tailwind utilities
-         or plain CSS values.
-   ============================================================================= */
-@layer components {
-
-  /* ── Typography System ─────────────────────────────────────────────────── */
-
-  /* Theme layer: what a piece of text IS */
-  .t-heading {
-    font-family: var(--font-primary);
-    color: var(--color-text-heading, var(--color-text-primary));
-    @apply font-bold tracking-wide;
-  }
-
-  .t-title {
-    font-family: var(--font-primary);
-    color: var(--color-text-primary);
-    @apply font-semibold;
-  }
-
-  .t-body {
-    font-family: var(--font-secondary);
-    color: var(--color-text-secondary);
-    @apply font-normal leading-relaxed;
-  }
-
-  .t-price {
-    font-family: var(--font-accent, var(--font-secondary));
-    color: var(--color-text-accent);
-    @apply font-semibold;
-  }
-
-  .t-label {
-    font-family: var(--font-secondary);
-    color: var(--color-text-secondary);
-    @apply font-medium uppercase tracking-widest;
-  }
-
-  .t-nav {
-    font-family: var(--font-accent);
-    color: var(--color-text-primary);
-    @apply font-medium tracking-wide;
-  }
-
-  .t-accent {
-    font-family: var(--font-accent, var(--font-primary));
-    color: var(--color-text-accent);
-    @apply font-semibold;
-  }
-
-  /* Application layer: HOW text fits its container */
-  .t-card        { @apply text-lg truncate max-w-full; }
-  .t-table       { @apply text-sm truncate max-w-xs; }
-  .t-badge       { @apply text-xs px-2 py-0.5 rounded-full inline-block; }
-  .t-page        { @apply text-4xl leading-tight; }
-  .t-section     { @apply text-3xl leading-snug; }
-  .t-subheading  { @apply text-xl leading-snug; }
-  .t-price-lg    { @apply text-xl; }
-  .t-price-sm    { @apply text-sm; }
-
-  .t-description {
-    @apply text-sm leading-relaxed;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .t-description-full { @apply text-base leading-relaxed; }
-
-  /* Eyebrow / section label */
-  .text-eyebrow {
-    font-family: var(--font-accent);
-    color: var(--color-text-accent);
-    @apply text-xs font-semibold uppercase tracking-widest;
-  }
-
-  /* ── Background Helpers ────────────────────────────────────────────────── */
-  .bg-theme-primary   { background-color: var(--color-bg-primary); }
-  .bg-theme-secondary { background-color: var(--color-bg-secondary); }
-  .bg-theme-accent    { background-color: var(--color-bg-accent); }
-  .bg-theme-nav       { background-color: var(--color-nav-bg); }
-
-
-  /* ── Cards ─────────────────────────────────────────────────────────────── */
-  .card {
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-dark-gray);
-    @apply overflow-hidden transition-all duration-200;
-  }
-  .card:hover {
-    border-color: var(--color-gold-deep);
-    box-shadow: var(--shadow-gold);
-  }
-
-  /* menu-item-card — alias used in existing templates */
-  .menu-item-card {
-    @apply relative rounded-lg overflow-hidden cursor-pointer transition-shadow duration-200;
-  }
-  .menu-item-card:hover {
-    box-shadow: var(--shadow-gold);
-  }
-
-  .card__image {
-    @apply object-cover transition-all duration-500;
-    filter: brightness(0.9);
-  }
-  .card:hover .card__image {
-    filter: brightness(1.05);
-    @apply scale-[1.02];
-  }
-
-  .card__body { @apply p-6; }
-
-  .card__label {
-    font-family: var(--font-accent);
-    color: var(--color-text-accent);
-    @apply block text-xs font-semibold uppercase tracking-widest mb-2;
-  }
-
-  .card__title {
-    font-family: var(--font-primary);
-    color: inherit;
-    @apply text-xl mb-3 leading-snug;
-  }
-
-  .card__desc {
-    color: var(--color-text-secondary);
-    @apply text-sm leading-relaxed;
-  }
-
-  /* ── Menu Items ─────────────────────────────────────────────────────────── */
-  .menu-item {
-    border-bottom: 1px dotted var(--color-dark-gray);
-    @apply flex justify-between items-baseline gap-4 py-5;
-  }
-  .menu-item:last-child { border-bottom: none; }
-
-  .menu-item__name {
-    font-family: var(--font-primary);
-    color: var(--color-text-primary);
-    @apply text-base font-semibold mb-1;
-  }
-
-  .menu-item__desc {
-    color: var(--color-text-secondary);
-    @apply text-sm italic leading-snug;
-  }
-
-  .menu-item__price {
-    font-family: var(--font-accent);
-    color: var(--color-text-accent);
-    @apply text-base font-semibold whitespace-nowrap shrink-0;
-  }
-
-  .menu-item__prices { @apply flex flex-col items-end gap-0.5; }
-
-  /* Item add-ons line: "Bacon +2 · Guacamole +2" */
-  .menu-item__addons {
-    color: var(--color-text-secondary);
-    @apply text-xs leading-snug opacity-80;
-  }
-
-  /* "Not available today" — an item or menu limited to certain days, on an off day
-     (menu/partials/_availability_banner.html). Own background, so it reads on any
-     section colour, promo colours included. */
-  .avail-banner--row {
-    background-color: color-mix(in srgb, var(--color-gold-light) 70%, var(--color-white));
-    border: 1px solid var(--color-gold-deep);
-    color: var(--color-text-primary);
-    @apply flex w-full items-center gap-2.5 rounded-md px-3.5 py-2.5 mt-2 text-sm not-italic text-left;
-  }
-  .avail-banner--row strong { color: var(--color-text-heading); @apply font-semibold; }
-  .avail-banner--row svg { color: var(--color-gold-deep); @apply shrink-0; }
-
-  .avail-banner--card {
-    background-color: color-mix(in srgb, var(--color-gold-primary) 94%, transparent);
-    color: var(--color-text-heading);
-    @apply absolute inset-x-0 top-0 z-10 flex flex-col px-3.5 py-2 text-[13px] leading-snug;
-  }
-  .avail-banner--card strong { @apply block font-semibold uppercase tracking-wider; }
-  /* Card strip in the flow at the top of a padded card (hero promo card), edge to edge */
-  .avail-banner--flow { @apply static -mx-3 -mt-3 self-stretch text-center; }
-
-  /* Category tagline by the heading: "Includes your choice of side" */
-  .menu-category-subtitle {
-    font-family: var(--font-accent);
-    color: var(--color-text-accent);
-    font-variant: small-caps;
-    @apply text-center text-sm tracking-wider mb-2;
-  }
-
-  /* Option group (sauces, dressings, add-ons): an entry like an item card — a full row at the
-     bottom of the section, not clickable. Its list looks like .menu-item__desc but is never
-     clamped (.t-description cuts at 3 lines). */
-  .menu-option-group { @apply rounded-lg; }
-  .menu-option-group__choices {
-    color: var(--color-text-secondary);
-    @apply text-sm italic leading-relaxed mt-1;
-  }
-  .menu-option-group__upcharge {
-    color: var(--color-text-accent);
-    @apply font-semibold;
-  }
-
-  .menu-item__price-label {
-    color: var(--color-mid-gray);
-    @apply text-xs uppercase tracking-wide mr-1;
-  }
-
-  /* ── Navigation ─────────────────────────────────────────────────────────── */
-  .site-nav {
-    background-color: var(--color-nav-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    padding: 0 1.5rem;
-    height: 64px;
-    z-index: 100;
-  }
-
-  .site-nav__hamburger {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 4px;
-  }
-
-  .site-nav__center {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-.site-nav__logo {
-    font-family: var(--font-primary);
-    color: var(--color-text-accent);
-    @apply text-xl font-bold uppercase tracking-wide;
-  }
-  .site-nav__logo span { color: var(--color-text-primary); }
-
-  /* Social icons: beside the logo from 1024px, inside the mobile menu below that */
-  .site-nav__social { display: flex; align-items: center; gap: 0.75rem; }
-  .site-nav__social a {
-    display: flex; align-items: center; justify-content: center;
-    min-width: 2.75rem; min-height: 2.75rem;  /* 44px touch target around a 24px icon */
-    color: var(--color-footer-subtle);
-    transition: color 0.2s;
-  }
-  .site-nav__social a:hover,
-  .site-nav__social a:focus-visible { color: var(--color-gold-primary); }
-  .site-nav__social svg { width: 1.5rem; height: 1.5rem; }
-  .site-nav__social--desktop { display: none; margin-left: 1rem; margin-right: auto; gap: 0.25rem; }
-  @media (min-width: 1024px) {
-    .site-nav__social--desktop { display: flex; }
-  }
-  .site-nav__social--mobile { margin-top: 1.5rem; gap: 0.5rem; }
-  .site-nav__social--footer { margin-top: 1.5rem; gap: 1rem; }
-  .site-nav__social--footer svg { width: 2.5rem; height: 2.5rem; }
-
-  .site-nav__links {
-    @apply flex gap-8 list-none items-center;
-  }
-
-  /* Nudge non-dropdown links up to share baseline with the dropdown trigger */
-  .site-nav__links > li:not(:has(.nav-dropdown__link)) {
-    margin-top: -3px;
-  }
-
-  /* Scoped to exclude dropdown panel links */
-  .site-nav__links a:not(.nav-dropdown__link) {
-    font-family: var(--font-accent);
-    color: var(--color-text-nav);
-    @apply relative text-xs font-semibold uppercase tracking-widest pb-0.5
-           transition-colors duration-150;
-  }
-  .site-nav__links a:not(.nav-dropdown__link)::after {
-    content: '';
-    @apply absolute bottom-0 left-0 w-0 h-px transition-all duration-200;
-    background-color: var(--color-text-accent);
-  }
-  .site-nav__links a:not(.nav-dropdown__link):hover,
-  .site-nav__links a:not(.nav-dropdown__link).active {
-    color: var(--color-gold-bright);
-  }
-  .site-nav__links a:not(.nav-dropdown__link):hover::after,
-  .site-nav__links a:not(.nav-dropdown__link).active::after {
-    @apply w-full;
-  }
-
-  /* Dropdown trigger li — flex so it doesn't stretch taller than siblings */
-  .site-nav__links li:has(.nav-dropdown__link) {
-    display: flex;
-    align-items: center;
-    margin-top: 1px;
-  }
-
-  /* Dropdown panel links — fully isolated from site-nav__links a rules */
-  .nav-dropdown__link {
-    display: block;
-    font-family: var(--font-accent);
-    color: var(--color-nav-dropdown-text);
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    text-decoration: none;
-    padding: 0.6rem 1.25rem;
-    transition: color 0.15s, background 0.15s;
-  }
-  .nav-dropdown__link:hover {
-    color: var(--color-text-accent);
-    background: var(--color-nav-dropdown-hover);
-  }
-
-  /* ── Section Helpers ────────────────────────────────────────────────────── */
-  .container-custom {
-    max-width: var(--max-width);
-    @apply mx-auto px-6;
-  }
-
-  .section-padding { @apply py-20 px-4 md:px-8; }
-
-  .section--surface { background-color: var(--color-bg-secondary); }
-
-  .section__header { @apply text-center mb-16; }
-
-  .section__eyebrow {
-    font-family: var(--font-accent);
-    color: var(--color-text-accent);
-    @apply block text-xs font-semibold uppercase tracking-widest mb-3;
-  }
-
-  .section__title {
-    font-family: var(--font-primary);
-    color: var(--color-text-heading);
-    @apply text-4xl mb-4;
-  }
-
-  .section__subtitle {
-    color: var(--color-text-secondary);
-    @apply text-lg max-w-xl mx-auto leading-relaxed;
-  }
-
-  /* Decorative heading with centered gold underline */
-  .heading-decorated {
-    @apply relative inline-block pb-4;
-  }
-  .heading-decorated::after {
-    content: '';
-    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-0.5;
-    background: linear-gradient(90deg, transparent, var(--color-bg-accent), transparent);
-  }
-
-  /* Gold decorative horizontal rule */
-  .gold-divider {
-    @apply flex items-center gap-4 mx-auto my-8;
-    max-width: 200px;
-  }
-  .gold-divider::before {
-    content: '';
-    @apply flex-1 h-px;
-    background: linear-gradient(90deg, transparent, var(--color-gold-deep));
-  }
-  .gold-divider::after {
-    content: '';
-    @apply flex-1 h-px;
-    background: linear-gradient(90deg, var(--color-gold-deep), transparent);
-  }
-  .gold-divider__dot {
-    background-color: var(--color-text-accent);
-    @apply w-1 h-1 rounded-full;
-  }
-
-  /* ── Hero ───────────────────────────────────────────────────────────────── */
-  .hero {
-    background-color: var(--color-bg-primary);
-    @apply relative min-h-[80vh] flex items-center justify-center
-           text-center overflow-hidden;
-  }
-
-  .hero__bg {
-    @apply absolute inset-0 bg-cover bg-center;
-    filter: brightness(0.5);
-  }
-
-  .hero__overlay {
-    @apply absolute inset-0 z-[1];
-    background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
-  }
-
-  .hero__content {
-    @apply relative z-[2] max-w-4xl px-6 py-8;
-  }
-
-  .hero__title {
-    font-family: var(--font-primary);
-    @apply text-7xl font-black text-white leading-none mb-6;
-  }
-  .hero__title em {
-    @apply italic;
-    color: var(--color-text-accent);
-  }
-
-  .hero__subtitle {
-    color: var(--color-hero-subtitle);
-    @apply text-lg font-light max-w-lg mx-auto mb-10 leading-relaxed tracking-wide;
-  }
-
-  /* ── Footer ─────────────────────────────────────────────────────────────── */
-  .site-footer {
-    background-color: var(--color-footer-bg);
-    border-top: var(--gold-rule-thick);
-    color: var(--color-footer-text);
-    @apply pt-0 pb-8;
-  }
-
-  .site-footer__logo {
-    font-family: var(--font-primary);
-    color: var(--color-gold-deep);
-    @apply text-3xl uppercase tracking-wide mb-2;
-  }
-
-  .site-footer__nav {
-    @apply list-none flex flex-wrap gap-6;
-  }
-
-  .site-footer__nav a {
-    font-family: var(--font-accent);
-    color: var(--color-footer-muted);
-    @apply text-xs uppercase tracking-widest transition-colors duration-150;
-  }
-  .site-footer__nav a:hover {
-    color: var(--color-gold-deep);
-  }
-
-  .site-footer__bottom {
-    border-top: 1px solid var(--color-footer-divider);
-    color: var(--color-footer-subtle);
-    @apply pt-8 flex flex-wrap items-center justify-between gap-2 text-xs tracking-wide;
-  }
-
-  /* ── Seasonal Badge ──────────────────────────────────────────────────────── */
-  /* Used in templates to surface an active overlay (Christmas, etc.) */
-  .seasonal-badge {
-    font-family: var(--font-accent);
-    background-color: var(--color-bg-accent);
-    color: #0a0a0a;
-    @apply text-xs uppercase tracking-widest px-3 py-1 inline-block;
-  }
-}
-
-/* =============================================================================
-   @layer utilities
-   One-off helpers that need to beat component styles.
-   ============================================================================= */
-@layer utilities {
-  .text-shadow {
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-  }
-
-  .text-shadow-lg {
-    text-shadow: 4px 4px 12px rgba(0,0,0,0.5);
-  }
-
-  /* Hide element but keep accessible to screen readers */
-  .sr-only-focusable:focus {
-    @apply not-sr-only;
-  }
-}
-
-@layer components {
-
-  /* Use when container height is explicitly set (e.g., h-64, h-screen) */
-  .full-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Use when content inside drives the container height, or for image overlays */
-  .img-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
-
-  .img-container .full-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* ── Surface Contexts ───────────────────────────────────────────────────────
-     Apply .surface-light or .surface-dark to any container (modal, drawer,
-     card, panel) to automatically flip all t-* text classes to the correct
-     contrast values for that background.
-
-     Rules:
-     - Accent-colored text (t-price, text-eyebrow, t-accent) is NOT overridden
-       here — --color-text-accent (gold) reads well on both light and dark.
-     - Structural styles (padding, borders, layout) are never touched here.
-     - These classes only set background + scoped text color. Nothing else.
-  ── */
-
-  .surface-light {
-    background-color: var(--color-bg-surface-light);
-  }
-  .surface-light h1,
-  .surface-light h2,
-  .surface-light h3,
-  .surface-light h4,
-  .surface-light h5,
-  .surface-light h6,
-  .surface-light .t-title,
-  .surface-light .t-heading,
-  .surface-light .t-subheading,
-  .surface-light .t-page,
-  .surface-light .t-section {
-    color: var(--color-text-primary);
-  }
-  .surface-light .t-body,
-  .surface-light .t-description,
-  .surface-light .t-description-full,
-  .surface-light .t-card,
-  .surface-light .t-table,
-  .surface-light .menu-item__name,
-  .surface-light .menu-item__desc,
-  .surface-light .menu-modal-variation-row,
-  .surface-light .variation-label {
-    color: var(--color-text-primary);
-  }
-  .surface-light .t-label,
-  .surface-light .t-nav,
-  .surface-light .card__desc,
-  .surface-light .menu-item__price-label {
-    color: var(--color-text-primary);
-    opacity: 0.65;
-  }
-  .surface-light .card__label,
-  .surface-light .card__title {
-    color: var(--color-text-primary);
-  }
-
-  .surface-dark {
-    background-color: var(--color-bg-surface);
-  }
-  .surface-dark h1,
-  .surface-dark h2,
-  .surface-dark h3,
-  .surface-dark h4,
-  .surface-dark h5,
-  .surface-dark h6,
-  .surface-dark .t-title,
-  .surface-dark .t-heading,
-  .surface-dark .t-subheading,
-  .surface-dark .t-page,
-  .surface-dark .t-section {
-    color: var(--color-text-heading);
-  }
-  .surface-dark .t-body,
-  .surface-dark .t-description,
-  .surface-dark .t-description-full,
-  .surface-dark .t-card,
-  .surface-dark .t-table,
-  .surface-dark .menu-item__name,
-  .surface-dark .menu-item__desc,
-  .surface-dark .menu-modal-variation-row,
-  .surface-dark .variation-label {
-    color: var(--color-text-secondary);
-  }
-  .surface-dark .t-label,
-  .surface-dark .t-nav,
-  .surface-dark .card__desc,
-  .surface-dark .menu-item__price-label {
-    color: var(--color-mid-gray);
-  }
-  .surface-dark .card__label,
-  .surface-dark .card__title {
-    color: var(--color-text-heading);
   }
 }
 

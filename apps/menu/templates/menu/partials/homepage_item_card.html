@@ -13,13 +13,13 @@
 
 {% with item=assignment.menu_item %}
 
-<div class="rounded-lg shadow flex gap-3 p-4"
+<div class="rounded-lg shadow-sm flex gap-3 p-4"
      style="background-color: var(--color-promo-bg); filter: brightness(1.1);">
 
   {% if show_images %}
     {% get_primary_media item as primary_image %}
     {% if primary_image %}
-      <div class="shrink-0 w-16 h-16 rounded overflow-hidden">
+      <div class="shrink-0 w-16 h-16 rounded-sm overflow-hidden">
         <img
           src="{{ primary_image.file.url }}"
           alt="{{ primary_image.alt_text|default:item.name }}"

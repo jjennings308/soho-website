@@ -32,7 +32,7 @@
   <div class="flex gap-3 p-4">
 
     {% if primary_image %}
-    <div class="shrink-0 w-16 h-16 rounded overflow-hidden">
+    <div class="shrink-0 w-16 h-16 rounded-sm overflow-hidden">
       <img
         src="{{ primary_image.file.url }}"
         alt="{{ primary_image.alt_text|default:assignment.menu_item.name }}"

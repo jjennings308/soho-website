@@ -14,7 +14,7 @@
 {% get_primary_media assignment.menu_item as primary_image %}
 
 <div
-  class="promo-item-card bg-black/5 rounded-lg shadow hover:shadow-lg transition cursor-pointer"
+  class="promo-item-card bg-black/5 rounded-lg shadow-sm hover:shadow-lg transition cursor-pointer"
   x-data="{}"
   x-on:click="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
   x-on:keydown.enter="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
@@ -27,7 +27,7 @@
   <div class="flex gap-3 p-4">
 
     {% if primary_image %}
-      <div class="shrink-0 w-16 h-16 rounded overflow-hidden">
+      <div class="shrink-0 w-16 h-16 rounded-sm overflow-hidden">
         <img
           src="{{ primary_image.file.url }}"
           alt="{{ primary_image.alt_text|default:assignment.menu_item.name }}"
