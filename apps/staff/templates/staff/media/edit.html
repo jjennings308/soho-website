@@ -15,11 +15,11 @@
       <img src="{{ item.file.url }}" alt="{{ item.alt_text|default:item.name }}"
            style="width:100%;max-height:280px;object-fit:contain;border-radius:4px;margin-bottom:0.75rem;">
     {% elif item.video_url %}
-      <div style="background:var(--color-bg-tertiary);border-radius:4px;padding:2rem;
+      <div class="sp-well" style="border-radius:4px;padding:2rem;
                   margin-bottom:0.75rem;font-size:2rem;">▶</div>
     {% endif %}
 
-    <div style="font-size:0.75rem;color:var(--color-mid-gray);">
+    <div class="sp-meta">
       {% if item.file %}
         <div>{{ item.file.name }}</div>
         {% if item.file_size_display %}
@@ -68,7 +68,7 @@
       <input type="hidden" name="next" value="{{ back_url }}">
 
       <div class="sp-field">
-        <label class="sp-label">Name <span style="color:#e87;font-size:0.8rem;">required</span></label>
+        <label class="sp-label">Name <span class="sp-required">required</span></label>
         <input class="sp-input" type="text" name="name"
                value="{{ form.name.value|default:'' }}" required>
         {% if form.name.errors %}
@@ -90,14 +90,14 @@
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Alt text <span style="color:var(--color-mid-gray);font-weight:400;">(accessibility)</span></label>
+        <label class="sp-label">Alt text <span class="sp-label-note">(accessibility)</span></label>
         <input class="sp-input" type="text" name="alt_text"
                value="{{ form.alt_text.value|default:'' }}"
                placeholder="Describe the image for screen readers">
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Caption <span style="color:var(--color-mid-gray);font-weight:400;">(public)</span></label>
+        <label class="sp-label">Caption <span class="sp-label-note">(public)</span></label>
         <input class="sp-input" type="text" name="caption"
                value="{{ form.caption.value|default:'' }}"
                placeholder="Optional public caption shown in gallery lightbox">
@@ -107,7 +107,7 @@
         <label class="sp-label">Display order</label>
         <input class="sp-input" type="number" name="display_order"
                value="{{ form.display_order.value|default:'0' }}" min="0">
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.25rem;">
+        <div class="sp-meta" style="margin-top:0.25rem;">
           Lower = appears first within its category.
         </div>
       </div>

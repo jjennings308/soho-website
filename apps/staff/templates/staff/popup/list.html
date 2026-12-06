@@ -23,16 +23,16 @@
         {% for popup in popups %}
         <tr>
           <td style="font-weight:500;">{{ popup.title }}</td>
-          <td style="color:var(--color-text-secondary);">{{ popup.heading }}</td>
+          <td class="sp-text-secondary">{{ popup.heading }}</td>
           <td>
             <div style="display:flex;gap:6px;align-items:center;">
-              <span title="Background" style="display:inline-block;width:20px;height:20px;border-radius:3px;background:{{ popup.bg_color }};border:1px solid var(--color-footer-divider);"></span>
-              <span title="Text"       style="display:inline-block;width:20px;height:20px;border-radius:3px;background:{{ popup.text_color }};border:1px solid var(--color-footer-divider);"></span>
-              <span title="Primary"    style="display:inline-block;width:20px;height:20px;border-radius:3px;background:{{ popup.primary_color }};border:1px solid var(--color-footer-divider);"></span>
-              <span title="Accent"     style="display:inline-block;width:20px;height:20px;border-radius:3px;background:{{ popup.accent_color }};border:1px solid var(--color-footer-divider);"></span>
+              {% include "staff/components/color_swatch.html" with color=popup.bg_color title="Background" size=20 only %}
+              {% include "staff/components/color_swatch.html" with color=popup.text_color title="Text" size=20 only %}
+              {% include "staff/components/color_swatch.html" with color=popup.primary_color title="Primary" size=20 only %}
+              {% include "staff/components/color_swatch.html" with color=popup.accent_color title="Accent" size=20 only %}
             </div>
           </td>
-          <td style="color:var(--color-mid-gray);">{{ popup.show_delay }}s</td>
+          <td class="sp-muted">{{ popup.show_delay }}s</td>
           <td>
             {% if popup.is_active %}
               <span class="sp-pill sp-pill--green">Active</span>
@@ -61,7 +61,7 @@
       </tbody>
     </table>
   {% else %}
-    <p style="color:var(--color-mid-gray);font-size:0.875rem;">No popups yet. <a href="{% url 'staff:popup_add' %}" style="color:var(--color-gold-primary);">Add one →</a></p>
+    <p class="sp-empty">No popups yet. <a class="sp-link" href="{% url 'staff:popup_add' %}">Add one →</a></p>
   {% endif %}
 </div>
 {% endblock %}

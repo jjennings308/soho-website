@@ -1,13 +1,6 @@
 {% extends "staff/base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
-{% block extra_head %}
-<style>
-  /* Prevent grid columns from overflowing their track */
-  .sp-grid-3 > .sp-field { min-width: 0; }
-  .sp-grid-3 .sp-field > div { min-width: 0; }
-</style>
-{% endblock %}
 {% block topbar_actions %}
   <a href="{% url 'staff:popups' %}" class="sp-btn sp-btn--outline">← Back</a>
 {% endblock %}
@@ -22,7 +15,7 @@
         <label class="sp-label">Internal Name</label>
         <input class="sp-input" type="text" name="title" value="{{ form.title.value|default:'' }}"
                placeholder="e.g. Christmas Gift Cards 2024" required>
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.3rem;">Staff-only label — not shown to visitors.</div>
+        <div class="sp-help">Staff-only label — not shown to visitors.</div>
         {% if form.title.errors %}<div class="sp-field-error">{{ form.title.errors.0 }}</div>{% endif %}
       </div>
 
@@ -34,7 +27,7 @@
       </div>
 
       <div class="sp-field">
-        <label class="sp-label">Body <span style="font-weight:400;color:#aaa;">(optional)</span></label>
+        <label class="sp-label">Body <span class="sp-label-note">(optional)</span></label>
         <textarea class="sp-textarea" name="body" rows="4"
                   placeholder="A short description or offer details…">{{ form.body.value|default:'' }}</textarea>
         {% if form.body.errors %}<div class="sp-field-error">{{ form.body.errors.0 }}</div>{% endif %}
@@ -42,13 +35,12 @@
 
       <div class="sp-field">
         <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
-          <input type="checkbox" id="id_show_subscribe_form" name="show_subscribe_form"
+          <input class="sp-check" type="checkbox" id="id_show_subscribe_form" name="show_subscribe_form"
                  {% if form.show_subscribe_form.value %}checked{% endif %}
-                 onchange="toggleCtaFields(this.checked); updatePreview();"
-                 style="width:16px;height:16px;accent-color:var(--color-gold-primary);">
+                 onchange="toggleCtaFields(this.checked); updatePreview();">
           <span class="sp-label" style="margin:0;">Show email signup form</span>
         </label>
-        <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.3rem;margin-left:1.6rem;">
+        <div class="sp-help" style="margin-left:1.6rem;">
           Embeds the mailing-list signup form. If checked, the button fields below are ignored.
         </div>
       </div>
@@ -56,13 +48,13 @@
       <div id="cta-fields">
         <div class="sp-grid-2">
           <div class="sp-field">
-            <label class="sp-label">Button Label <span style="font-weight:400;color:#aaa;">(optional)</span></label>
+            <label class="sp-label">Button Label <span class="sp-label-note">(optional)</span></label>
             <input class="sp-input" type="text" name="cta_label" value="{{ form.cta_label.value|default:'' }}"
                    placeholder="e.g. Buy Gift Cards">
             {% if form.cta_label.errors %}<div class="sp-field-error">{{ form.cta_label.errors.0 }}</div>{% endif %}
           </div>
           <div class="sp-field">
-            <label class="sp-label">Button URL <span style="font-weight:400;color:#aaa;">(optional)</span></label>
+            <label class="sp-label">Button URL <span class="sp-label-note">(optional)</span></label>
             <input class="sp-input" type="url" name="cta_url" value="{{ form.cta_url.value|default:'' }}"
                    placeholder="https://…">
             {% if form.cta_url.errors %}<div class="sp-field-error">{{ form.cta_url.errors.0 }}</div>{% endif %}
@@ -78,11 +70,7 @@
         <label class="sp-label">Colour Preset</label>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           {% for scheme in color_schemes %}
-            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm"
-                    onclick="applyPreset('{{ scheme.pk }}')"
-                    style="border-left:4px solid {{ scheme.bg_color }};">
-              {{ scheme.name }}
-            </button>
+            {% include "staff/components/scheme_preset_button.html" with scheme=scheme only %}
           {% endfor %}
         </div>
       </div>
@@ -92,45 +80,37 @@
         <div class="sp-field">
           <label class="sp-label">Background</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_bg_color" type="color" name="bg_color"
-                   value="{{ form.bg_color.value|default:'#1a1a1a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_bg_color_hex" type="text" value="{{ form.bg_color.value|default:'#1a1a1a' }}"
-                   oninput="document.getElementById('id_bg_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_bg_color" type="color" name="bg_color"
+                   value="{{ form.bg_color.value|default:'#1a1a1a' }}">
+            <input class="sp-input" id="id_bg_color_hex" type="text" value="{{ form.bg_color.value|default:'#1a1a1a' }}"
+                   oninput="document.getElementById('id_bg_color').value=this.value" style="flex:1;min-width:0;">
           </div>
         </div>
         <div class="sp-field">
           <label class="sp-label">Text</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_text_color" type="color" name="text_color"
-                   value="{{ form.text_color.value|default:'#ffffff' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_text_color_hex" type="text" value="{{ form.text_color.value|default:'#ffffff' }}"
-                   oninput="document.getElementById('id_text_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_text_color" type="color" name="text_color"
+                   value="{{ form.text_color.value|default:'#ffffff' }}">
+            <input class="sp-input" id="id_text_color_hex" type="text" value="{{ form.text_color.value|default:'#ffffff' }}"
+                   oninput="document.getElementById('id_text_color').value=this.value" style="flex:1;min-width:0;">
           </div>
         </div>
         <div class="sp-field">
           <label class="sp-label">Primary / Heading</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_primary_color" type="color" name="primary_color"
-                   value="{{ form.primary_color.value|default:'#c9b07a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_primary_color_hex" type="text" value="{{ form.primary_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_primary_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_primary_color" type="color" name="primary_color"
+                   value="{{ form.primary_color.value|default:'#c9b07a' }}">
+            <input class="sp-input" id="id_primary_color_hex" type="text" value="{{ form.primary_color.value|default:'#c9b07a' }}"
+                   oninput="document.getElementById('id_primary_color').value=this.value" style="flex:1;min-width:0;">
           </div>
         </div>
         <div class="sp-field">
           <label class="sp-label">Accent / Button</label>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input id="id_accent_color" type="color" name="accent_color"
-                   value="{{ form.accent_color.value|default:'#c9b07a' }}"
-                   style="width:48px;height:38px;padding:2px;border:1px solid var(--color-footer-divider);border-radius:4px;cursor:pointer;">
-            <input id="id_accent_color_hex" type="text" value="{{ form.accent_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_accent_color').value=this.value"
-                   style="flex:1;min-width:0;padding:0.5rem 0.75rem;border:1px solid var(--color-footer-divider);border-radius:4px;font-size:0.9rem;">
+            <input class="sp-color-picker" id="id_accent_color" type="color" name="accent_color"
+                   value="{{ form.accent_color.value|default:'#c9b07a' }}">
+            <input class="sp-input" id="id_accent_color_hex" type="text" value="{{ form.accent_color.value|default:'#c9b07a' }}"
+                   oninput="document.getElementById('id_accent_color').value=this.value" style="flex:1;min-width:0;">
           </div>
         </div>
       </div>
@@ -138,15 +118,12 @@
       <!-- Live preview -->
       <div class="sp-field">
         <label class="sp-label">Preview</label>
-        <div style="background:var(--color-bg-tertiary);padding:1.5rem;border-radius:6px;display:flex;justify-content:center;">
-          <div id="popup-preview" style="width:100%;max-width:400px;border-radius:8px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        <div class="sp-well" style="padding:1.5rem;display:flex;justify-content:center;">
+          <div id="popup-preview" class="sp-popup-preview">
             <div id="preview-body" style="padding:1.75rem;">
               <h2 id="preview-heading" style="margin:0 0 0.6rem;font-size:1.3rem;font-family:Georgia,serif;"></h2>
               <p id="preview-text" style="margin:0 0 1rem;font-size:0.9rem;line-height:1.6;opacity:0.85;"></p>
-              <a id="preview-btn" href="#" onclick="return false;"
-                 style="display:none;padding:0.6rem 1.25rem;font-size:0.8rem;font-weight:600;
-                        letter-spacing:0.05em;text-transform:uppercase;border-radius:4px;
-                        text-decoration:none;color:#fff;">
+              <a id="preview-btn" href="#" onclick="return false;" class="sp-popup-preview__btn">
               </a>
             </div>
           </div>

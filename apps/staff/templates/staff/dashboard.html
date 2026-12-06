@@ -15,7 +15,7 @@
       {% endif %}
     </div>
     <div class="sp-card__sub" style="margin-top:0.5rem;">
-      <a href="{% url 'staff:menu_mode' %}" style="color:var(--color-gold-primary);text-decoration:none;font-size:0.8rem;">{% if staff_is_manager %}Change{% else %}View{% endif %} &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:menu_mode' %}">{% if staff_is_manager %}Change{% else %}View{% endif %} &rarr;</a>
     </div>
   </div>
 
@@ -30,7 +30,7 @@
     <div class="sp-card__value">{{ draft_count }}</div>
     <div class="sp-card__sub">
       {% if staff_is_manager %}
-      <a href="{% url 'staff:newsletter' %}" style="color:var(--color-gold-primary);text-decoration:none;font-size:0.8rem;">View &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:newsletter' %}">View &rarr;</a>
       {% endif %}
     </div>
   </div>
@@ -40,7 +40,7 @@
     <div class="sp-card__value">{{ unpublished_count }}</div>
     <div class="sp-card__sub">
       {% if staff_is_manager %}
-      <a href="{% url 'staff:media_library' %}?pub=hidden" style="color:var(--color-gold-primary);text-decoration:none;font-size:0.8rem;">View &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:media_library' %}?pub=hidden">View &rarr;</a>
       {% endif %}
     </div>
   </div>
@@ -50,24 +50,24 @@
     <div style="margin-top:0.25rem;">
       {% if active_popup %}
         <span class="sp-pill sp-pill--green">Active</span>
-        <div style="font-size:0.78rem;color:var(--color-text-secondary);margin-top:0.4rem;">{{ active_popup.title }}</div>
+        <div class="sp-text-secondary" style="font-size:0.78rem;margin-top:0.4rem;">{{ active_popup.title }}</div>
       {% else %}
         <span class="sp-pill sp-pill--gray">Off</span>
       {% endif %}
     </div>
     <div class="sp-card__sub" style="margin-top:0.5rem;">
       {% if staff_is_manager %}
-      <a href="{% url 'staff:popups' %}" style="color:var(--color-gold-primary);text-decoration:none;font-size:0.8rem;">Manage &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:popups' %}">Manage &rarr;</a>
       {% endif %}
     </div>
   </div>
 
   <div class="sp-card">
     <div class="sp-card__label">New Inquiries</div>
-    <div class="sp-card__value" style="{% if new_inquiry_count %}color:var(--color-gold-primary);{% endif %}">{{ new_inquiry_count }}</div>
+    <div class="sp-card__value{% if new_inquiry_count %} sp-text-accent{% endif %}">{{ new_inquiry_count }}</div>
     <div class="sp-card__sub">
       {% if staff_is_manager %}
-      <a href="{% url 'staff:inquiries' %}?status=new" style="color:var(--color-gold-primary);text-decoration:none;font-size:0.8rem;">View &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:inquiries' %}?status=new">View &rarr;</a>
       {% endif %}
     </div>
   </div>
@@ -79,13 +79,13 @@
   <div class="sp-card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
       <h2 style="font-size:0.9rem;font-weight:600;">Today's Events</h2>
-      <a href="{% url 'staff:events' %}" style="font-size:0.8rem;color:var(--color-gold-primary);text-decoration:none;">All events &rarr;</a>
+      <a class="sp-card-link" href="{% url 'staff:events' %}">All events &rarr;</a>
     </div>
     {% if today_events %}
       {% for event in today_events %}
-        <div style="padding:0.6rem 0;border-bottom:1px solid var(--color-bg-tertiary);">
+        <div class="sp-row">
           <div style="font-size:0.875rem;font-weight:500;">{{ event.display_label }}</div>
-          <div style="font-size:0.78rem;color:var(--color-mid-gray);">
+          <div class="sp-meta" style="font-size:0.78rem;">
             {{ event.get_event_type_display }}
             {% if event.game_time %} · {{ event.game_time|time:"g:i A" }}{% endif %}
             {% if event.limited_menu %}<span style="margin-left:0.5rem;" class="sp-pill sp-pill--gold">Limited Menu</span>{% endif %}
@@ -93,7 +93,7 @@
         </div>
       {% endfor %}
     {% else %}
-      <p style="font-size:0.875rem;color:var(--color-mid-gray);">No events today.</p>
+      <p class="sp-empty">No events today.</p>
     {% endif %}
   </div>
 
@@ -102,21 +102,21 @@
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
       <h2 style="font-size:0.9rem;font-weight:600;">Upcoming Events</h2>
       {% if staff_is_manager %}
-      <a href="{% url 'staff:event_add' %}" style="font-size:0.8rem;color:var(--color-gold-primary);text-decoration:none;">+ Add event</a>
+      <a class="sp-card-link" href="{% url 'staff:event_add' %}">+ Add event</a>
       {% endif %}
     </div>
     {% if upcoming %}
       {% for event in upcoming %}
-        <div style="padding:0.6rem 0;border-bottom:1px solid var(--color-bg-tertiary);display:flex;justify-content:space-between;align-items:center;">
+        <div class="sp-row" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-size:0.875rem;font-weight:500;">{{ event.display_label }}</div>
-            <div style="font-size:0.78rem;color:var(--color-mid-gray);">{{ event.date|date:"M j" }}{% if event.game_time %} · {{ event.game_time|time:"g:i A" }}{% endif %}</div>
+            <div class="sp-meta" style="font-size:0.78rem;">{{ event.date|date:"M j" }}{% if event.game_time %} · {{ event.game_time|time:"g:i A" }}{% endif %}</div>
           </div>
           {% if not event.is_active %}<span class="sp-pill sp-pill--gray">Off</span>{% endif %}
         </div>
       {% endfor %}
     {% else %}
-      <p style="font-size:0.875rem;color:var(--color-mid-gray);">No upcoming events.</p>
+      <p class="sp-empty">No upcoming events.</p>
     {% endif %}
   </div>
 
@@ -124,33 +124,33 @@
   <div class="sp-card">
     <h2 style="font-size:0.9rem;font-weight:600;margin-bottom:1rem;">Menu Status</h2>
 
-    <h3 style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-mid-gray);margin-bottom:0.5rem;">Weekly Specials</h3>
+    <h3 class="sp-eyebrow" style="margin-bottom:0.5rem;">Weekly Specials</h3>
     {% if specials_menus %}
       {% for item in specials_menus %}{% with menu=item.menu %}
-      <div style="padding:0.6rem 0;border-bottom:1px solid var(--color-bg-tertiary);">
+      <div class="sp-row">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
           <span style="font-size:0.875rem;font-weight:500;">{{ menu.title }}</span>
           <span class="sp-pill {{ item.badge_class }}">{{ item.badge_label }}</span>
         </div>
         {% if menu.valid_from and menu.valid_until %}
-          <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.25rem;">
+          <div class="sp-meta" style="margin-top:0.25rem;">
             {{ menu.valid_from|date:"M j" }} – {{ menu.valid_until|date:"M j, Y" }}
           </div>
         {% endif %}
       </div>
       {% endwith %}{% endfor %}
     {% else %}
-      <p style="font-size:0.875rem;color:var(--color-mid-gray);margin-bottom:0.5rem;">None set.</p>
+      <p class="sp-empty" style="margin-bottom:0.5rem;">None set.</p>
     {% endif %}
 
-    <h3 style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-mid-gray);margin-top:1.25rem;margin-bottom:0.5rem;">Promo Menus</h3>
+    <h3 class="sp-eyebrow" style="margin-top:1.25rem;margin-bottom:0.5rem;">Promo Menus</h3>
     {% if promo_menus %}
       {% for item in promo_menus %}{% with menu=item.menu %}
-      <div style="padding:0.6rem 0;border-bottom:1px solid var(--color-bg-tertiary);">
+      <div class="sp-row">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
           <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">
             {% if menu.color_scheme %}
-              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;background:{{ menu.color_scheme.primary_color|default:'#ccc' }};"></span>
+              {% include "staff/components/color_swatch.html" with color=menu.color_scheme.primary_color dot=True only %}
             {% endif %}
             <span style="font-size:0.875rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ menu.title }}</span>
           </div>
@@ -162,14 +162,14 @@
           </div>
         </div>
         {% if menu.active_from or menu.active_until %}
-          <div style="font-size:0.75rem;color:var(--color-mid-gray);margin-top:0.25rem;padding-left:{% if menu.color_scheme %}1.25rem{% else %}0{% endif %};">
+          <div class="sp-meta" style="margin-top:0.25rem;{% if menu.color_scheme %}padding-left:1.25rem;{% endif %}">
             {% if menu.active_from %}From {{ menu.active_from|date:"M j" }}{% endif %}{% if menu.active_from and menu.active_until %} – {% endif %}{% if menu.active_until %}Until {{ menu.active_until|date:"M j" }}{% endif %}
           </div>
         {% endif %}
       </div>
       {% endwith %}{% endfor %}
     {% else %}
-      <p style="font-size:0.875rem;color:var(--color-mid-gray);">No promo menus.</p>
+      <p class="sp-empty">No promo menus.</p>
     {% endif %}
   </div>
 

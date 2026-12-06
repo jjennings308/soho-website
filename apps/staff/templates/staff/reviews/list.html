@@ -23,18 +23,7 @@
 
 {% block content %}
 
-{% if messages %}
-  {% for msg in messages %}
-  <div style="margin-bottom:1rem;padding:0.75rem 1rem;border-radius:4px;
-              background:{% if msg.tags == 'error' %}rgba(220,38,38,0.15){% else %}rgba(74,222,128,0.15){% endif %};
-              color:{% if msg.tags == 'error' %}#f87171{% else %}#4ade80{% endif %};
-              font-size:0.875rem;">
-    {{ msg }}
-  </div>
-  {% endfor %}
-{% endif %}
-
-<div style="margin-bottom:1rem;font-size:0.8rem;color:var(--color-mid-gray);">
+<div class="sp-note" style="margin-bottom:1rem;">
   New imports arrive <strong>hidden</strong> — toggle them active once reviewed.
   Featured reviews appear on the homepage (up to&nbsp;3).
 </div>
@@ -59,16 +48,16 @@
         <td>
           <div style="font-weight:600;">{{ review.reviewer_name }}</div>
           {% if review.reviewer_location %}
-          <div style="font-size:0.75rem;color:var(--color-mid-gray);">{{ review.reviewer_location }}</div>
+          <div class="sp-meta">{{ review.reviewer_location }}</div>
           {% endif %}
         </td>
-        <td style="white-space:nowrap;color:var(--color-gold-primary);">
+        <td class="sp-text-accent" style="white-space:nowrap;">
           {% for _ in review.star_range %}&#9733;{% endfor %}{% for _ in review.empty_star_range %}<span style="opacity:0.3;">&#9733;</span>{% endfor %}
         </td>
         <td>
           <span class="sp-pill sp-pill--gray">{{ review.get_source_display }}</span>
         </td>
-        <td style="max-width:260px;font-size:0.82rem;color:var(--color-mid-gray);">
+        <td class="sp-muted" style="max-width:260px;font-size:0.82rem;">
           {{ review.body|truncatechars:100 }}
         </td>
         <td>
@@ -100,7 +89,7 @@
     </tbody>
   </table>
   {% else %}
-  <p style="color:var(--color-mid-gray);font-size:0.875rem;">
+  <p class="sp-empty">
     No reviews yet. Use the Import buttons above to pull from Google or Yelp,
     or add them manually in the Django admin.
   </p>

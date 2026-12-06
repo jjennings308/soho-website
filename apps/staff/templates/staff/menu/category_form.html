@@ -4,12 +4,6 @@
 {% block page_title %}{% if category %}{{ category.name }}{% else %}Add Category{% endif %}{% endblock %}
 
 {% block extra_head %}
-{% include "staff/menu/_item_styles.html" %}
-<style>
-  .ip-confirm { border-left: 3px solid var(--color-gold-primary); padding: 0.6rem 0.75rem; margin-bottom: 1rem; }
-  .mc-add { border-top: 1px solid var(--color-bg-tertiary); padding-top: 1rem; margin-top: 0.5rem; }
-  .mc-add-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
-</style>
 {% endblock %}
 
 {% block topbar_actions %}
@@ -25,7 +19,7 @@
   </p>
   <p class="ip-meta" style="margin-bottom:1rem;">
     {{ item_count }} item{{ item_count|pluralize }}.
-    {% if menus %}On {% for menu in menus %}<a href="{% url 'staff:menu_detail' menu.pk %}#categories" style="color:inherit;text-decoration:underline;">{{ menu.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if menus|length > 1 %} — changes here show on all of them{% endif %}.
+    {% if menus %}On {% for menu in menus %}<a class="sp-link-quiet" href="{% url 'staff:menu_detail' menu.pk %}#categories">{{ menu.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if menus|length > 1 %} — changes here show on all of them{% endif %}.
     {% else %}Not on any menu, so customers don't see it. Add it from a menu's Categories tab.{% endif %}
   </p>
   {% else %}

@@ -30,12 +30,11 @@
 
   <button type="submit" class="sp-btn sp-btn--outline">Filter</button>
   {% if search or avail_filter or flag_filter %}
-    <a href="{% url 'staff:menu_item_list' %}" class="sp-btn sp-btn--outline"
-       style="color:var(--color-mid-gray);">Clear</a>
+    <a href="{% url 'staff:menu_item_list' %}" class="sp-btn sp-btn--outline sp-muted">Clear</a>
   {% endif %}
 </form>
 
-<p style="font-size:0.8rem;color:var(--color-mid-gray);margin-bottom:1rem;">
+<p class="sp-note" style="margin-bottom:1rem;">
   {{ total }} item{{ total|pluralize }}
 </p>
 
@@ -55,18 +54,18 @@
         {% for item in items %}
         <tr>
           <td>
-            <a href="{% url 'staff:menu_item' item.pk %}?next={{ request.get_full_path|urlencode }}" style="color:inherit;font-weight:500;">{{ item.name }}</a>
-            {% if item.is_featured %}<span style="font-size:0.65rem;background:var(--color-bg-accent);color:#000;padding:1px 6px;border-radius:10px;margin-left:0.4rem;">Featured</span>{% endif %}
-            {% if item.is_chef_special %}<span style="font-size:0.65rem;border:1px solid var(--color-text-accent);color:var(--color-text-accent);padding:1px 6px;border-radius:10px;margin-left:0.4rem;">Chef's</span>{% endif %}
-            {% if item.is_new %}<span style="font-size:0.65rem;border:1px solid var(--color-text-accent);color:var(--color-text-accent);padding:1px 6px;border-radius:10px;margin-left:0.4rem;">New</span>{% endif %}
-            {% if item.is_seasonal %}<span style="font-size:0.65rem;border:1px solid var(--color-mid-gray);color:var(--color-mid-gray);padding:1px 6px;border-radius:10px;margin-left:0.4rem;">Seasonal</span>{% endif %}
+            <a class="sp-link-plain" href="{% url 'staff:menu_item' item.pk %}?next={{ request.get_full_path|urlencode }}" style="font-weight:500;">{{ item.name }}</a>
+            {% if item.is_featured %}<span class="sp-tag sp-tag--filled">Featured</span>{% endif %}
+            {% if item.is_chef_special %}<span class="sp-tag sp-tag--accent">Chef's</span>{% endif %}
+            {% if item.is_new %}<span class="sp-tag sp-tag--accent">New</span>{% endif %}
+            {% if item.is_seasonal %}<span class="sp-tag sp-tag--muted">Seasonal</span>{% endif %}
           </td>
           <td>{% if item.price %}${{ item.price }}{% else %}&mdash;{% endif %}</td>
           <td style="text-align:center;">
             {% if item.is_available %}
-              <span style="color:#4ade80;">&#10003;</span>
+              <span class="sp-text-success">&#10003;</span>
             {% else %}
-              <span style="color:var(--color-mid-gray);">&#10007;</span>
+              <span class="sp-muted">&#10007;</span>
             {% endif %}
           </td>
           <td style="text-align:center;">{{ item.images.count }}</td>
@@ -80,10 +79,10 @@
       </tbody>
     </table>
   {% else %}
-    <p style="color:var(--color-text-secondary);padding:1rem 0;">
+    <p class="sp-text-secondary" style="padding:1rem 0;">
       No items found.
       {% if search or avail_filter or flag_filter %}
-        <a href="{% url 'staff:menu_item_list' %}" style="color:var(--color-gold-primary);">Clear filters</a>
+        <a class="sp-link" href="{% url 'staff:menu_item_list' %}">Clear filters</a>
       {% endif %}
     </p>
   {% endif %}

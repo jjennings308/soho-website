@@ -23,7 +23,7 @@
     {% for err in errs %}<div class="sp-field-error" style="margin-bottom:0.35rem;">Line {{ line }} — {{ err }}</div>{% endfor %}
   {% endfor %}
   {% if result.stopped_at %}
-    <p style="font-size:0.8rem;color:var(--color-accent-red-deep);margin-bottom:0.75rem;">
+    <p class="sp-text-danger" style="font-size:0.8rem;margin-bottom:0.75rem;">
       Stopped at <strong>{{ result.stopped_at }}</strong> — the rest of the sheet wasn't checked yet.
     </p>
   {% endif %}
@@ -34,15 +34,15 @@
       {% if counts.new or counts.update %}
         <button type="submit" name="action" value="confirm" class="sp-btn sp-btn--primary">Confirm import</button>
       {% else %}
-        <span style="font-size:0.85rem;color:var(--color-mid-gray);">Nothing to change — every row matches what's saved.</span>
+        <span class="sp-muted" style="font-size:0.85rem;">Nothing to change — every row matches what's saved.</span>
       {% endif %}
     {% else %}
       <button type="submit" class="sp-btn sp-btn--primary" disabled title="Fix the errors and upload again">Confirm import</button>
-      <span style="font-size:0.8rem;color:var(--color-accent-red-deep);">Fix the errors in the file and upload it again. Nothing has been saved.</span>
+      <span class="sp-text-danger" style="font-size:0.8rem;">Fix the errors in the file and upload it again. Nothing has been saved.</span>
     {% endif %}
     <button type="submit" name="action" value="cancel" class="sp-btn sp-btn--outline" formnovalidate>Cancel</button>
   </form>
-  <p style="font-size:0.78rem;color:var(--color-mid-gray);margin-top:0.75rem;">Line numbers refer to your sheet. A record used on several lines is listed once.</p>
+  <p class="sp-meta" style="font-size:0.78rem;margin-top:0.75rem;">Line numbers refer to your sheet. A record used on several lines is listed once.</p>
 </div>
 
 {% for stage in stages %}
@@ -50,7 +50,7 @@
   <div class="sp-card" style="overflow-x:auto;margin-bottom:1.25rem;">
     <h2 style="font-size:0.9rem;font-weight:600;margin-bottom:0.75rem;">
       {{ stage.kind|capfirst }}
-      <span style="font-weight:400;color:var(--color-mid-gray);font-size:0.8rem;">— {{ stage.counts.new }} new, {{ stage.counts.update }} to update{% if stage.counts.error %}, {{ stage.counts.error }} with errors{% endif %}</span>
+      <span class="sp-muted" style="font-weight:400;font-size:0.8rem;">— {{ stage.counts.new }} new, {{ stage.counts.update }} to update{% if stage.counts.error %}, {{ stage.counts.error }} with errors{% endif %}</span>
     </h2>
     {% include "staff/menu_import/_rows.html" with rows=stage.rows %}
   </div>

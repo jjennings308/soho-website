@@ -14,17 +14,9 @@
   {% endif %}
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <link rel="stylesheet" href="{% static 'dist/output.css' %}">
-  <style>
-    body {
-      font-family: sans-serif;
-      background: var(--color-bg-secondary);
-      color: var(--color-text-primary);
-      min-height: 100vh;
-    }
-  </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body x-data="{ sidebarOpen: false }">
+<body class="sp-body" x-data="{ sidebarOpen: false }">
 
   <!-- Mobile top bar -->
   <div class="sp-mobile-topbar">
@@ -143,7 +135,7 @@
         <div>{{ request.user.get_full_name|default:request.user.username }}</div>
         <form method="post" action="{% url 'staff:logout' %}" style="margin-top:0.5rem;">
           {% csrf_token %}
-          <button type="submit" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);font-size:0.8rem;padding:0;">
+          <button type="submit" class="sp-signout">
             Sign out
           </button>
         </form>
@@ -164,7 +156,7 @@
       <div class="sp-content">
         {% if messages %}
           {% for message in messages %}
-            <div style="background:{% if message.tags == 'error' %}var(--color-accent-red-light){% else %}#d1fae5{% endif %};color:{% if message.tags == 'error' %}var(--color-accent-red-deep){% else %}#065f46{% endif %};padding:0.75rem 1rem;border-radius:4px;margin-bottom:1rem;font-size:0.875rem;">
+            <div class="sp-alert {% if message.tags == 'error' %}sp-alert--error{% else %}sp-alert--success{% endif %}">
               {{ message }}
             </div>
           {% endfor %}

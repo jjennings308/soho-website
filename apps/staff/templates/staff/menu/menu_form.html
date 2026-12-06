@@ -4,24 +4,6 @@
 {% block page_title %}{{ title }}{% endblock %}
 
 {% block extra_head %}
-{% include "staff/menu/_item_styles.html" %}
-<style>
-  .ip-days { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.875rem; }
-  .ip-days label { display: flex; align-items: center; gap: 0.35rem; }
-  .mc-summary { cursor: pointer; font-size: 0.9rem; }
-  .mc-add { border-top: 1px solid var(--color-bg-tertiary); padding-top: 1rem; margin-top: 1rem; }
-  .mc-add-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
-  .mc-item-actions { display: inline; font-size: 0.75rem; }
-  .pk-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left; background: none; cursor: pointer;
-            border: 0; border-bottom: 1px solid var(--color-bg-tertiary); padding: 0.6rem 0.4rem; font-size: 0.875rem; min-height: 2.75rem; }
-  .pk-row-name { flex: 1; }
-  .pk-row-tick { visibility: hidden; color: var(--color-gold-deep); font-weight: 700; }
-  .pk-row.is-selected { background: var(--color-bg-secondary); }
-  .pk-row.is-selected .pk-row-tick { visibility: visible; }
-  .pk-row.is-added { cursor: default; opacity: 0.55; }
-  .pk-row-flag { font-size: 0.7rem; background: var(--color-bg-tertiary); padding: 0.1rem 0.45rem; border-radius: 10px; }
-  .ip-confirm { border-left: 3px solid var(--color-gold-primary); padding: 0.6rem 0.75rem; margin-bottom: 1rem; }
-</style>
 {% endblock %}
 
 {% block topbar_actions %}
