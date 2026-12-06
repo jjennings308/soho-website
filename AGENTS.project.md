@@ -15,7 +15,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   `logs/deploy.log`.
 - **Database:** PostgreSQL; the dev service for this project runs on port **5433**.
 - **Time zone:** `America/New_York`.
-- **Tailwind:** npm + Tailwind CLI. Source `static/src/input.css`; built `static/dist/output.css` (committed).
+- **Tailwind:** v4 with `@tailwindcss/cli` (npm). Source `static/src/input.css` — tokens in its `@theme` blocks (theme-variable
+  colours in `@theme inline`; Tailwind 3's fixed line heights kept); built `static/dist/output.css` (committed).
   `npm run dev` watches; `npm run build` minifies.
 - **Requirements:** `requirements/base.txt`, `development.txt`, `production.txt`.
 - **Static storage:** `config.staticfiles.HashedStaticFilesStorage`, strict; `apps/core/tests/test_static_references.py`
@@ -66,7 +67,6 @@ patterns into new code.
 - **Staff portal templates use inline CSS with `var(--color-…)`** (about 190 `style` attributes with colours under
   `apps/staff/templates`). Convert to shared component classes (decided by James 2026-12-05); the old "all styles
   are inline CSS" staff-portal design decision is withdrawn.
-- Tailwind 3 with `tailwind.config.js` (shared: v4 with `@theme`).
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).

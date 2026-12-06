@@ -1,7 +1,6 @@
 # Standards alignment
 
-Status: S1–S3 merged and released (2026-12-05); S4 built (branch `standards-v2-s4`, PR into `main`, awaiting
-review).
+Status: S1–S4 merged and released (2026-12-05); S5 built (branch `standards-v2-s5`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -33,7 +32,7 @@ GitHub Actions on pushes and pull requests to `main` (and `dev` while the deviat
 `AGENTS.md` version check. When it is green, end the `dev` / `release.sh` deviation: feature branches → `main` by
 pull request.
 
-## S4 — Settings (built on the branch)
+## S4 — Settings (merged)
 
 Rename `development.py` / `production.py` to `dev.py` / `prod.py`, add `test.py` (`manage.py test` uses it).
 Update `.envrc`, systemd unit, `deploy.sh`, `release.sh` and docs. **Ask James** to update the server unit (sudo).
@@ -45,9 +44,16 @@ one-line shims so the server keeps working before its unit changes. CI and docs 
 storage and `apps/core/tests/test_static_references.py` (every path already existed). The `dev` + `release.sh`
 deviation ended with the S3 release: `release.sh` now only deploys `main`.
 
-## S5 — Tailwind v4
+## S5 — Tailwind v4 (built on the branch)
 
 Upgrade from Tailwind 3 to v4; move `tailwind.config.js` tokens into an `@theme` block; check every page.
+
+Built with Tailwind's upgrade tool (`npx @tailwindcss/upgrade`), then fixed by hand: colours that point at
+theme.css variables go in `@theme inline` (otherwise each variable referred to itself); Tailwind 3's fixed `text-*`
+line heights restored (v4's ratios shrank headings whose size a page overrides); the browser's "Choose File" button
+restored. Checked by screenshotting 44 pages at desktop and phone width before and after on seeded data: all
+identical except the file inputs on the staff CSV-import and media-upload pages (6 px shorter) and the home
+page's randomly chosen promo item.
 
 ## S6 — Staff portal colours
 

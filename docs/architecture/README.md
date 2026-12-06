@@ -220,7 +220,7 @@ Key fields beyond the obvious (name, contact, social): `map_embed_url` (URLField
 
 ### Theming
 
-Colors are CSS custom properties (`--color-bg-primary`, etc.) referenced in `tailwind.config.js` as `brand.*` and `text.*` utility classes. Color choices for admin-editable fields use slug strings like `bg-primary` / `text-secondary` that map to these variables.
+Colors are CSS custom properties (`--color-bg-primary`, etc.) registered in the `@theme inline` block at the top of `static/src/input.css` (Tailwind v4, since S5) as `brand-*` and `text-*` utility classes. Color choices for admin-editable fields use slug strings like `bg-primary` / `text-secondary` that map to these variables.
 
 ### Color schemes (`apps/core` — `ColorScheme` model)
 

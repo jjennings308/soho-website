@@ -3,6 +3,10 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S5 (James)
+
+- Tailwind 3 → v4 (`@tailwindcss/cli`), keeping the site's look: Tailwind 3's fixed line heights stay.
+
 ## 2026-12-05 — Settings shims removed (James)
 
 - The server's `soho.service` now names `config.settings.prod`, so the `development.py` / `production.py` shims

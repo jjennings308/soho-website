@@ -7,7 +7,7 @@ from apps.core.models import SiteSettings
 class HomeActionBarTests(TestCase):
     def bar(self):
         html = self.client.get(reverse('core:home')).content.decode()
-        start = html.index('bg-[var(--color-bg-secondary)]')
+        start = html.index('bg-(--color-bg-secondary)')
         return html[start : html.index('</div>', start)]
 
     def test_all_three_buttons_when_links_are_set(self):
