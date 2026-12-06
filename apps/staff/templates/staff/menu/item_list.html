@@ -40,13 +40,13 @@
 
 <div class="sp-card">
   {% if items %}
-    <table class="sp-table">
+    <table class="sp-table sp-table--stack sp-table--compact">
       <thead>
         <tr>
           <th>Name</th>
           <th>Price</th>
-          <th style="text-align:center;">Available</th>
-          <th style="text-align:center;">Images</th>
+          <th class="sp-cell-center">Available</th>
+          <th class="sp-cell-center">Images</th>
           <th></th>
         </tr>
       </thead>
@@ -60,16 +60,16 @@
             {% if item.is_new %}<span class="sp-tag sp-tag--accent">New</span>{% endif %}
             {% if item.is_seasonal %}<span class="sp-tag sp-tag--muted">Seasonal</span>{% endif %}
           </td>
-          <td>{% if item.price %}${{ item.price }}{% else %}&mdash;{% endif %}</td>
-          <td style="text-align:center;">
+          <td data-label="Price">{% if item.price %}${{ item.price }}{% else %}&mdash;{% endif %}</td>
+          <td data-label="Available" class="sp-cell-center">
             {% if item.is_available %}
               <span class="sp-text-success">&#10003;</span>
             {% else %}
               <span class="sp-muted">&#10007;</span>
             {% endif %}
           </td>
-          <td style="text-align:center;">{{ item.images.count }}</td>
-          <td style="text-align:right;">
+          <td data-label="Images" class="sp-cell-center">{{ item.images.count }}</td>
+          <td class="sp-cell-end">
             <a href="{% url 'staff:menu_item' item.pk %}?next={{ request.get_full_path|urlencode }}" class="sp-btn sp-btn--outline" style="font-size:0.8rem;padding:0.25rem 0.75rem;">
               {% if staff_is_manager %}Edit{% else %}View{% endif %}
             </a>

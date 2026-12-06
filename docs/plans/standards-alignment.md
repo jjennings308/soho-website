@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S5 merged and released (2026-12-05); S6 built (branch `standards-v2-s6`, awaiting review).
+Status: S1–S6 merged and released (2026-12-05); S6c built (branch `standards-v2-s6c`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -55,7 +55,7 @@ restored. Checked by screenshotting 44 pages at desktop and phone width before a
 identical except the file inputs on the staff CSV-import and media-upload pages (6 px shorter) and the home
 page's randomly chosen promo item.
 
-## S6 — Staff portal colours (built on the branch)
+## S6 — Staff portal colours (merged)
 
 Convert the inline `style` colours under `apps/staff/templates` (about 190) to shared component classes; add a
 test that portal and page templates carry no colours. Check each portal page on a phone.
@@ -80,10 +80,19 @@ Convert the inline colours in the public templates (about 500 lines across 55 te
 templates are allowed and are part of that count) the same way, and extend the test to page templates. Screenshot
 every public page before and after.
 
-## S6c — Staff portal on phones
+## S6c — Staff portal on phones (built on the branch)
 
 Make the ten portal pages that scroll sideways at 390 px fit: dashboard, events, inquiries, media edit, menu items,
 picture picker, newsletter, popups, reviews, settings (mostly wide tables).
+
+Built: the seven wide tables (events, inquiries, menu items, newsletter, popups, reviews, colour schemes on
+Settings) take `sp-table--stack`. Below 768 px each row becomes a block: the first cell is its title and the others
+are labelled from their column (`data-label` on each cell). Menu items also take `sp-table--compact` (the short
+facts on one line, Edit beside the name), so the 171-item list stays about as long as before. The dashboard's and
+media edit's fixed grids use `sp-grid-3` and the new `sp-grid-aside`, which stack on phones. The picture picker
+already fitted in its dialog (only the fragment opened on its own was wide). Desktop screenshots of all 44 portal
+pages are unchanged; every portal page now fits 390 px. `StackedTableTests` checks each stacked cell's label
+matches its column.
 
 ## S7 — Errors, jobs and deploy
 

@@ -38,7 +38,37 @@ class HeaderActionsTests(TestCase):
     def test_phone_css_keeps_actions_and_hides_title(self):
         with open('static/src/input.css') as f:
             css = f.read()
-        phone = css[css.index('@media (max-width: 768px)') :]
+        # The portal's phone rules: the first phone media query after the Mobile heading.
+        mobile = css[css.index('/* ── Mobile ── */') :]
+        phone = mobile[mobile.index('@media (max-width: 768px)') :]
         phone = phone[: phone.index('\n}')]
         self.assertIn('.sp-topbar__title { display: none; }', phone)
         self.assertNotIn('.sp-topbar { display: none; }', phone)
+
+
+class StackedTableTests(TestCase):
+    """sp-table--stack tables turn rows into labelled blocks on phones (S6c); each cell's label is its column header."""
+
+    TABLE = re.compile(r'<table class="sp-table sp-table--stack[^"]*">(.*?)</table>', re.S)
+
+    def test_cells_carry_their_column_headers(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        root = Path(settings.BASE_DIR) / 'apps' / 'staff' / 'templates'
+        tables = 0
+        for path in sorted(root.rglob('*.html')):
+            for table in self.TABLE.findall(path.read_text()):
+                tables += 1
+                headers = [
+                    re.sub(r'<[^>]+>', '', h).strip().capitalize()
+                    for h in re.findall(r'<th\b[^>]*>(.*?)</th>', table, re.S)
+                ]
+                body = re.search(r'<tbody>(.*?)</tbody>', table, re.S).group(1)
+                for row in re.findall(r'<tr>(.*?)</tr>', body, re.S):
+                    cells = re.findall(r'<td\b([^>]*)>', row)
+                    labels = [(re.search(r'data-label="([^"]*)"', c) or [None, ''])[1] for c in cells]
+                    # The first cell is the row's title; an empty header (the actions column) has no label.
+                    self.assertEqual(labels, [''] + headers[1:], path.relative_to(root))
+        self.assertGreaterEqual(tables, 8)

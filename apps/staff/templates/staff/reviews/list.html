@@ -30,7 +30,7 @@
 
 <div class="sp-card">
   {% if reviews %}
-  <table class="sp-table">
+  <table class="sp-table sp-table--stack">
     <thead>
       <tr>
         <th>Reviewer</th>
@@ -51,16 +51,16 @@
           <div class="sp-meta">{{ review.reviewer_location }}</div>
           {% endif %}
         </td>
-        <td class="sp-text-accent" style="white-space:nowrap;">
+        <td data-label="Rating" class="sp-text-accent" style="white-space:nowrap;">
           {% for _ in review.star_range %}&#9733;{% endfor %}{% for _ in review.empty_star_range %}<span style="opacity:0.3;">&#9733;</span>{% endfor %}
         </td>
-        <td>
+        <td data-label="Source">
           <span class="sp-pill sp-pill--gray">{{ review.get_source_display }}</span>
         </td>
-        <td class="sp-muted" style="max-width:260px;font-size:0.82rem;">
+        <td data-label="Excerpt" class="sp-muted" style="max-width:260px;font-size:0.82rem;">
           {{ review.body|truncatechars:100 }}
         </td>
-        <td>
+        <td data-label="Active">
           <form method="post" action="{% url 'staff:review_toggle' review.pk %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit" class="sp-btn sp-btn--sm {% if review.is_active %}sp-btn--primary{% else %}sp-btn--outline{% endif %}">
@@ -68,7 +68,7 @@
             </button>
           </form>
         </td>
-        <td>
+        <td data-label="Featured">
           <form method="post" action="{% url 'staff:review_feature' review.pk %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit" class="sp-btn sp-btn--sm {% if review.is_featured %}sp-btn--primary{% else %}sp-btn--outline{% endif %}"

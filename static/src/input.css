@@ -1282,6 +1282,36 @@
 .sp-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-bg-tertiary); vertical-align: middle; }
 .sp-table tr:last-child td { border-bottom: none; }
 .sp-table tr:hover td { background: var(--color-bg-secondary); }
+.sp-table .sp-cell-center { text-align: center; }
+.sp-table .sp-cell-end { text-align: right; }
+/* sp-table--stack: on phones each row becomes a block, the first cell its title and the others labelled from
+   their column (data-label), so the page doesn't scroll sideways (S6c, 2026-12-05). */
+@media (max-width: 768px) {
+  .sp-table--stack thead { display: none; }
+  .sp-table--stack, .sp-table--stack tbody, .sp-table--stack tr, .sp-table--stack td { display: block; width: 100%; }
+  .sp-table--stack tr { padding: 0.75rem 0; border-bottom: 1px solid var(--color-bg-tertiary); }
+  .sp-table--stack tr:first-child { padding-top: 0; }
+  .sp-table--stack tr:last-child { border-bottom: none; padding-bottom: 0; }
+  .sp-table--stack tr:hover td { background: none; }
+  .sp-table--stack td { position: relative; padding: 0.2rem 0 0.2rem 6.5rem; border-bottom: none; text-align: left; max-width: none; white-space: normal; }
+  .sp-table--stack td:first-child { padding-left: 0; font-weight: 600; }
+  .sp-table--stack td[data-label] { min-height: 1.6rem; }  /* room for the label when the cell is empty */
+  .sp-table--stack td[data-label]::before {
+    content: attr(data-label); position: absolute; left: 0; top: 0.35rem; width: 6rem;
+    font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-mid-gray);
+  }
+  /* The action cell (no label): its buttons wrap on their own line. */
+  .sp-table--stack td:not([data-label]):not(:first-child) { padding-left: 0; padding-top: 0.6rem; }
+  .sp-table--stack td.sp-cell-center, .sp-table--stack td.sp-cell-end { text-align: left; }
+  /* --compact: for long lists of short facts (menu items); the labelled cells flow on one line under the title. */
+  .sp-table--compact tr { padding: 0.6rem 0; }
+  .sp-table--compact td:not(:first-child) { display: inline-block; width: auto; padding: 0.15rem 1rem 0 0; vertical-align: middle; }
+  .sp-table--compact td[data-label]::before { position: static; display: inline; width: auto; margin-right: 0.35rem; }
+  /* Its action cell sits at the right of the title line. */
+  .sp-table--compact tr { position: relative; }
+  .sp-table--compact td:first-child { padding-right: 5rem; }
+  .sp-table--compact td:not([data-label]):not(:first-child) { position: absolute; top: 0.5rem; right: 0; padding: 0; }
+}
 
 /* ── Buttons ── */
 .sp-btn {
@@ -1331,6 +1361,7 @@
 .sp-checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
 .sp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .sp-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+.sp-grid-aside { display: grid; grid-template-columns: 300px 1fr; gap: 1rem; }  /* preview beside a form */
 
 /* ── Stat grid ── */
 .sp-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
@@ -1361,7 +1392,7 @@
   .sp-topbar__actions { flex-wrap: wrap; gap: 0.5rem; }
   .sp-topbar:not(:has(.sp-topbar__actions > *)) { display: none; }
   .sp-content { padding: 1rem; }
-  .sp-grid-2, .sp-grid-3 { grid-template-columns: 1fr; }
+  .sp-grid-2, .sp-grid-3, .sp-grid-aside { grid-template-columns: 1fr; }
 }
 
 .sp-overlay {

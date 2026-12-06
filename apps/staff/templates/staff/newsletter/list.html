@@ -8,7 +8,7 @@
 {% block content %}
 <div class="sp-card">
   {% if newsletters %}
-    <table class="sp-table">
+    <table class="sp-table sp-table--stack">
       <thead>
         <tr>
           <th>Subject</th>
@@ -22,15 +22,15 @@
         {% for nl in newsletters %}
         <tr>
           <td style="font-weight:500;">{{ nl.subject }}</td>
-          <td>
+          <td data-label="Status">
             {% if nl.is_draft %}
               <span class="sp-pill sp-pill--gray">Draft</span>
             {% else %}
               <span class="sp-pill sp-pill--green">Sent</span>
             {% endif %}
           </td>
-          <td>{% if not nl.is_draft %}{{ nl.recipient_count }}{% else %}&mdash;{% endif %}</td>
-          <td class="sp-muted" style="white-space:nowrap;">
+          <td data-label="Recipients">{% if not nl.is_draft %}{{ nl.recipient_count }}{% else %}&mdash;{% endif %}</td>
+          <td data-label="Date" class="sp-muted" style="white-space:nowrap;">
             {% if nl.is_draft %}
               Created {{ nl.created_at|date:"M j, Y" }}
             {% else %}

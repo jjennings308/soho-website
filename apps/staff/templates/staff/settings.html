@@ -70,7 +70,7 @@
     </div>
 
     {% if color_schemes %}
-      <table class="sp-table">
+      <table class="sp-table sp-table--stack">
         <thead>
           <tr>
             <th>Name</th>
@@ -83,7 +83,7 @@
           {% for scheme in color_schemes %}
           <tr>
             <td style="font-weight:500;">{{ scheme.name }}</td>
-            <td>
+            <td data-label="Palette">
               <div style="display:flex;gap:5px;align-items:center;">
                 {% include "staff/components/color_swatch.html" with color=scheme.bg_color title="Background" only %}
                 {% include "staff/components/color_swatch.html" with color=scheme.primary_color title="Primary" only %}
@@ -91,7 +91,7 @@
                 {% include "staff/components/color_swatch.html" with color=scheme.text_color title="Text" only %}
               </div>
             </td>
-            <td>
+            <td data-label="Default">
               {% if scheme.is_default %}
                 <span class="sp-pill sp-pill--gold">Default</span>
               {% endif %}
