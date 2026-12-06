@@ -48,11 +48,15 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Staff portal components:** the `sp-*` classes in the Staff Portal section of `static/src/input.css` — layout
   (`sp-shell`, `sp-topbar`, `sp-content`), `sp-card`, `sp-btn` + `--primary` / `--gold` / `--outline` /
   `--danger` / `--sm`, `sp-pill--*`, `sp-table`, `sp-input` / `sp-select` / `sp-textarea` / `sp-label` /
-  `sp-help`, `sp-alert--*`, `sp-tag--*`, and text helpers (`sp-muted`, `sp-note`, `sp-meta`, `sp-empty`,
+  `sp-help`, `sp-alert--*`, `sp-tag--*`, `sp-grid-2` / `-3` / `-aside` (stack on phones), and text helpers (`sp-muted`, `sp-note`, `sp-meta`, `sp-empty`,
   `sp-eyebrow`, `sp-link`, `sp-card-link`). A colour that comes from a record is drawn by a template in
   `apps/staff/templates/staff/components/` (`color_swatch.html`, `color_token_sample.html`,
   `scheme_preset_button.html`). `apps/staff/tests/test_template_colours.py` fails on a `<style>` block or a
   colour in a `style` attribute anywhere else under `apps/staff/templates`.
+- **Staff tables on phones:** a wide `sp-table` takes `sp-table--stack` (rows become labelled blocks below 768 px;
+  each body cell carries `data-label` with its column header, the first cell is the title, the actions column has
+  none); `sp-table--compact` puts the facts on one line for long lists. A table that stays a table scrolls inside
+  its card (`overflow-x:auto`). Every portal page fits 390 px.
 - **Menu colour rules and the design-system enforcement rules** in `docs/architecture/README.md` are binding.
 - **Site-wide settings:** `SiteSettings` singleton, injected by context processor.
 - **Media:** `apps/media` is the single library. Deleted files move to `media/gallery/deleted/`;
@@ -76,8 +80,8 @@ patterns into new code.
 
 - **Public page templates carry inline colours** (about 500 lines across 55 templates outside the staff portal;
   emails and component templates are allowed and are part of that count). Convert like the portal (plan S6b).
-- **Ten staff portal pages scroll sideways on a 390 px phone** (dashboard, events, inquiries, media edit, menu items,
-  picture picker, newsletter, popups, reviews, settings), mostly wide tables (plan S6c).
+- **Browser `confirm()` and `alert()` in the staff portal:** 13 `confirm()` calls on delete and send buttons in nine
+  templates, and two `alert()` calls in the menu and item pages' scripts. Confirm inline (Remove? Yes / No) instead.
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).

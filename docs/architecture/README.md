@@ -438,7 +438,7 @@ Purpose-built dashboard for customer's staff. Intentionally simpler than Django 
 - No models of its own. One data migration (`staff/0001`) creates the `Staff Manager` group used for access tiers (`apps/staff/permissions.py`).
 - ~~All styles are inline CSS using brand CSS custom properties~~ — **withdrawn by James 2026-12-05**. Since S6 the portal's colours are `sp-*` classes (and each page's own classes) in the Staff Portal section of `static/src/input.css`; colours from records go through `staff/components/`. Templates have no `<style>` blocks or inline colours (`apps/staff/tests/test_template_colours.py`).
 - Alpine.js collapsible sidebar sections (Operations, Content, Tools) with state persisted in `sessionStorage`.
-- Newsletter body is a plain `<textarea>` in the staff portal (the `Newsletter` model stores it as `CKEditor5Field`, but staff don't need rich text for basic sends). Django admin still available for rich-text composition if needed.
+- Newsletter body is edited with CKEditor 5 in the staff portal (`CKEditor5Widget`, config `newsletter`, in `apps/staff/forms.py`); the `Newsletter` model stores it as `CKEditor5Field`.
 
 ### Deployment
 
