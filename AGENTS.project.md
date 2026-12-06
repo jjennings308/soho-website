@@ -66,6 +66,13 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Confirming in the staff portal:** a button that deletes, sends or imports uses
   `staff/partials/_confirm_button.html` (asks inline, Yes / No). No browser `confirm()` or `alert()`; a test fails on
   either under `apps/staff/templates`. Script errors show on the page (e.g. the picker's footer message).
+- **Public site styles:** components are the `@utility` blocks in `static/src/input.css` (`card`, `menu-item`,
+  `site-nav`, `t-*` typography, `btn-*`); page pieces are the classes in its "Public site" section; tokens in its
+  `@theme` blocks (event-type colours are `--color-event-*`, named by `Event.type_key`). Page templates hold no
+  colours: `apps/core/tests/test_template_colours.py` fails on a `<style>` block, an inline colour (Alpine `:style`
+  included) or a colour hover handler; emails, component templates and `templates/admin/` are exempt. Colours from
+  records go through components (`menu/components/promo_colors.html` for promo schemes). Toggle looks with
+  `:class`, not a string `:style` (that replaces the whole style attribute).
 - **Menu colour rules and the design-system enforcement rules** in `docs/architecture/README.md` are binding.
 - **Site-wide settings:** `SiteSettings` singleton, injected by context processor.
 - **Media:** `apps/media` is the single library. Deleted files move to `media/gallery/deleted/`;
@@ -87,11 +94,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 Where the code doesn't follow `AGENTS.md` yet. Fix through `docs/plans/standards-alignment.md`; don't copy these
 patterns into new code.
 
-- **Public page templates carry inline colours** (about 500 lines across 55 templates outside the staff portal;
-  emails and component templates are allowed and are part of that count). Convert like the portal (plan S6b).
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
-- The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
 - No staging site (gap to close, decided by James 2026-12-05).
 - No dependency-layer table or layer-check script (gap to close, decided by James 2026-12-05).

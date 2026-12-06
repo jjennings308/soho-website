@@ -123,13 +123,12 @@ The general rule (no colours in page templates) is in AGENTS.md *Templates and d
 
 - Colours belong only in the component templates (`banner_full.html`, `50_50.html`, `_panel_side.html`), driven by model fields (`banner.bg_color`, `panel.text_color`).
 - If a section needs colour control, it must be a `Banner` or `PanelSide` record — not an inline-styled `<section>` in the page template.
+- Everything else is a class in the "Public site" section of `static/src/input.css` (S6b moved about 260 inline colour
+  styles there, one class per distinct style), or a token in its `@theme` block (e.g. `--color-event-*` for the
+  events calendar). A promo menu's scheme colours go through `menu/components/promo_colors.html`.
 
-Check the page templates before committing (zero matches expected; colours live only in component templates and `theme.css`):
-
-```bash
-grep -n "background-color\|color:" templates/about.html
-grep -n "background-color\|color:" templates/home.html
-```
+`apps/core/tests/test_template_colours.py` fails on a `<style>` block, an inline colour (including Alpine `:style`) or
+a colour hover handler in any page template; emails, component templates and `templates/admin/` are exempt.
 
 ### Menu color rules — CRITICAL
 
@@ -148,19 +147,16 @@ Menu templates have an additional specific rule about color sources:
 
 **The `--color-promo-*` compatibility shim** — `homepage_item_card.html` and `promo_subcat_card.html` use `var(--color-promo-*)` CSS variables internally. Non-promo menu sections that reuse these card templates must map those variables to standard theme colors on the section wrapper:
 
-```django
-{#
-  Color note: --color-promo-* mapped to STANDARD THEME COLORS.
-  Compatibility shim so card templates can be reused unchanged.
-  Do NOT replace with custom colors — weekly_specials uses site branding only.
-#}
-<section style="
+```css
+/* static/src/input.css — the section wrapper takes class="specials-widget" */
+.specials-widget {
   --color-promo-primary: var(--color-text-heading);
-  --color-promo-accent:  var(--color-text-accent);
-  --color-promo-text:    var(--color-text-primary);
-  --color-promo-bg:      var(--color-bg-secondary);
-  background-color: var(--color-bg-secondary);
-">
+  --color-promo-accent: var(--color-text-accent);
+  --color-promo-text: var(--color-text-primary);
+  --color-promo-bg: var(--color-bg-secondary);
+  background-color: var(--color-white);
+  color: var(--color-text-primary);
+}
 ```
 
 This mapping must NEVER be replaced with hardcoded hex values, custom color picks, or any value not drawn from the standard `--color-*` theme variables.

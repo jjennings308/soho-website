@@ -3,6 +3,14 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — S6b (James)
+
+- The 400 and 500 pages take the 403/404 look (light, the site's own stylesheet and fonts); their old dark page and
+  Google Fonts are gone.
+- Event-type colours are design tokens (`--color-event-*`), no longer hex values in `apps/events/models.py`.
+- The last deprecated gallery templates (`templates/gallery/partials/grid.html`, `item_card.html`; nothing included
+  them) deleted, decided by James 2026-12-06. The 400/500 redesign approved by James the same day.
+
 ## 2026-12-06 — S7 (James)
 
 - SoHo's off-server backups copy ShareBucketList's set-up: nightly from popsicletoes.us, database and `media/`, 14
