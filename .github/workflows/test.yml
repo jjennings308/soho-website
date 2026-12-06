@@ -65,6 +65,9 @@ jobs:
           ruff check
           ruff format --check
 
+      - name: Dependency layers (imports; the test suite also checks foreign keys)
+        run: python scripts/check_layers.py
+
       - name: No missing migrations
         run: python manage.py makemigrations --check --dry-run
 
