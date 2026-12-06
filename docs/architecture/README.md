@@ -446,10 +446,12 @@ VPS: `209.46.125.163`, app root `/var/www/soho/`, runs as `www-data`. Service na
 
 Branches, release and deploy follow AGENTS.md *Git, release and deploy*. SoHo specifics:
 
-- **Release:** `scripts/release.sh --deploy` needs `SOHO_SSH=user@host`; `--skip-tests` if the test DB is unavailable.
+- **Release:** `scripts/release.sh` (deploy only) checks your `main` matches GitHub, then runs `deploy.sh` on the VPS;
+  needs `SOHO_SSH=user@host`.
 - **Deploy:** `/var/www/soho/scripts/deploy.sh` (replaces the old `soho_full` alias); `--force` re-runs every
-  step. The health check hits gunicorn on `127.0.0.1:8000` to bypass nginx's staff-preview basic auth. Logs to
-  `logs/deploy.log`.
+  step. Takes a `pg_dump` before pending migrations, checks Gunicorn directly and then nginx (with the basic-auth
+  login in `/etc/soho/healthcheck.netrc`), prunes week-old hashed static files. Logs to `logs/deploy.log`. Details,
+  error emails, backups and the restore drill: `scripts/README.md`.
 
 The VPS runs its *current* copy of `deploy.sh` — changes to the script take effect on the following deploy.
 

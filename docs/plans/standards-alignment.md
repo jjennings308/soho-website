@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S6 merged and released (2026-12-05); S6c and S6d built (branches `standards-v2-s6c`, `standards-v2-s6d`, awaiting review).
+Status: S1–S6d merged and released; S7 built (branch `standards-v2-s7`, awaiting review, 2026-12-06).
 
 ## S1 — Agent files and docs (merged)
 
@@ -80,7 +80,7 @@ Convert the inline colours in the public templates (about 500 lines across 55 te
 templates are allowed and are part of that count) the same way, and extend the test to page templates. Screenshot
 every public page before and after.
 
-## S6c — Staff portal on phones (built on the branch)
+## S6c — Staff portal on phones (merged)
 
 Make the ten portal pages that scroll sideways at 390 px fit: dashboard, events, inquiries, media edit, menu items,
 picture picker, newsletter, popups, reviews, settings (mostly wide tables).
@@ -94,7 +94,7 @@ already fitted in its dialog (only the fragment opened on its own was wide). Des
 pages are unchanged; every portal page now fits 390 px. `StackedTableTests` checks each stacked cell's label
 matches its column.
 
-## S6d — Inline confirmation instead of browser dialogs (built on the branch)
+## S6d — Inline confirmation instead of browser dialogs (merged)
 
 Found during S6c: the portal used the browser's `confirm()` on 13 buttons in nine templates and `alert()` twice.
 Built: `staff/partials/_confirm_button.html` (Alpine; the first click shows the question with Yes / No and moves
@@ -104,11 +104,34 @@ adding pictures to an item) now show their message in the picker's footer. The q
 width, so asking never widens a table. `InlineConfirmTests` fails on `confirm(` or `alert(` in staff templates.
 Checked in a browser: ask, No, Yes (deletes), no dialogs and no script errors on the pages touched.
 
-## S7 — Errors, jobs and deploy
+## S7 — Errors, jobs and deploy (built on the branch)
 
 Scrubbed error-email handler (no locals, POST data, cookies or headers; one email per error per hour) and one
 job-email helper to `ADMINS`. `deploy.sh`: `pg_dump` before `migrate`, prune old hashed static files, health
 check through nginx as well. Off-server backups with a monthly restore drill.
+
+Built (ported from ShareBucketList where it already existed):
+- `apps/core/alerts.py` (`AlertEmailHandler`, flood guard in a small file cache) replaces `AdminEmailHandler` in
+  prod.py. Production now sets `SERVER_EMAIL` to the SMTP sender: before, error emails went out as Django's default
+  `root@localhost`, which the provider very likely refused.
+- `apps/core/job_mail.py` (`report()`) and `manage.py notify_admins`; `scripts/lib/soho_common.sh` (`fail`,
+  `soho_notify`). SoHo has no scheduled jobs; `backup_prod.sh` is the first user.
+- `/healthz/` (200 when the database answers, 503 otherwise).
+- `deploy.sh`: when migrations are pending, a `pg_dump` to `backups/pre-migrate/` (newest 10) before `migrate`, named
+  in the rollback message; health check of Gunicorn (home, `/healthz/`) and then nginx (home, stylesheet,
+  `/healthz/`) with the basic-auth login from `/etc/soho/healthcheck.netrc`; `manage.py prune_static` (hashed files
+  the manifest no longer lists, older than a week) after a good deploy.
+- `scripts/backup_prod.sh` + `deploy/backup/soho-backup.{service,timer}` on popsicletoes.us, like ShareBucketList's
+  (database and `media/`, 14 daily / 8 weekly / 12 monthly); `scripts/restore_check.sh` monthly on the dev machine.
+  Set-up steps in `scripts/README.md`.
+
+Checked: tests for the handler (nothing private mailed, one email per error per hour, prod wiring and sender), job
+mail, `notify_admins`, `prune_static` and `/healthz/`. `deploy.sh`'s dump, retention and both health checks (through
+`sudo` with a netrc login) exercised against the local database and dev server. `backup_prod.sh` run end to end twice
+against a stand-in production (real `pg_dump`, `rsync` hard links, retention, `--check`, the failure path). The
+drill's restore, migration check and row counts run against local Postgres (Docker Hub isn't reachable from the
+build machine, so the container start itself is SBL's unchanged code). Not checkable here: the real VPS and nginx,
+the backup machine, and mail delivery: James's first deploy and backup run do that.
 
 ## S8 — Layers and staging
 

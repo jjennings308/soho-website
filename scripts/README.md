@@ -1,0 +1,96 @@
+# scripts/
+
+| Script | Runs on | What it does |
+|---|---|---|
+| `release.sh` | dev machine | Checks your `main` matches GitHub, then runs `deploy.sh` on the VPS over SSH (needs `SOHO_SSH`). |
+| `deploy.sh` | VPS | Deploys `origin/main` (steps in its header). Logs to `logs/deploy.log`. |
+| `backup_prod.sh` | backup machine (popsicletoes.us) | Nightly copy of production's database and `media/`. |
+| `restore_check.sh` | dev machine | Monthly restore drill: proves a backup restores and Django can read it. |
+| `lib/soho_common.sh` | (sourced) | Shared helpers: logging, `fail`, `soho_notify`, SSH, dump, retention. |
+
+## Deploy (deploy.sh)
+
+What it does on every deploy, in order: lock → refuse a dirty checkout → `git merge --ff-only` → `pip install` only
+if `requirements/` changed → `check --deploy` → **when migrations are pending:** `pg_dump` to
+`backups/pre-migrate/` (newest 10 kept), then `migrate` → `createcachetable` → `collectstatic` (no `--clear`) →
+restart → **health check** → prune hashed static files older than a week (`manage.py prune_static`).
+
+The health check asks Gunicorn directly (home page, `/healthz/`) and then nginx (home page, the stylesheet the home
+page links, `/healthz/`), and exits 1 if any of them doesn't answer 2xx/3xx. On a failure after the code moved it
+prints the exact rollback commands, and the pre-migration dump if it took one.
+
+**Set up once on the VPS (James, needs sudo):** the check through nginx needs the site's basic-auth login, in a file
+only root can read. Without it that half of the check is skipped with a warning.
+
+```bash
+sudo install -d -m 700 /etc/soho
+sudo install -m 600 /dev/null /etc/soho/healthcheck.netrc
+sudo nano /etc/soho/healthcheck.netrc      # one line, with the real login:
+#   machine soho.tazcomputer.com login USER password PASS
+```
+
+`pg_dump` runs as `www-data` with the database settings from `.env`, so nothing else is needed for the pre-migration
+dump. `backups/` is git-ignored.
+
+## Error emails and job reports
+
+- **Server errors** email `ADMIN_EMAIL` (from `.env`) through `apps.core.alerts.AlertEmailHandler`: the error, the
+  path, the user id and the traceback, never POST data, the query string, cookies, headers or local variables; one
+  email per distinct error per hour (the next one says how many repeats there were). Everything still goes to
+  `logs/django_errors.log`.
+- **Scripts and scheduled jobs** report to the same address, never a crontab `MAILTO` or another address setting:
+  `apps.core.job_mail.report(subject, body)` from Python, `manage.py notify_admins --subject …` (body on stdin) from
+  shell, which `fail()` in `lib/soho_common.sh` uses. Subjects start `[SoHo job]`. No secrets or personal data in
+  bodies.
+- Both send from `SERVER_EMAIL`, which production sets to the SMTP sender (`EMAIL_HOST_USER`).
+- **Test the mail** on the VPS:
+  `echo hello | sudo -u www-data DJANGO_SETTINGS_MODULE=config.settings.prod /var/www/soho/.venv/bin/python manage.py notify_admins --subject test`
+
+SoHo has no scheduled jobs (2026-12-06). A new one runs its command and pipes any failure to `notify_admins`.
+
+## Production backups (backup_prod.sh, on popsicletoes.us)
+
+Every night it copies production onto the backup machine, only ever reading production:
+
+- `~/backups/soho/db/YYYY-MM-DD.dump`: the database (`pg_dump -Fc`), checked before it is kept;
+- `~/backups/soho/files/YYYY-MM-DD/media/`: `media/`. Files that didn't change share disk space with the day before
+  (hard links), so every day is a full copy.
+
+It keeps 14 daily, 8 weekly and 12 monthly backups, and writes one line per run to `~/backups/soho/backup.log`. A
+failed run exits 1, deletes nothing, emails `ADMIN_EMAIL` and shows as failed in `systemctl --user status
+soho-backup`. It runs at 02:50, after ShareBucketList's backup.
+
+**Set up once on popsicletoes.us** (the SSH key and `rsync` are already there for ShareBucketList's backup):
+
+```bash
+git clone git@github.com:jjennings308/soho-website.git ~/projects/soho-website
+printf 'ADMIN_EMAIL=you@example.com\nEMAIL_HOST_USER=sender@example.com\n' > ~/projects/soho-website/.env   # for failure emails (sendmail)
+bash ~/projects/soho-website/scripts/backup_prod.sh --check     # every line should say ok; changes nothing
+bash ~/projects/soho-website/scripts/backup_prod.sh             # the first backup, now
+cp ~/projects/soho-website/deploy/backup/soho-backup.* ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now soho-backup.timer
+```
+
+The clone only provides the scripts; it needs no virtualenv. Run `git pull` there when the scripts change.
+`--check` also compares `pg_restore` with production's `pg_dump` version, and says how failures will be emailed.
+
+**Checking on it:** `tail ~/backups/soho/backup.log`, `systemctl --user list-timers soho-backup.timer`,
+`journalctl --user -u soho-backup`.
+
+## Restore drill (restore_check.sh, monthly, on the dev machine)
+
+It proves a backup can be restored. It needs Docker and the repo's `.venv`:
+
+```bash
+scp popsicletoes.us:backups/soho/db/$(date +%F).dump ~/db_backups/soho-drill.dump
+bash scripts/restore_check.sh ~/db_backups/soho-drill.dump && rm ~/db_backups/soho-drill.dump
+```
+
+It restores the dump into a throwaway Postgres container (`postgres:17`; set `SOHO_DRILL_PG` to match production's
+major version or newer), lists any of this code's migrations that aren't in the backup yet (normal when the code is
+ahead of production), prints a row count for every model and removes the container. It fails if there are no menu
+items. Neither the dev database nor production is touched. It ends with `OK` or `RESTORE CHECK FAILED: …`.
+
+**Restoring production for real** is James's call, after a `pg_dump` of whatever is there now. Restore the dump with
+`pg_restore --clean --if-exists --no-owner -d <DB_NAME>`, copy the day's `files/…/media/` back with `rsync`, then
+restart the app.
