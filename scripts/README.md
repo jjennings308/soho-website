@@ -7,6 +7,7 @@
 | `backup_prod.sh` | backup machine (popsicletoes.us) | Nightly copy of production's database and `media/`. |
 | `restore_check.sh` | dev machine | Monthly restore drill: proves a backup restores and Django can read it. |
 | `lib/soho_common.sh` | (sourced) | Shared helpers: logging, `fail`, `soho_notify`, SSH, dump, retention. |
+| `check_layers.py` | dev machine, CI | Apps only depend down the layer table in `AGENTS.project.md` (`--models` checks foreign keys too). |
 
 ## Deploy (deploy.sh)
 
