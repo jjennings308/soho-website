@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S6d merged and released; S7 built (branch `standards-v2-s7`, awaiting review, 2026-12-06).
+Status: S1–S6d merged and released; S7 and S6b built (branches `standards-v2-s7`, `standards-v2-s6b`, awaiting review, 2026-12-06).
 
 ## S1 — Agent files and docs (merged)
 
@@ -16,8 +16,8 @@ and plans updated.
   formatting-only commit; the last findings fixed by hand, including a `NameError` in `load_soho_menu`.
 - Remove `node_modules/` from git (it is already in `.gitignore`).
   Nothing at runtime used it, so nothing needed copying first.
-- Still open: the Google Fonts on the 400/500 pages. (The leftover `templates/gallery/index.html` was deleted in S4,
-  approved by James.)
+- The leftover `templates/gallery/index.html` was deleted in S4, approved by James. (The Google Fonts on the 400/500
+  pages and the last two `templates/gallery/partials/` went in S6b.)
 
 ## S3 — CI (merged)
 
@@ -74,11 +74,35 @@ the "(optional)" notes on the popup form, now the mid-grey every other form uses
 menu items list, now outlined like the other tags (1 px). Each portal page was checked on a phone: ten already
 scrolled sideways before S6 (S6c).
 
-## S6b — Public page colours
+## S6b — Public page colours (built on the branch)
 
 Convert the inline colours in the public templates (about 500 lines across 55 templates; emails and component
 templates are allowed and are part of that count) the same way, and extend the test to page templates. Screenshot
 every public page before and after.
+
+Built: the 261 inline colour styles in 36 page templates became classes in a new "Public site" section of
+`static/src/input.css` (one class per distinct style, values unchanged; ~180 classes), plus:
+- six `<style>` blocks moved there too (menu item modal, gallery, navigation, base; 400 and 500 rebuilt);
+- 28 inline hover handlers became `:hover` rules;
+- template-driven colours became state classes (`is-invalid`, `is-active`, `is-today`, `cal-day--outside`, the
+  `tone-*` / `text-tone-*` menu section tones);
+- promo scheme colours go through `menu/components/promo_colors.html`;
+- the events calendar's type colours moved from Python (`Event.TYPE_COLORS`, `Event.color`) to `--color-event-*`
+  tokens, chosen by the new `Event.type_key`;
+- the 400 and 500 pages use the site stylesheet and the 403/404 look (light, the site's fonts) instead of their own
+  dark page with Google Fonts.
+
+Bugs found and fixed on the way: the event inquiry form's Send button and the calendar's Calendar/Agenda toggle were
+unstyled on the live site (a string Alpine `:style` replaced their whole style attribute); gallery captions never
+showed on hover (the rule named a `.gallery-card` class nothing had).
+
+`apps/core/template_checks.py` holds the colour patterns; `apps/core/tests/test_template_colours.py` covers the public
+templates (emails, components and `templates/admin/` exempt) and the staff test uses the same patterns.
+
+Checked by screenshotting 26 public pages and 7 interactive states (phone menu, Menu dropdown, contact and inquiry
+modals, site popup, menu item modal, subscribe error, cookie banner) at 1280 and 390 px before and after: identical
+except the fixes above, the rebuilt 400/500 pages, and differences from the home page's random featured item and the
+social page's open/closed clock.
 
 ## S6c — Staff portal on phones (merged)
 

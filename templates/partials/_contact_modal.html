@@ -2,7 +2,7 @@
 {# Requires site_settings in context (injected by context processor globally).   #}
 
 <!-- Backdrop -->
-<div x-show="contactOpen"
+<div class="modal-backdrop" x-show="contactOpen"
      x-transition:enter="transition ease-out duration-200"
      x-transition:enter-start="opacity-0"
      x-transition:enter-end="opacity-100"
@@ -11,52 +11,36 @@
      x-transition:leave-end="opacity-0"
      @click="contactOpen = false"
      @keydown.escape.window="contactOpen = false"
-     style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;"
      x-cloak>
 </div>
 
 <!-- Modal card -->
-<div x-show="contactOpen"
+<div class="contact-modal" x-show="contactOpen"
      x-transition:enter="transition ease-out duration-250"
      x-transition:enter-start="opacity-0 scale-95"
      x-transition:enter-end="opacity-100 scale-100"
      x-transition:leave="transition ease-in duration-150"
      x-transition:leave-start="opacity-100 scale-100"
      x-transition:leave-end="opacity-0 scale-95"
-     style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-            z-index:201;width:92%;max-width:660px;max-height:90vh;
-            overflow-y:auto;border-radius:8px;overflow:hidden;
-            box-shadow:0 16px 48px rgba(0,0,0,0.4);
-            background:var(--color-bg-secondary);"
      x-cloak>
 
   <!-- Close button -->
-  <button @click="contactOpen = false" aria-label="Close"
-          style="position:absolute;top:10px;right:10px;
-                 background:rgba(0,0,0,0.35);border:none;cursor:pointer;
-                 color:#fff;width:30px;height:30px;border-radius:50%;
-                 font-size:1.1rem;line-height:1;display:flex;align-items:center;justify-content:center;">
+  <button class="modal-close" @click="contactOpen = false" aria-label="Close">
     &times;
   </button>
 
   <div style="padding:2rem;">
 
     <!-- Header -->
-    <h2 style="font-family:var(--font-nav);font-size:0.85rem;letter-spacing:0.18em;
-               text-transform:uppercase;color:var(--color-gold-primary);
-               margin:0 0 1.5rem;">Get in Touch</h2>
+    <h2 class="contact-modal__title">Get in Touch</h2>
 
     <!-- Contact info row -->
-    <div style="display:flex;flex-wrap:wrap;gap:1.5rem;
-                padding-bottom:1.5rem;margin-bottom:1.5rem;
-                border-bottom:1px solid rgba(201,168,76,0.18);">
+    <div class="contact-modal__details">
 
       {% if site_settings.address_line1 %}
       <div>
-        <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
-                    color:var(--color-gold-primary);margin-bottom:0.3rem;">Address</div>
-        <address style="font-style:normal;font-size:0.85rem;
-                        color:var(--color-text-primary);line-height:1.55;">
+        <div class="contact-modal__label">Address</div>
+        <address class="contact-modal__address">
           {{ site_settings.address_line1 }}
           {% if site_settings.address_line2 %}<br>{{ site_settings.address_line2 }}{% endif %}
           {% if site_settings.city or site_settings.state %}
@@ -68,10 +52,8 @@
 
       {% if site_settings.phone %}
       <div>
-        <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
-                    color:var(--color-gold-primary);margin-bottom:0.3rem;">Phone</div>
-        <a href="tel:{{ site_settings.phone }}"
-           style="font-size:0.85rem;color:var(--color-text-primary);text-decoration:none;">
+        <div class="contact-modal__label">Phone</div>
+        <a class="contact-modal__value" href="tel:{{ site_settings.phone }}">
           {{ site_settings.phone }}
         </a>
       </div>
@@ -79,10 +61,8 @@
 
       {% if site_settings.email %}
       <div>
-        <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
-                    color:var(--color-gold-primary);margin-bottom:0.3rem;">Email</div>
-        <a href="mailto:{{ site_settings.email }}"
-           style="font-size:0.85rem;color:var(--color-text-primary);text-decoration:none;">
+        <div class="contact-modal__label">Email</div>
+        <a class="contact-modal__value" href="mailto:{{ site_settings.email }}">
           {{ site_settings.email }}
         </a>
       </div>

@@ -62,7 +62,7 @@
   {# ── Tailwind compiled output ─────────────────────────────────────────── #}
   <link rel="stylesheet" href="{% static 'dist/output.css' %}">
   
-  <style>[x-cloak] { display: none !important; }</style>
+  {# [x-cloak] { display: none } is in static/src/input.css #}
   {% block extra_css %}{% endblock %}
   {% block extra_head %}{% endblock %}
 
@@ -79,15 +79,7 @@
   {% if messages %}
   <div style="position:fixed;top:80px;right:1rem;z-index:200;max-width:380px;">
     {% for message in messages %}
-    <div style="
-      background: var(--color-bg-secondary, #1a1a1a);
-      border-left: 3px solid var(--color-bg-accent, #c9972a);
-      color: var(--color-text-primary, #f5f0e8);
-      padding: 1rem 1.25rem;
-      margin-bottom: 0.5rem;
-      font-family: var(--font-secondary, sans-serif);
-      font-size: 0.875rem;
-    ">{{ message }}</div>
+    <div class="site-message">{{ message }}</div>
     {% endfor %}
   </div>
   {% endif %}

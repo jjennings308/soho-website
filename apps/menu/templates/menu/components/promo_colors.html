@@ -1,0 +1,7 @@
+{% comment %}
+  The style attribute that gives a promo block its colour scheme's colours, as --color-promo-* variables; classes such
+  as promo-scope and promo-heading use them. The colours are hex values from the menu's ColorScheme (a recorded
+  deviation), so they are written here rather than in the page (AGENTS.md; S6b, 2026-12-06).
+  Use inside the opening tag:  <div class="promo-scope"{% include "menu/components/promo_colors.html" with colors=colors only %}>
+    colors  menu.resolve_colors(): primary, accent, text, bg
+{% endcomment %} style="--color-promo-primary: {{ colors.primary }}; --color-promo-accent: {{ colors.accent }}; --color-promo-text: {{ colors.text }}; --color-promo-bg: {{ colors.bg }};"

@@ -11,11 +11,7 @@
 
   {% cycle "primary" "secondary" "tertiary" as section_bg silent %}
 
-  <section class="py-6 px-12"
-    style="
-      background-color: var(--color-bg-{{ section_bg }});
-      color: var(--color-text-{{ section_bg }});
-    ">
+  <section class="py-6 px-12 tone-{{ section_bg }}">
 
     <h3 class="text-2xl font-bold text-center">
       {{ category.list.0.category.display_name }}
@@ -39,7 +35,7 @@
       >
         <div class="flex justify-between items-start mb-2">
 
-          <h4 class="font-semibold text-lg" style="color: var(--color-text-heading);">
+          <h4 class="font-semibold text-lg heading-tone">
             {{ item.name }}
             {% if item.is_seasonal %}
               <div class="mt-1 text-xs inline-block px-1 py-1 rounded-sm bg-theme-badge text-white">
@@ -59,7 +55,7 @@
 
         </div>
 
-        <p class="text-sm opacity-80" style="color: inherit;">
+        <p class="text-sm opacity-80 text-inherit">
           {{ item.short_description }}
         </p>
 
@@ -71,7 +67,7 @@
       {% for subcat in subcategories %}
       <div class="{% if forloop.parentloop.counter|divisibleby:2 %}bg-white/10{% else %}bg-black/10{% endif %} rounded-lg shadow-sm p-5 hover:shadow-lg transition">
 
-        <h4 class="font-semibold text-lg mb-3" style="color: var(--color-text-heading);">
+        <h4 class="font-semibold text-lg mb-3 heading-tone">
           {{ subcat.list.0.subcategory.display_name }}
         </h4>
 

@@ -42,7 +42,7 @@
     </div>
     {% endif %}
 
-    <div class="flex-1 min-w-0{% if not assignment.menu_item.is_available_today %} avail-off{% endif %}" style="color: var(--color-text-{{ color_key }});">
+    <div class="flex-1 min-w-0{% if not assignment.menu_item.is_available_today %} avail-off{% endif %} text-tone-{{ color_key }}">
 
       <div class="flex justify-between items-start gap-2 mb-1">
         <h4 class="card__title">

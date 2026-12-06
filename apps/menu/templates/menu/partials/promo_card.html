@@ -19,19 +19,11 @@
 
 {% with colors=menu.resolve_colors %}
 <div
-  class="menu-promo-block py-8 px-6 md:px-12"
-  style="
-    --color-promo-primary: {{ colors.primary }};
-    --color-promo-accent:  {{ colors.accent }};
-    --color-promo-text:    {{ colors.text }};
-    --color-promo-bg:      {{ colors.bg }};
-    background-color: var(--color-promo-bg);
-    color: var(--color-promo-text);
-  "
+  class="menu-promo-block py-8 px-6 md:px-12 promo-scope"{% include "menu/components/promo_colors.html" with colors=colors only %}
 >
 
   {# ── Promo heading ── #}
-  <h2 class="text-center mb-1" style="color: var(--color-promo-primary);">
+  <h2 class="text-center mb-1 promo-heading">
     {{ menu.display_name|default:menu.title }}
   </h2>
 
@@ -52,8 +44,7 @@
         {% with total_cats=menu.menu_category_assignments.all|length %}
         {% if total_cats > 1 %}
           <h3
-            class="text-center mt-6 mb-2"
-            style="color: var(--color-promo-accent);"
+            class="text-center mt-6 mb-2 promo-subheading"
           >
             {{ category.display_name }}
           </h3>
@@ -89,8 +80,7 @@
   <div class="text-center mt-6">
     <a
       href="{% url 'menu:menu_detail' menu.slug %}"
-      class="text-eyebrow hover:underline"
-      style="color: var(--color-promo-primary);"
+      class="text-eyebrow hover:underline promo-heading"
     >
       View Full Menu →
     </a>

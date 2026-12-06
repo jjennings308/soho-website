@@ -9,7 +9,7 @@
   <div style="padding: 0 2rem;">
     {# Email Subscribe #}
     <div style="padding:1rem 0 0.5rem;text-align:center;">
-      <h4 style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-gold-primary);margin:0 0 0.3rem;">Stay in the Loop</h4>
+      <h4 class="footer-heading-tight">Stay in the Loop</h4>
       <div data-subscribe-widget style="max-width:560px;margin:0 auto;">
         {% include 'members/partials/subscribe_form.html' %}
       </div>
@@ -26,7 +26,7 @@
           {% endif %}
         </div>
         <p class="site-footer__tagline">{{ site_settings.tagline|default:"The Original North Shore Restaurant" }}</p>
-        <p style="font-size:0.8rem;line-height:1.7;color:var(--color-footer-muted);">
+        <p class="footer-about">
           Established 2006. An upscale bar and grille experience — elegant, functional, and rooted in Pittsburgh's North Shore.
         </p>
 
@@ -36,9 +36,9 @@
 
       {# Hours Column #}
       <div>
-        <h4 style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-gold-primary);margin-bottom:1.25rem;">Hours</h4>
+        <h4 class="footer-heading">Hours</h4>
         {% for days, hours in opening_hours.lines %}
-        <p style="font-size:0.875rem;color:var(--color-footer-muted);{% if not forloop.last %}margin-bottom:0.5rem;{% endif %}">
+        <p class="footer-hours"{% if not forloop.last %} style="margin-bottom:0.5rem;"{% endif %}>
           {{ days }}: {{ hours }}
         </p>
         {% endfor %}
@@ -46,21 +46,19 @@
 
       {# Location Column #}
       <div>
-        <h4 style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-gold-primary);margin-bottom:1.25rem;">Location</h4>
-        <address style="font-style:normal;font-size:0.875rem;color:var(--color-footer-muted);line-height:1.7;">
+        <h4 class="footer-heading">Location</h4>
+        <address class="footer-address">
           {{ site_settings.address_line1|default:"203 Federal Street" }}<br>
           {{ site_settings.address_line2|default:"Pittsburgh, Pennsylvania 15212" }}
         </address>
         <p style="margin-top:1rem;">
-          <a href="tel:{{ site_settings.phone|default:'4123217646' }}"
-             style="font-family:var(--font-nav);font-size:0.8rem;letter-spacing:0.1em;color:var(--color-gold-primary);">
+          <a class="footer-phone" href="tel:{{ site_settings.phone|default:'4123217646' }}">
             {{ site_settings.phone|default:"(412) 321-7646" }}
           </a>
         </p>
         {% if site_settings.email %}
           <p style="margin-top:0.5rem;">
-            <a href="mailto:{{ site_settings.email }}"
-               style="font-size:0.8rem;color:var(--color-footer-muted);">
+            <a class="footer-link" href="mailto:{{ site_settings.email }}">
               {{ site_settings.email }}
             </a>
           </p>
@@ -70,31 +68,31 @@
     </div>{# /grid #}
 
     {# Explore Nav — full-width horizontal bar #}
-    <nav style="border-top:1px solid rgba(201,168,76,0.18);border-bottom:1px solid rgba(201,168,76,0.18);padding:1rem 0;margin-bottom:1.75rem;">
+    <nav class="footer-nav">
       <ul style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.25rem 0;list-style:none;padding:0;margin:0;">
-        <li><a href="{% url 'core:home' %}" style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--color-footer-muted);text-decoration:none;padding:0.25rem 1.25rem;border-right:1px solid rgba(201,168,76,0.25);" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Home</a></li>
-        <li><a href="{% url 'core:about' %}" style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--color-footer-muted);text-decoration:none;padding:0.25rem 1.25rem;border-right:1px solid rgba(201,168,76,0.25);" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">About SoHo</a></li>
-        <li><a href="{% url 'menu:full' %}?type=food" style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--color-footer-muted);text-decoration:none;padding:0.25rem 1.25rem;border-right:1px solid rgba(201,168,76,0.25);" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Food Menu</a></li>
-        <li><a href="{% url 'menu:full' %}?type=drinks" style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--color-footer-muted);text-decoration:none;padding:0.25rem 1.25rem;border-right:1px solid rgba(201,168,76,0.25);" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Drinks Menu</a></li>
-        <li><button @click="contactOpen = true" style="font-family:var(--font-nav);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--color-footer-muted);text-decoration:none;padding:0.25rem 1.25rem;background:none;border:none;cursor:pointer;" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Contact</button></li>
+        <li><a class="footer-nav__link" href="{% url 'core:home' %}">Home</a></li>
+        <li><a class="footer-nav__link" href="{% url 'core:about' %}">About SoHo</a></li>
+        <li><a class="footer-nav__link" href="{% url 'menu:full' %}?type=food">Food Menu</a></li>
+        <li><a class="footer-nav__link" href="{% url 'menu:full' %}?type=drinks">Drinks Menu</a></li>
+        <li><button class="footer-nav__button" @click="contactOpen = true">Contact</button></li>
       </ul>
     </nav>
 
     {# Bottom Bar #}
     <div class="site-footer__bottom">
       <span>© {% now "Y" %} {{ site_settings.site_name|default:"SoHo Pittsburgh" }} — All rights reserved.</span>
-      <span style="color:var(--color-gold-deep);">&#9670;</span>
+      <span class="footer-diamond">&#9670;</span>
       <span>203 Federal Street, Pittsburgh, PA 15212</span>
-      <span style="color:var(--color-gold-deep);">&#9670;</span>
+      <span class="footer-diamond">&#9670;</span>
       <span>
-        <a href="{% url 'core:privacy' %}" style="color:var(--color-footer-muted);text-decoration:none;" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Privacy Policy</a>
+        <a class="footer-legal-link" href="{% url 'core:privacy' %}">Privacy Policy</a>
         &nbsp;·&nbsp;
-        <a href="{% url 'core:terms' %}" style="color:var(--color-footer-muted);text-decoration:none;" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Terms of Use</a>
+        <a class="footer-legal-link" href="{% url 'core:terms' %}">Terms of Use</a>
         &nbsp;·&nbsp;
-        <a href="{% url 'core:accessibility' %}" style="color:var(--color-footer-muted);text-decoration:none;" onmouseover="this.style.color='var(--color-gold-primary)'" onmouseout="this.style.color='var(--color-footer-muted)'">Accessibility</a>
+        <a class="footer-legal-link" href="{% url 'core:accessibility' %}">Accessibility</a>
       </span>
       {% if VERSION %}
-        <span style="color:var(--color-text-muted);font-size:0.7rem;">v{{ VERSION }}</span>
+        <span class="footer-version">v{{ VERSION }}</span>
       {% endif %}
     </div>
 

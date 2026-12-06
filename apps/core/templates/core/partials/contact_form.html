@@ -2,8 +2,8 @@
 
 <div style="text-align:center;padding:1.5rem 0;">
   <div style="font-size:2.5rem;margin-bottom:0.75rem;">✉</div>
-  <p style="font-size:1.1rem;font-weight:600;color:var(--color-gold-primary);">Message sent!</p>
-  <p style="margin-top:0.5rem;color:var(--color-text-secondary);font-size:0.9rem;">
+  <p class="form-sent-title">Message sent!</p>
+  <p class="form-sent-text">
     Thanks for reaching out — we'll be in touch soon.
   </p>
 </div>
@@ -11,8 +11,6 @@
 {% else %}
 
 {% with field_row="display:grid;grid-template-columns:90px 1fr;gap:0.4rem 1rem;align-items:baseline;margin-bottom:0.65rem;" %}
-{% with label_style="font-size:0.78rem;font-weight:600;letter-spacing:0.05em;color:var(--color-text-secondary);text-align:right;padding-top:0.55rem;" %}
-{% with input_style="width:100%;padding:0.5rem 0.75rem;border-radius:4px;background:var(--color-bg-primary);color:var(--color-text-primary);font-size:0.9rem;box-sizing:border-box;" %}
 
 <form method="post" action="{% url 'core:contact_form' %}"
       x-data="{ loading: false }"
@@ -31,42 +29,42 @@
   {% csrf_token %}
   {% include 'core/partials/_honeypot.html' %}
 
-  {% if errors.form %}<p style="font-size:0.85rem;color:#e87;margin:0 0 0.65rem;">{{ errors.form }}</p>{% endif %}
+  {% if errors.form %}<p class="form-error">{{ errors.form }}</p>{% endif %}
 
   {# Name #}
   <div style="{{ field_row }}">
-    <label style="{{ label_style }}">Name <span style="color:#e87;">*</span></label>
+    <label class="contact-label">Name <span class="form-required">*</span></label>
     <div>
       <input type="text" name="name" value="{{ data.name|default:'' }}" required
-             style="{{ input_style }}border:1px solid {{ errors.name|yesno:'#e87,var(--color-bg-tertiary)' }};">
-      {% if errors.name %}<p style="font-size:0.72rem;color:#e87;margin:0.2rem 0 0;">{{ errors.name }}</p>{% endif %}
+             class="contact-input{% if errors.name %} is-invalid{% endif %}">
+      {% if errors.name %}<p class="form-field-error">{{ errors.name }}</p>{% endif %}
     </div>
   </div>
 
   {# Email #}
   <div style="{{ field_row }}">
-    <label style="{{ label_style }}">Email <span style="color:#e87;">*</span></label>
+    <label class="contact-label">Email <span class="form-required">*</span></label>
     <div>
       <input type="email" name="email" value="{{ data.email|default:'' }}" required
-             style="{{ input_style }}border:1px solid {{ errors.email|yesno:'#e87,var(--color-bg-tertiary)' }};">
-      {% if errors.email %}<p style="font-size:0.72rem;color:#e87;margin:0.2rem 0 0;">{{ errors.email }}</p>{% endif %}
+             class="contact-input{% if errors.email %} is-invalid{% endif %}">
+      {% if errors.email %}<p class="form-field-error">{{ errors.email }}</p>{% endif %}
     </div>
   </div>
 
   {# Phone #}
   <div style="{{ field_row }}">
-    <label style="{{ label_style }}">Phone</label>
+    <label class="contact-label">Phone</label>
     <input type="tel" name="phone" value="{{ data.phone|default:'' }}"
-           style="{{ input_style }}border:1px solid var(--color-bg-tertiary);">
+           class="contact-input">
   </div>
 
   {# Message #}
   <div style="{{ field_row }}">
-    <label style="{{ label_style }}">Message <span style="color:#e87;">*</span></label>
+    <label class="contact-label">Message <span class="form-required">*</span></label>
     <div>
       <textarea name="message" rows="3" required
-                style="{{ input_style }}border:1px solid {{ errors.message|yesno:'#e87,var(--color-bg-tertiary)' }};resize:vertical;">{{ data.message|default:'' }}</textarea>
-      {% if errors.message %}<p style="font-size:0.72rem;color:#e87;margin:0.2rem 0 0;">{{ errors.message }}</p>{% endif %}
+                class="contact-input{% if errors.message %} is-invalid{% endif %}" style="resize:vertical;">{{ data.message|default:'' }}</textarea>
+      {% if errors.message %}<p class="form-field-error">{{ errors.message }}</p>{% endif %}
     </div>
   </div>
 
@@ -82,5 +80,5 @@
 
 </form>
 
-{% endwith %}{% endwith %}{% endwith %}
+{% endwith %}
 {% endif %}
