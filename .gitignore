@@ -30,3 +30,5 @@ db.sqlite3
 
 # direnv — local dev only; on the VPS it would select development settings
 .envrc
+# Pre-migration dumps written by scripts/deploy.sh on the server
+/backups/

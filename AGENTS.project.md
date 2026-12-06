@@ -11,8 +11,14 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Apps:** `core`, `content`, `media`, `menu`, `events`, `members`, `social`, `staff`.
   `apps/gallery/` is **deprecated — do not extend**.
 - **Server:** VPS `209.46.125.163` (Ionos). App root `/var/www/soho/`, runs as `www-data`, service `soho.service`.
-  Health check hits Gunicorn on `127.0.0.1:8000` (nginx has basic auth on staff preview). Deploy log
-  `logs/deploy.log`.
+  The whole site is behind nginx basic auth (still a preview, 2026-12-06). `deploy.sh` checks Gunicorn on
+  `127.0.0.1:8000` and then nginx, with the login from `/etc/soho/healthcheck.netrc` (root only). Deploy log
+  `logs/deploy.log`; pre-migration dumps in `backups/pre-migrate/`. Details in `scripts/README.md`.
+- **Mail:** errors through `apps.core.alerts.AlertEmailHandler`, script and job reports through
+  `apps.core.job_mail.report` / `manage.py notify_admins`, both to `ADMIN_EMAIL` and from `SERVER_EMAIL` (production:
+  the SMTP sender). No scheduled jobs yet.
+- **Backups:** nightly on popsicletoes.us (`scripts/backup_prod.sh`, systemd user timer `soho-backup`, 14 / 8 / 12
+  retention), monthly restore drill on the dev machine (`scripts/restore_check.sh`).
 - **Database:** PostgreSQL; the dev service for this project runs on port **5433**.
 - **Time zone:** `America/New_York`.
 - **Tailwind:** v4 with `@tailwindcss/cli` (npm). Source `static/src/input.css` — tokens in its `@theme` blocks (theme-variable
@@ -86,11 +92,7 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
-- `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
-  (not through nginx).
-- Errors go through Django's `AdminEmailHandler` (includes request details); shared rule is a scrubbed handler
-  rate-limited per error. No shared job-email helper.
-- No off-server backups or restore drill recorded.
+- **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
 - No staging site (gap to close, decided by James 2026-12-05).
 - No dependency-layer table or layer-check script (gap to close, decided by James 2026-12-05).
 - `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); split by purpose when
