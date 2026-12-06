@@ -3,7 +3,13 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
-## 2026-12-06 — S8 (built; awaiting James's review)
+## 2026-12-06 — Staging (James)
+
+- Staging waits for production's move to https://sohopittsburgh.com, which runs on the same VPS. Today's
+  soho.tazcomputer.com install then becomes staging (behind its basic auth, with a disguised copy of production's
+  data) instead of a second copy being built now. `docs/plans/staging.md` is rewritten for that.
+
+## 2026-12-06 — S8 (James)
 
 - The layer table describes the target; today's 20 violations are listed exceptions the check holds steady until
   `docs/plans/layers.md` removes them, rather than being fixed inside S8 (one step moves models between apps).
