@@ -6,18 +6,12 @@
   <form method="post" action="{% url 'staff:review_import' %}" style="display:inline;">
     {% csrf_token %}
     <input type="hidden" name="source" value="google">
-    <button type="submit" class="sp-btn sp-btn--outline"
-            onclick="return confirm('Pull latest reviews from Google Places API?')">
-      Import Google
-    </button>
+    {% include "staff/partials/_confirm_button.html" with label="Import Google" question="Pull the latest reviews from Google?" button_class="sp-btn sp-btn--outline" yes="Import" only %}
   </form>
   <form method="post" action="{% url 'staff:review_import' %}" style="display:inline;">
     {% csrf_token %}
     <input type="hidden" name="source" value="yelp">
-    <button type="submit" class="sp-btn sp-btn--outline"
-            onclick="return confirm('Pull latest reviews from Yelp Fusion API?')">
-      Import Yelp
-    </button>
+    {% include "staff/partials/_confirm_button.html" with label="Import Yelp" question="Pull the latest reviews from Yelp?" button_class="sp-btn sp-btn--outline" yes="Import" only %}
   </form>
 {% endblock %}
 
@@ -78,10 +72,9 @@
           </form>
         </td>
         <td style="white-space:nowrap;">
-          <form method="post" action="{% url 'staff:review_delete' review.pk %}" style="display:inline;"
-                onsubmit="return confirm('Delete this review? Cannot be undone.')">
+          <form method="post" action="{% url 'staff:review_delete' review.pk %}" style="display:inline;">
             {% csrf_token %}
-            <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+            {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete this review? This can’t be undone." only %}
           </form>
         </td>
       </tr>

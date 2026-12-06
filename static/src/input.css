@@ -1333,6 +1333,12 @@
 .sp-btn--outline { background: var(--color-white); color: var(--color-text-primary); border: 1px solid var(--color-footer-divider); }
 .sp-btn--danger  { background: var(--color-accent-red-light); color: var(--color-accent-red-deep); }
 .sp-btn--sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+/* Inline "are you sure?" (staff/partials/_confirm_button.html): the question on its own line, then Yes / No (S6d).
+   The question wraps inside the buttons' width, so asking never widens a table column. */
+.sp-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.4rem; vertical-align: middle; }
+.sp-confirm__question { flex-basis: 100%; width: 0; min-width: 100%; font-size: 0.8rem; line-height: 1.35; color: var(--color-text-secondary); }
+.sp-confirm--block { display: flex; }
+.sp-confirm--block > button[type=submit] { flex: 1; justify-content: center; }
 
 /* ── Forms ── */
 .sp-label {

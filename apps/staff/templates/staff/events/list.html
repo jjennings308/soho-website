@@ -55,10 +55,9 @@
                 {% if event.is_active %}Deactivate{% else %}Activate{% endif %}
               </button>
             </form>
-            <form method="post" action="{% url 'staff:event_delete' event.pk %}" style="display:inline;"
-                  onsubmit="return confirm('Delete this event?')">
+            <form method="post" action="{% url 'staff:event_delete' event.pk %}" style="display:inline;">
               {% csrf_token %}
-              <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+              {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete this event?" only %}
             </form>
             {% endif %}
           </td>
@@ -86,10 +85,9 @@
         <td data-label="Type" class="sp-muted">{{ event.type_label }}</td>
         <td>
           {% if staff_is_manager %}
-          <form method="post" action="{% url 'staff:event_delete' event.pk %}" style="display:inline;"
-                onsubmit="return confirm('Delete this event?')">
+          <form method="post" action="{% url 'staff:event_delete' event.pk %}" style="display:inline;">
             {% csrf_token %}
-            <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+            {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete this event?" only %}
           </form>
           {% endif %}
         </td>

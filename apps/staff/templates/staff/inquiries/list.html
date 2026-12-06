@@ -67,10 +67,9 @@
           </td>
           <td data-label="Received" class="sp-note" style="white-space:nowrap;">{{ inq.created_at|date:"M j" }}</td>
           <td>
-            <form method="post" action="{% url 'staff:inquiry_delete' inq.pk %}"
-                  onsubmit="return confirm('Delete this inquiry?')">
+            <form method="post" action="{% url 'staff:inquiry_delete' inq.pk %}">
               {% csrf_token %}
-              <button type="submit" class="sp-btn sp-btn--danger sp-btn--sm">Delete</button>
+              {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete this inquiry?" only %}
             </form>
           </td>
         </tr>

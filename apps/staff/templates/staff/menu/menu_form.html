@@ -113,7 +113,8 @@
         <p class="ip-meta" x-show="pickerLoading" style="text-align:center;">Loading…</p>
       </div>
       <div class="pk-foot">
-        <span class="ip-meta" x-text="selected.length + ' selected'"></span>
+        <span class="ip-meta" x-text="selected.length + ' selected'" x-show="!addError"></span>
+        <span class="ip-warn" style="margin:0;" role="alert" x-show="addError" x-text="addError" x-cloak></span>
         <button type="button" class="sp-btn sp-btn--primary" :disabled="selected.length === 0 || adding" @click="addPicked()"
                 x-text="selected.length > 1 ? 'Add ' + selected.length + ' items' : 'Add item'"></button>
       </div>
@@ -136,7 +137,7 @@
       categoryCount: {{ category_rows|length|default:0 }},
       // Item picker
       pickerOpen: false, pickerAssignment: '', pickerCategory: '', pickerName: '', pickerQ: '',
-      pickerNext: null, pickerLoading: false, selected: [], adding: false,
+      pickerNext: null, pickerLoading: false, selected: [], adding: false, addError: '',
       show(name) {
         this.tab = name;
         history.replaceState(null, '', '#' + name);
@@ -194,11 +195,12 @@
         body.append('assignment', this.pickerAssignment);
         this.selected.forEach(id => body.append('item_ids', id));
         this.adding = true;
+        this.addError = '';
         try {
           await this.postCategories('{% url 'staff:menu_categories' menu.pk %}', body, this.pickerCategory);
           this.pickerOpen = false;
         } catch (e) {
-          alert('Could not add the items — please try again.');
+          this.addError = 'Could not add the items — please try again.';
         } finally {
           this.adding = false;
         }

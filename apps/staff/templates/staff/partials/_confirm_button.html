@@ -1,0 +1,17 @@
+{% comment %}
+  A submit button that asks first, inline: the first click shows the question with Yes / No; Yes submits the form.
+  Replaces the browser's confirm() popup, which AGENTS.md rules out (S6d, 2026-12-05).
+  Put it inside the form in place of its submit button. Without JavaScript the button submits straight away.
+    label         the button's text, e.g. "Delete"
+    question      what to ask, e.g. "Delete this event?"
+    button_class  default "sp-btn sp-btn--danger sp-btn--sm"
+    yes           the confirming button's text (default "Yes")
+    block         True: fill the width (the question goes above the buttons)
+{% endcomment %}<span class="sp-confirm{% if block %} sp-confirm--block{% endif %}" x-data="{ asking: false }" @keydown.escape="asking = false">
+  <span class="sp-confirm__question" x-show="asking" x-cloak role="alert">{{ question }}</span>
+  <button type="submit" class="{{ button_class|default:'sp-btn sp-btn--danger sp-btn--sm' }}"
+          @click="if (!asking) { $event.preventDefault(); asking = true; $nextTick(() => $refs.no.focus()) }">
+    <span x-show="!asking">{{ label }}</span><span x-show="asking" x-cloak>{{ yes|default:'Yes' }}</span>
+  </button>
+  <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" x-show="asking" x-cloak x-ref="no" @click="asking = false">No</button>
+</span>

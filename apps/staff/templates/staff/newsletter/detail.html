@@ -20,10 +20,9 @@
             {% csrf_token %}
             <button type="submit" class="sp-btn sp-btn--outline sp-btn--sm">Duplicate</button>
           </form>
-          <form method="post" action="{% url 'staff:newsletter_send' newsletter.pk %}"
-                onsubmit="return confirm('Send this newsletter to {{ subscriber_count }} subscriber{{ subscriber_count|pluralize }}?')">
+          <form method="post" action="{% url 'staff:newsletter_send' newsletter.pk %}">
             {% csrf_token %}
-            <button type="submit" class="sp-btn sp-btn--gold">&#9654; Send Now</button>
+            {% include "staff/partials/_confirm_button.html" with label="&#9654; Send Now" question="Send it to every subscriber now?" button_class="sp-btn sp-btn--gold" yes="Send" only %}
           </form>
         </div>
       {% else %}

@@ -72,3 +72,31 @@ class StackedTableTests(TestCase):
                     # The first cell is the row's title; an empty header (the actions column) has no label.
                     self.assertEqual(labels, [''] + headers[1:], path.relative_to(root))
         self.assertGreaterEqual(tables, 8)
+
+
+class InlineConfirmTests(TestCase):
+    """No browser confirm() / alert() in the portal (AGENTS.md); destructive buttons ask inline (S6d)."""
+
+    def test_no_browser_dialogs_in_staff_templates(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        root = Path(settings.BASE_DIR) / 'apps' / 'staff' / 'templates'
+        offenders = []
+        for path in sorted(root.rglob('*.html')):
+            text = re.sub(r'\{% comment %\}.*?\{% endcomment %\}', '', path.read_text(), flags=re.S)
+            for match in re.finditer(r'\b(confirm|alert)\(', text):
+                offenders.append(f'{path.relative_to(root)}:{text.count(chr(10), 0, match.start()) + 1}')
+        self.assertEqual(offenders, [], 'Use staff/partials/_confirm_button.html, or show the message on the page.')
+
+    def test_confirm_button_asks_then_submits(self):
+        from django.template.loader import render_to_string
+
+        html = render_to_string(
+            'staff/partials/_confirm_button.html', {'label': 'Delete', 'question': 'Delete <b>this</b>?'}
+        )
+        self.assertIn('Delete &lt;b&gt;this&lt;/b&gt;?', html)  # escaped
+        self.assertIn('type="submit"', html)  # submits the form when Yes is clicked (or straight away without JS)
+        self.assertIn('$event.preventDefault(); asking = true', html)
+        self.assertIn('>No</button>', html)

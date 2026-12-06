@@ -57,6 +57,9 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   each body cell carries `data-label` with its column header, the first cell is the title, the actions column has
   none); `sp-table--compact` puts the facts on one line for long lists. A table that stays a table scrolls inside
   its card (`overflow-x:auto`). Every portal page fits 390 px.
+- **Confirming in the staff portal:** a button that deletes, sends or imports uses
+  `staff/partials/_confirm_button.html` (asks inline, Yes / No). No browser `confirm()` or `alert()`; a test fails on
+  either under `apps/staff/templates`. Script errors show on the page (e.g. the picker's footer message).
 - **Menu colour rules and the design-system enforcement rules** in `docs/architecture/README.md` are binding.
 - **Site-wide settings:** `SiteSettings` singleton, injected by context processor.
 - **Media:** `apps/media` is the single library. Deleted files move to `media/gallery/deleted/`;
@@ -80,8 +83,8 @@ patterns into new code.
 
 - **Public page templates carry inline colours** (about 500 lines across 55 templates outside the staff portal;
   emails and component templates are allowed and are part of that count). Convert like the portal (plan S6b).
-- **Browser `confirm()` and `alert()` in the staff portal:** 13 `confirm()` calls on delete and send buttons in nine
-  templates, and two `alert()` calls in the menu and item pages' scripts. Confirm inline (Remove? Yes / No) instead.
+- **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
+  scrolls sideways a little).
 - The 400 and 500 pages load fonts from Google Fonts; the site's own pages don't. Vendor them or drop them.
 - `deploy.sh`: no `pg_dump` before `migrate`, no pruning of old hashed files, health check only against Gunicorn
   (not through nginx).
