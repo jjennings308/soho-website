@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S6 merged and released (2026-12-05); S6c built (branch `standards-v2-s6c`, awaiting review).
+Status: S1–S6 merged and released (2026-12-05); S6c and S6d built (branches `standards-v2-s6c`, `standards-v2-s6d`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -93,6 +93,16 @@ media edit's fixed grids use `sp-grid-3` and the new `sp-grid-aside`, which stac
 already fitted in its dialog (only the fragment opened on its own was wide). Desktop screenshots of all 44 portal
 pages are unchanged; every portal page now fits 390 px. `StackedTableTests` checks each stacked cell's label
 matches its column.
+
+## S6d — Inline confirmation instead of browser dialogs (built on the branch)
+
+Found during S6c: the portal used the browser's `confirm()` on 13 buttons in nine templates and `alert()` twice.
+Built: `staff/partials/_confirm_button.html` (Alpine; the first click shows the question with Yes / No and moves
+focus to No; Yes submits the same form; without JavaScript the button submits straight away). Used for every
+delete, the newsletter Send, and the Google, Yelp and disk imports. The two `alert()` calls (adding items to a menu,
+adding pictures to an item) now show their message in the picker's footer. The question wraps within the buttons'
+width, so asking never widens a table. `InlineConfirmTests` fails on `confirm(` or `alert(` in staff templates.
+Checked in a browser: ask, No, Yes (deletes), no dialogs and no script errors on the pages touched.
 
 ## S7 — Errors, jobs and deploy
 
