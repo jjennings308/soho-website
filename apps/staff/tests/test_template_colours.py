@@ -4,7 +4,6 @@ Colours live in the sp-* classes in static/src/input.css. A colour that comes fr
 popup's stored colours, the colour reference page's tokens) is drawn by a template under staff/components/.
 """
 
-import re
 from pathlib import Path
 
 from django.conf import settings
@@ -13,20 +12,11 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
+from apps.core.template_checks import ALPINE_STYLE, COLOUR, STYLE_ATTR
 from apps.staff.permissions import MANAGER_GROUP
 
 TEMPLATES = Path(settings.BASE_DIR) / 'apps' / 'staff' / 'templates'
 COMPONENTS = 'components'
-
-# style="…" but not Alpine's :style="…" (no colours there either; checked separately below).
-STYLE_ATTR = re.compile(r'(?<![:\w-])style="([^"]*)"', re.S)
-ALPINE_STYLE = re.compile(r'(?::style|x-bind:style)="([^"]*)"', re.S)
-# A colour declaration or value. "transition: color 0.15s" names a property, so it is allowed.
-COLOUR = re.compile(
-    r'(?<![\w-])(?:color|background(?:-color)?|border(?:-[a-z]+)?-color|accent-color|fill|stroke)\s*:'
-    r'|var\(--color-|#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(',
-    re.I,
-)
 
 
 def page_templates():
