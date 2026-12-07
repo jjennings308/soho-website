@@ -126,6 +126,17 @@ class CreateUpdateTests(MenuFixture):
         self.assertEqual(self.burger.price, Decimal('15.50'))
         self.assertEqual(self.burger.short_description, 'Half-pound patty')
 
+    def test_addon_without_price_and_item_heading(self):
+        # Add-ons with no price and an item's pop-up heading, e.g. a soup of each day (James 2026-12-07).
+        result = im.apply('addons', make_csv({'item': 'classic-burger', 'name': 'Monday', 'description': 'Tomato'}))
+        self.assertEqual(result.rows[0].action, 'new', result.rows[0].errors)
+        self.assertIsNone(MenuItemAddon.objects.get(name='Monday').price)
+        im.apply('addons', make_csv({'item': 'classic-burger', 'name': 'Bacon', 'price': '-'}))
+        self.assertIsNone(MenuItemAddon.objects.get(name='Bacon').price)
+        im.apply('items', make_csv({'slug': 'classic-burger', 'addons_heading': "This week's soups"}))
+        self.burger.refresh_from_db()
+        self.assertEqual(self.burger.addons_heading, "This week's soups")
+
     def test_dash_clears(self):
         im.apply('items', make_csv({'slug': 'classic-burger', 'short_description': '-', 'price': '-'}))
         self.burger.refresh_from_db()

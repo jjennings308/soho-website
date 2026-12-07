@@ -2594,6 +2594,12 @@ and a category subtitle. Built one phase at a time; each phase updates this sect
   `MenuItem.addons_display` ("Bacon +2 | Guacamole +2" — " | " since Phase 7.2, matching the printed menu;
   available add-ons only, reuses a prefetched `addons`).
   A cooked-to-order `*` on an item add-on goes in its name (D12).
+- **Add-on descriptions, blank prices and the pop-up heading** (James 2026-12-07): `MenuItemAddon.price` may be blank
+  (no price shown); the item pop-up shows each add-on's description under its name (`item_to_json` sends it); the
+  card line stays names and prices only. `MenuItem.addons_heading` names the pop-up's add-on list ("This week's
+  soups"); blank shows "Add-ons". Staff set it in the Add-ons card; it is an `items` CSV column. Used for a weekly
+  soup list: add-ons named by day, the soup as the description, no price, every day shown (James chose add-ons over a
+  new model; the day is a title, not a rule about when it shows).
 - **One price formatter** (D6): `menu_filters.currency`. `format_upcharge()` (`apps/menu/models.py`) gives
   "+7" / "+7.5" and `""` for None or 0, so a bare "+" never shows; used by `OptionChoice.display_upcharge` and
   `MenuItemAddon.display_upcharge`. `_currency` in `menu_tags.py` now calls the filter.

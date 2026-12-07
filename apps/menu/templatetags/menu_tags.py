@@ -77,7 +77,8 @@ def _assignment_to_json_data(assignment):
     addons = [
         {
             'name': a.name,
-            'price': a.display_upcharge,  # "+2"; "" for none (shared formatter)
+            'description': a.description,  # shown under the name in the pop-up (James 2026-12-07)
+            'price': a.display_upcharge,  # "+2"; "" for none or a blank price (shared formatter)
             'is_default': a.is_default,
         }
         for a in item.addons.all()
@@ -112,6 +113,7 @@ def _assignment_to_json_data(assignment):
         'variations': variations,
         'has_addons': item.has_addons,
         'addons': addons,
+        'addons_heading': item.addons_heading,
         # Dietary & allergens
         'dietary_labels': item.dietary_labels,
         'allergen_info': item.allergen_info or '',

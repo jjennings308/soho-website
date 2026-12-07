@@ -606,3 +606,55 @@ class PlacementTests(TestCase):
         self.assertNotContains(self.client.get(reverse('menu:full')), 'Classic Burger')
         self.add(self.burgers)
         self.assertContains(self.client.get(reverse('menu:full')), 'Classic Burger')
+
+
+class AddonDescriptionsAndHeadingTests(TestCase):
+    """Add-ons with no price, shown with their descriptions under an item's own heading (James 2026-12-07)."""
+
+    def setUp(self):
+        self.item = MenuItem.objects.create(name='Soup of the Day', slug='soup-of-the-day', price=Decimal('6.00'))
+        self.url = reverse('staff:menu_item', args=[self.item.pk])
+        manager = User.objects.create_user('mgr', password='x', is_staff=True)
+        manager.groups.add(Group.objects.get(name=MANAGER_GROUP))
+        self.client.force_login(manager)
+
+    def post(self, **extra):
+        return self.client.post(self.url, {**details(self.item), **extra})
+
+    def soup_rows(self, price=''):
+        return rows(
+            'addons',
+            [
+                {'name': 'Monday', 'description': 'Tomato Basil', 'price': price, 'order': '1', 'is_available': 'on'},
+                {'name': 'Tuesday', 'description': 'Chicken Noodle', 'price': '', 'order': '2', 'is_available': 'on'},
+            ],
+        )
+
+    def test_blank_price_and_heading_save(self):
+        response = self.post(addons_heading="This week's soups", **self.soup_rows())
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.addons_heading, "This week's soups")
+        self.assertEqual(
+            list(self.item.addons.values_list('name', 'description', 'price')),
+            [('Monday', 'Tomato Basil', None), ('Tuesday', 'Chicken Noodle', None)],
+        )
+        # The card line: names only, no descriptions, nothing for a blank price.
+        self.assertEqual(self.item.addons_display, 'Monday | Tuesday')
+        page = self.client.get(self.url)
+        self.assertContains(page, 'This week&#x27;s soups')
+
+    def test_negative_price_is_refused(self):
+        response = self.post(**self.soup_rows(price='-1'))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(MenuItemAddon.objects.exists())
+
+    def test_read_only_view_shows_description_and_blank_price(self):
+        MenuItemAddon.objects.create(menu_item=self.item, name='Monday', description='Tomato Basil')
+        self.item.addons_heading = "This week's soups"
+        self.item.save()
+        viewer = User.objects.create_user('viewer', password='x', is_staff=True)
+        self.client.force_login(viewer)
+        page = self.client.get(self.url).content.decode()
+        self.assertIn('<td>Monday</td><td>Tomato Basil</td><td>—</td>', page)
+        self.assertIn('Heading in the pop-up: This week&#x27;s soups', page)
