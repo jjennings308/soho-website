@@ -265,6 +265,11 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         default=False, help_text='Check if this item has multiple size/quantity options.'
     )
     has_addons = models.BooleanField(default=False, help_text='Check if this item has add-on options.')
+    addons_heading = models.CharField(
+        max_length=60,
+        blank=True,
+        help_text="Heading above the add-ons in the item pop-up, e.g. This week's soups. Blank shows Add-ons.",
+    )
 
     # ── Dietary & Allergens ───────────────────────────────────────────────────
     dietary_type = models.CharField(max_length=20, choices=DIETARY_CHOICES, default='none')
