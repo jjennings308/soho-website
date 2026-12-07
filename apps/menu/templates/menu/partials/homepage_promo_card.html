@@ -2,8 +2,9 @@
 {# menu/partials/homepage_promo_card.html                       #}
 {#                                                              #}
 {# Single random item card for the hero flanking columns.       #}
-{# On the menu's (or else the item's) off day: a "Not available #}
-{# today" strip across the top and the rest dimmed.             #}
+{# On the menu's (or else the item's) off day: a corner pill    #}
+{# "Not today · Mon–Fri", extra top padding so it clears the    #}
+{# centred title, and the rest dimmed.                          #}
 {#                                                              #}
 {# Expects:                                                     #}
 {#   menu       — Menu instance                                 #}
@@ -14,13 +15,13 @@
 
 {% with colors=menu.resolve_colors off_item=assignment.menu_item %}
 <div
-  class="flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off{% endif %} promo-home-card"{% include "menu/components/promo_colors.html" with colors=colors only %}
+  class="relative flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off pt-9{% endif %} promo-home-card"{% include "menu/components/promo_colors.html" with colors=colors only %}
   >
 
   {% if not menu.is_available_today %}
-    {% include "menu/partials/_availability_banner.html" with item=menu variant="card" extra_class="avail-banner--flow" %}
+    {% include "menu/partials/_availability_banner.html" with item=menu variant="pill" %}
   {% elif off_item %}
-    {% include "menu/partials/_availability_banner.html" with item=off_item variant="card" extra_class="avail-banner--flow" %}
+    {% include "menu/partials/_availability_banner.html" with item=off_item variant="pill" %}
   {% endif %}
 
   {# ── Menu title ── #}

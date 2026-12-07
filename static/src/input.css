@@ -484,9 +484,12 @@
   }
 }
 
-@utility avail-banner--flow {
-  /* Card strip in the flow at the top of a padded card (hero promo card), edge to edge */
-  @apply static -mx-3 -mt-3 self-stretch text-center;
+@utility avail-banner--pill {
+  /* Corner pill on the homepage hero promo card (mockup option C, James 2026-12-07): floats
+     top right, takes no layout space. The card is position: relative. */
+  background-color: var(--color-text-heading);
+  color: var(--color-bg-secondary);
+  @apply absolute top-2 right-2 z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide leading-tight;
 }
 
 @utility menu-category-subtitle {

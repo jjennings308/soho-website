@@ -231,6 +231,19 @@ class DaysDisplayTests(TestCase):
             with self.subTest(days=days):
                 self.assertEqual(self.days(days).available_days_display, expected)
 
+    def test_available_days_short(self):
+        for days, expected in [
+            ([], ''),
+            ([5], 'Sat'),
+            ([6, 5], 'Sat & Sun'),
+            ([0, 1, 2, 3, 4], 'Mon–Fri'),
+            ([5, 6, 0], 'Sat–Mon'),
+            ([1, 3, 5], 'Tue, Thu, Sat'),
+            (list(range(7)), 'every day'),
+        ]:
+            with self.subTest(days=days):
+                self.assertEqual(self.days(days).available_days_short, expected)
+
     def test_is_available_today(self):
         with at(12):  # Monday
             self.assertTrue(self.days([]).is_available_today)
@@ -296,6 +309,8 @@ class OffDayItemTests(TestCase):
         with at(12):
             html = render_to_string(template, {'menu': self.promo, 'assignment': pie})
             self.assertIn('Available Saturday and Sunday', html)
+            self.assertIn('Not today · Sat &amp; Sun', html)
+            self.assertIn('avail-banner--pill', html)
             self.assertIn('avail-off', html)
             for assignment in (cake, None):
                 html = render_to_string(template, {'menu': self.promo, 'assignment': assignment})

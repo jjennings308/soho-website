@@ -1,6 +1,6 @@
 # Feature: "Not available today" banner for day-limited items
 
-Status: done 2026-12-04
+Status: done 2026-12-07 (hero card pill added; first released 2026-12-04)
 
 **Mockup:** https://claude.ai/artifact/4MVstsKa1kAFSUXaY6yaK9
 
@@ -10,15 +10,17 @@ Newest first.
 
 | Date | Decision | Who | Status |
 |---|---|---|---|
+| 2026-12-07 | The homepage hero promo cards show a corner pill, "Not today · Mon–Fri" (mockup option C), instead of the strip across the top. The card gets extra top padding so the pill clears the centred title; the rest stays dimmed. | James | current |
+| 2026-12-04 | ~~Hero promo card: a "Not available today" strip across the top (mockup option A).~~ Replaced by the corner pill above. | Claude Code, accepted by James | superseded |
 | 2026-12-04 | The optional "Available tomorrow (Saturday)" wording is skipped. | James | current |
-| 2026-12-04 | Item cards show the row banner under the text, not an overlay on the photo: their photos are too small. The homepage hero promo card has a strip across the top instead (see *Off-day banner* in `docs/architecture/README.md`). | Claude Code, accepted by James | current |
+| 2026-12-04 | Item cards show the row banner under the text, not an overlay on the photo: their photos are too small (see *Off-day banner* in `docs/architecture/README.md`). | Claude Code, accepted by James | current |
 | 2026-12-04 | ~~Card banner sits over the top of the photo on display cards.~~ Replaced by the line above: the overlay didn't fit the small photos. | James | superseded |
 | 2026-12-04 | Outside its time band an item stays hidden; only the days rule changes. | James | current |
 | 2026-12-04 | Items and menus limited to certain days stay visible on off days, dimmed, with a "Not available today" banner. The homepage promo cards show it too. | James | current |
 
 ## Next task
 
-None: the feature is built and released.
+None: the feature is built. The hero card pill (2026-12-07) is released once its pull request is merged and deployed.
 
 ## Original spec (2026-12-04)
 
