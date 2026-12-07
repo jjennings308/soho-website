@@ -10,7 +10,8 @@ Newest first.
 
 | Date | Decision | Who | Status |
 |---|---|---|---|
-| 2026-12-07 | Each platform's embed script (Instagram, TikTok, X) loads from the platform, not vendored: the platforms serve them and they can't be pinned. Same as the Instagram embed before this plan. Facebook uses its plugin iframe, no SDK. | Claude Code, per the approved plan | current |
+| 2026-12-07 | TikTok uses its Embed Player iframe (`tiktok.com/player/v1/<id>`), no script: a TikTok post entered on production showed only its fallback link, as browsers' tracking protection often blocks TikTok's `embed.js`. | Claude Code, after James's report | current |
+| 2026-12-07 | ~~Each platform's embed script (Instagram, TikTok, X) loads from the platform, not vendored~~ — TikTok's script was dropped (row above); Instagram and X still load theirs from the platform, not vendored: the platforms serve them and they can't be pinned. Same as the Instagram embed before this plan. Facebook uses its plugin iframe, no SDK. | Claude Code, per the approved plan | current (TikTok part superseded) |
 | 2026-12-07 | The social pages show the **newest 6** links. | James | current |
 | 2026-12-07 | Links past the newest 6 are **hidden, not deleted**: they stay in the list marked "Not shown" and come back if a newer one is hidden or removed. | James | current |
 | 2026-12-07 | ~~Adding a link past the limit deletes the oldest.~~ Not chosen: older links stay. | James | not chosen |
@@ -43,8 +44,8 @@ newest 6 active links, newest first.
 
 ### Phase 2: show them on the concept pages (branch `social-posts-2`)
 
-- Concepts A and C show the newest 6 as each platform's official embed (Instagram and TikTok `embed.js`, X
-  `widgets.js`, Facebook's plugin iframe); each script once, only when a post of that platform is shown; a "View this
+- Concepts A and C show the newest 6 as each platform's official embed (Instagram `embed.js`, X `widgets.js`,
+  Facebook's plugin iframe, TikTok's Embed Player iframe); each script once, only when a post of that platform is shown; a "View this
   post on …" link without JavaScript. With no posts, today's placeholder tiles stay. `FEATURED_POST_URL` goes.
 
 ## Next task

@@ -11,9 +11,10 @@
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
   <a class="soc-embed__link" href="{{ post.url }}" target="_blank" rel="noopener">View this post on Facebook</a>
 {% elif post.platform == 'tiktok' %}
-  <blockquote class="tiktok-embed soc-embed__quote" cite="{{ post.url }}" data-video-id="{{ post.post_id }}">
-    <section><a href="{{ post.url }}" target="_blank" rel="noopener">View this post on TikTok</a></section>
-  </blockquote>
+  {# TikTok's Embed Player: a plain iframe, no script (its embed.js was often blocked by browsers, 2026-12-07). #}
+  <iframe class="soc-embed__tiktok" src="https://www.tiktok.com/player/v1/{{ post.post_id }}?description=1&amp;music_info=1"
+          title="TikTok video" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>
+  <a class="soc-embed__link" href="{{ post.url }}" target="_blank" rel="noopener">View this post on TikTok</a>
 {% elif post.platform == 'x' %}
   <blockquote class="twitter-tweet soc-embed__quote" data-dnt="true">
     <a href="{{ post.url }}" target="_blank" rel="noopener">View this post on X</a>

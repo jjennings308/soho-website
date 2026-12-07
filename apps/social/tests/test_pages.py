@@ -128,11 +128,10 @@ class ConceptPageTests(TestCase):
                     'plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fsohopgh%2Fposts%2Fpfbid0abc', html
                 )
                 self.assertIn('plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F555', html)
-                self.assertIn('data-video-id="7312345678901234567"', html)
+                self.assertIn('src="https://www.tiktok.com/player/v1/7312345678901234567?', html)
                 self.assertIn('class="twitter-tweet', html)
                 for script in (
                     'https://www.instagram.com/embed.js',
-                    'https://www.tiktok.com/embed.js',
                     'https://platform.twitter.com/widgets.js',
                 ):
                     self.assertEqual(html.count(script), 1, script)
