@@ -487,8 +487,16 @@ class MenuItemAddon(TimeStampedModel):
 
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='addons')
     name = models.CharField(max_length=100)
-    description = models.CharField(max_length=200, blank=True)
-    price = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    description = models.CharField(max_length=200, blank=True, help_text='Shown under the name in the item pop-up.')
+    # Blank price allowed (James 2026-12-07): add-ons also list things with no charge, e.g. the soup of each day.
+    price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+        help_text='Leave blank for no price.',
+    )
     order = models.PositiveIntegerField(default=0)
     is_default = models.BooleanField(default=False)
     is_available = models.BooleanField(default=True)
@@ -500,7 +508,8 @@ class MenuItemAddon(TimeStampedModel):
         unique_together = ['menu_item', 'name']
 
     def __str__(self):
-        return f'{self.menu_item.name} — {self.name} (${self.price})'
+        price = f' (${self.price})' if self.price is not None else ''
+        return f'{self.menu_item.name} — {self.name}{price}'
 
     @property
     def display_upcharge(self):
