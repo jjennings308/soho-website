@@ -1,6 +1,15 @@
-{# Sizes or add-ons formset on the item page (managers). formset, prefix, title, add_label, empty_text. #}
+{# Sizes or add-ons formset on the item page (managers). formset, prefix, title, add_label, empty_text; optional #}
+{# heading_field: an item field drawn above the rows (the add-ons' pop-up heading). #}
 <div class="sp-card" style="margin-bottom:1.25rem;">
   <h3 class="ip-card-title">{{ title }}</h3>
+  {% if heading_field %}
+  <div class="sp-field">
+    <label class="sp-label" for="{{ heading_field.id_for_label }}">{{ heading_field.label }}</label>
+    {{ heading_field }}
+    {% if heading_field.help_text %}<div class="sp-help">{{ heading_field.help_text }}</div>{% endif %}
+    {% for err in heading_field.errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+  </div>
+  {% endif %}
   {{ formset.management_form }}
   {% for err in formset.non_form_errors %}<div class="sp-field-error" style="margin-bottom:0.75rem;">{{ err }}</div>{% endfor %}
   <div id="{{ prefix }}-rows">

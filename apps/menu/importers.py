@@ -446,6 +446,7 @@ KINDS = {
                 C('available_until'),
                 C('has_variations'),
                 C('has_addons'),
+                C('addons_heading'),
             ],
             key=('slug',),
             export_order=('name', 'slug'),

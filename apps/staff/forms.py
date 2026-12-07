@@ -67,8 +67,10 @@ class MenuItemForm(forms.ModelForm):
 
     class Meta:
         model = MenuItem
-        fields = [name for _, names in MENU_ITEM_GROUPS for name in names]
+        # addons_heading is drawn in the Add-ons card (Sizes & add-ons tab), not in a Details group.
+        fields = [name for _, names in MENU_ITEM_GROUPS for name in names] + ['addons_heading']
         labels = {
+            'addons_heading': 'Heading in the pop-up',
             'price_display': 'Show price as',
             'sale_price': 'Sale price',
             'dietary_type': 'Dietary type',
@@ -139,6 +141,10 @@ class AddonForm(_OptionForm):
         model = MenuItemAddon
         fields = ['name', 'price', 'description', 'order', 'is_default', 'is_available']
         labels = {'order': 'Position', 'is_default': 'Default', 'is_available': 'Available'}
+        help_texts = {
+            'price': 'Blank for no price.',
+            'description': 'Shown under the name when a guest opens the item.',
+        }
 
 
 # Sizes and add-ons on the item page: no blank rows — "Add a size" adds one in the browser.

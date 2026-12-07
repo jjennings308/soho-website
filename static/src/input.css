@@ -1006,6 +1006,20 @@
   }
 }
 
+/* An add-on's name with its description under it, in the item pop-up (2026-12-07); colour comes from the row. */
+.menu-modal-addon-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-right: 0.75rem;
+}
+.menu-modal-addon-desc {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  opacity: 0.75;
+}
+
 @utility variation-label {
   .surface-light & {
     color: var(--color-text-primary);

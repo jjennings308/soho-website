@@ -45,7 +45,7 @@
     <h2 class="ip-section-title">Sizes &amp; add-ons</h2>
     {% if can_edit %}
       {% include "staff/menu/_options.html" with formset=variations prefix="variations" title="Sizes" add_label="Add a size" empty_text="No sizes. Add them if the item comes in versions with different prices — Pint / Pitcher, 6 / 12 wings." %}
-      {% include "staff/menu/_options.html" with formset=addons prefix="addons" title="Add-ons" add_label="Add an add-on" empty_text="No add-ons. Add extras a guest can choose — Add bacon, Extra cheese." %}
+      {% include "staff/menu/_options.html" with formset=addons prefix="addons" title="Add-ons" heading_field=form.addons_heading add_label="Add an add-on" empty_text="No add-ons. Add extras a guest can choose — Add bacon, Extra cheese." %}
     {% else %}
       <div class="sp-card">
         <h3 class="ip-card-title">Sizes</h3>
@@ -60,11 +60,12 @@
       </div>
       <div class="sp-card" style="margin-top:1.25rem;">
         <h3 class="ip-card-title">Add-ons</h3>
+        {% if item.addons_heading %}<p class="ip-meta">Heading in the pop-up: {{ item.addons_heading }}</p>{% endif %}
         {% with options=item.addons.all %}
         {% if options %}
           <table class="sp-table">
-            <thead><tr><th>Name</th><th>Price</th><th>Available</th></tr></thead>
-            <tbody>{% for a in options %}<tr><td>{{ a.name }}</td><td>+${{ a.price }}</td><td>{{ a.is_available|yesno:"Yes,No" }}</td></tr>{% endfor %}</tbody>
+            <thead><tr><th>Name</th><th>Description</th><th>Price</th><th>Available</th></tr></thead>
+            <tbody>{% for a in options %}<tr><td>{{ a.name }}</td><td>{{ a.description|default:"—" }}</td><td>{% if a.price is not None %}+${{ a.price }}{% else %}—{% endif %}</td><td>{{ a.is_available|yesno:"Yes,No" }}</td></tr>{% endfor %}</tbody>
           </table>
         {% else %}<p class="ip-meta">No add-ons.</p>{% endif %}
         {% endwith %}

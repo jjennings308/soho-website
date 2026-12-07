@@ -3,10 +3,20 @@ The menu page's top bar and the menu names (James 2026-12-07): the nav and foote
 Wine & Spirits; the bar at the top of a menu page lists the page's categories, each a link to its section.
 """
 
+import html
+import json
+
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.menu.models import Menu, MenuCategory, MenuCategoryAssignment, MenuItem, MenuItemCategoryAssignment
+from apps.menu.models import (
+    Menu,
+    MenuCategory,
+    MenuCategoryAssignment,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemCategoryAssignment,
+)
 
 
 def place(menu, name, display_name, order, with_item=True):
@@ -64,3 +74,37 @@ class CategoryBarTests(TestCase):
     def test_no_bar_without_categories(self):
         Menu.objects.all().delete()
         self.assertNotIn('menu-cat-bar', self.client.get(self.url).content.decode())
+
+
+class AddonPopupTests(TestCase):
+    """The item pop-up gets each add-on's description and the item's own add-on heading (James 2026-12-07)."""
+
+    def setUp(self):
+        menu = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
+        soups = place(menu, 'Soups', 'Soups', 1, with_item=False)
+        self.soup = MenuItem.objects.create(
+            name='Soup of the Day', slug='soup', price=6, has_addons=True, addons_heading="This week's soups"
+        )
+        MenuItemCategoryAssignment.objects.create(menu_item=self.soup, category=soups)
+        MenuItemAddon.objects.create(menu_item=self.soup, name='Monday', description='Tomato Basil', order=1)
+        MenuItemAddon.objects.create(menu_item=self.soup, name='Bread', price=2, order=2)
+
+    def item_json(self):
+        from apps.menu.templatetags.menu_tags import item_to_json
+
+        # Escaped for the data-item attribute; the browser unescapes it before Alpine parses it.
+        return json.loads(html.unescape(item_to_json(MenuItemCategoryAssignment.objects.get(menu_item=self.soup))))
+
+    def test_json_carries_descriptions_heading_and_blank_price(self):
+        data = self.item_json()
+        self.assertEqual(data['addons_heading'], "This week's soups")
+        self.assertEqual(
+            [(a['name'], a['description'], a['price']) for a in data['addons']],
+            [('Monday', 'Tomato Basil', ''), ('Bread', '', '+2')],
+        )
+
+    def test_card_line_has_names_and_prices_only(self):
+        page = self.client.get(reverse('menu:full')).content.decode()
+        self.assertIn('Monday | Bread +2', page)
+        self.assertIn("item.addons_heading || 'Add-ons'", page)
+        self.assertIn('x-text="a.description"', page)

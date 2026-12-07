@@ -182,11 +182,13 @@
   </ul>
   <p><strong>Add-ons</strong> — optional extras: Add bacon, Extra cheese, Make it a double.</p>
   <ul>
-    <li>Each add-on has a <strong>name</strong>, a <strong>price</strong> (shown as "+$2.00"), a <strong>position</strong> and an <strong>available</strong> switch.</li>
-    <li>When the item is tapped, an <strong>Add-ons</strong> list shows every available add-on. They don't change the price shown in the listing.</li>
+    <li>Each add-on has a <strong>name</strong>, a <strong>price</strong> (shown as "+$2.00"; leave it blank for no price), a <strong>description</strong>, a <strong>position</strong> and an <strong>available</strong> switch.</li>
+    <li>When the item is tapped, an <strong>Add-ons</strong> list shows every available add-on, with its description under the name. They don't change the price shown in the listing, and the listing shows names and prices only.</li>
+    <li><strong>Heading in the pop-up</strong> (above the add-ons) renames that list for this item; blank shows "Add-ons".</li>
+    <li>Example, a soup of the day: on the soup item, add-ons named <em>Monday</em>, <em>Tuesday</em>… with the soup as the description and no price, and the heading <em>This week's soups</em>. Guests see the whole week every day.</li>
     <li>They appear whenever the item has an available add-on.</li>
   </ul>
-  <p class="help-note">A size's description, quantity and "default" setting, and an add-on's description and "default" setting, are stored but not shown on the website yet.</p>
+  <p class="help-note">A size's description, quantity and "default" setting, and an add-on's "default" setting, are stored but not shown on the website yet.</p>
   {% if staff_is_manager %}
   <p>To add or change them, open the item (Menu Items &rarr; <strong>Edit</strong>) &rarr; <strong>Sizes &amp; add-ons</strong> tab. <strong>+ Add a size</strong> / <strong>+ Add an add-on</strong> adds a row; tick <strong>Remove</strong> to take one away; then <strong>Save</strong> (it saves the Details tab too). A row left completely blank is ignored. Two sizes (or two add-ons) on one item can't have the same name.</p>
   <p>For many items at once, use the <em>variations</em> (sizes) and <em>addons</em> files in <a href="#menu-import" class="help-back">Import / export</a> — one row per size or add-on, naming the item by its slug. The Whole menu sheet doesn't include sizes or add-ons.</p>
