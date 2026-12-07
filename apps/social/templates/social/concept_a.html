@@ -51,26 +51,29 @@
   </section>
   {% endif %}
 
-  {# ── 3. Latest on Instagram (placeholder tiles until the feed sync is built) ── #}
+  {# ── 3. Latest posts: the Social Posts list (staff portal); placeholder tiles while it is empty ── #}
   <section class="soc-a-section" aria-label="Latest posts">
     <div class="soc-a-head">
       <div>
-        <p class="soc-eyebrow">Latest on Instagram</p>
+        <p class="soc-eyebrow">Latest from our feeds</p>
         <h2 class="soc-a-h2">Fresh from the feed</h2>
       </div>
       {% if instagram %}
         <a href="{{ instagram.url }}" target="_blank" rel="noopener" class="soc-link">See all on Instagram →</a>
       {% endif %}
     </div>
-    <div class="soc-a-posts">
-      {% if featured_post_url %}
-        <div class="soc-feature">{% include "social/partials/instagram_embed.html" with url=featured_post_url %}</div>
-      {% endif %}
-      {% for post in posts %}
-        {% include "social/partials/photo_placeholder.html" with label=post.label|add:" photo" caption=post.caption shape_class="soc-photo--square" %}
-      {% endfor %}
-    </div>
-    <p class="soc-note">Posts load automatically from Instagram.</p>
+    {% if social_posts %}
+      <div class="soc-embeds">
+        {% for post in social_posts %}{% include "social/partials/post_embed.html" with post=post only %}{% endfor %}
+      </div>
+      {% include "social/partials/embed_scripts.html" with platforms=embed_platforms only %}
+    {% else %}
+      <div class="soc-a-posts">
+        {% for post in posts %}
+          {% include "social/partials/photo_placeholder.html" with label=post.label|add:" photo" caption=post.caption shape_class="soc-photo--square" %}
+        {% endfor %}
+      </div>
+    {% endif %}
   </section>
 
   {# ── 4. Tag us band ── #}

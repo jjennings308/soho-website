@@ -543,10 +543,15 @@ Decisions (James, 2026-12-03):
   reel and the Google rating are placeholders until the Instagram sync; the hashtag is `HASHTAG` in the views.
   C's "All events" / "Details" link to the site's events calendar (not Facebook), and its sidebar card says
   "Event days" and links to `menu:event_day_menu`.
-- A real post from @sohopittsburgh (`FEATURED_POST_URL` in `apps/social/views.py`) shows on A and C through
-  Instagram's official embed (`social/partials/instagram_embed.html`, loads `instagram.com/embed.js`; `.soc-ig` /
-  `.soc-feature` in `input.css`): a 2×2 tile from 640px, one column on phones. Without JavaScript it is a "View
-  this post on Instagram" link. B has none. The feed sync will replace the constant with the newest synced post.
+- **Social posts** (plan `docs/plans/social-posts.md`, James 2026-12-07): staff paste post links on the portal's
+  **Social Posts** page (`staff:social_posts`, managers). `SocialPost` stores the cleaned link, platform and id;
+  `apps/social/post_links.parse_post_url` checks a link without opening it and refuses share / short links.
+  Links are added at the bottom; `SocialPost.shown()` gives the newest `SHOW_COUNT` (6) active ones, newest first,
+  and older ones stay in the list "Not shown". A and C show them with each platform's official embed
+  (`social/partials/post_embed.html`: Instagram via `instagram_embed.html`, Facebook's plugin iframe, TikTok and X
+  blockquotes), the scripts once per page and only for platforms shown (`embed_scripts.html`; served by the
+  platforms, so not vendored). Without JavaScript each is a "View this post on …" link. With an empty list A and C
+  show the placeholder tiles. B has none. `seed_social` adds the first post into an empty list.
 
 ---
 
