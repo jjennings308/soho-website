@@ -94,6 +94,9 @@
             <a href="{% url 'staff:reviews' %}" class="{% if 'review' in request.resolver_match.url_name %}active{% endif %}">
               &#9670; Reviews
             </a>
+            <a href="{% url 'staff:social_posts' %}" class="{% if request.resolver_match.url_name == 'social_posts' %}active{% endif %}">
+              &#9670; Social Posts
+            </a>
           </div>
         </div>
         {% endif %}

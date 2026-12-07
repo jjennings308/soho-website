@@ -80,3 +80,41 @@ class QuickLink(TimeStampedModel):
     def clean(self):
         if self.is_primary and QuickLink.objects.filter(is_primary=True).exclude(pk=self.pk).exists():
             raise ValidationError({'is_primary': 'Another quick link is already primary. Untick it there first.'})
+
+
+SHOW_COUNT = 6  # posts the social pages show (James 2026-12-07)
+POST_PLATFORMS = ('instagram', 'facebook', 'tiktok', 'x')
+
+
+class SocialPost(TimeStampedModel):
+    """
+    A link to one post on Instagram, Facebook, TikTok or X, pasted in by staff (docs/plans/social-posts.md). Added at
+    the bottom of the list; the social pages show the newest SHOW_COUNT active ones, newest first.
+    """
+
+    class Kind(models.TextChoices):
+        POST = 'post', 'Post'
+        VIDEO = 'video', 'Video'
+
+    url = models.URLField(max_length=500, unique=True, help_text='The post\'s link, cleaned when added.')
+    platform = models.CharField(
+        max_length=20, choices=[c for c in SocialChannel.Platform.choices if c[0] in POST_PLATFORMS]
+    )
+    post_id = models.CharField(max_length=100, help_text='The id the embed needs, taken from the link.')
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.POST)
+    is_active = models.BooleanField(default=True, help_text='Untick to hide the post without removing it.')
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta:
+        db_table = 'social_socialpost'
+        ordering = ['created_at', 'id']
+        verbose_name = 'Social post'
+
+    def __str__(self):
+        return self.url
+
+    @classmethod
+    def shown(cls, limit=SHOW_COUNT):
+        """The posts the social pages show: the newest active ones, newest first."""
+        return list(cls.objects.active().order_by('-created_at', '-id')[:limit])
