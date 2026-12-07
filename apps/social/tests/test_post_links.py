@@ -12,23 +12,91 @@ from apps.social.post_links import parse_post_url
 class ParsePostUrlTests(SimpleTestCase):
     def test_accepts_and_cleans_each_platform(self):
         cases = [
-            ('https://www.instagram.com/p/Dgf2aa6DX22/?igsh=abc', 'instagram', 'https://www.instagram.com/p/Dgf2aa6DX22/', 'Dgf2aa6DX22', 'post'),
-            ('instagram.com/reel/Cx9-ab_1/', 'instagram', 'https://www.instagram.com/reel/Cx9-ab_1/', 'Cx9-ab_1', 'post'),
-            ('https://www.instagram.com/sohopittsburgh/p/Dgf2aa6DX22', 'instagram', 'https://www.instagram.com/p/Dgf2aa6DX22/', 'Dgf2aa6DX22', 'post'),
-            ('https://www.facebook.com/sohopgh/posts/pfbid02abc?__cft__=x', 'facebook', 'https://www.facebook.com/sohopgh/posts/pfbid02abc', 'pfbid02abc', 'post'),
-            ('https://m.facebook.com/permalink.php?story_fbid=123&id=456', 'facebook', 'https://www.facebook.com/permalink.php?story_fbid=123&id=456', '123', 'post'),
-            ('https://www.facebook.com/photo/?fbid=789&set=a.1', 'facebook', 'https://www.facebook.com/photo/?fbid=789', '789', 'post'),
-            ('https://www.facebook.com/sohopgh/videos/1234567/', 'facebook', 'https://www.facebook.com/sohopgh/videos/1234567', '1234567', 'video'),
+            (
+                'https://www.instagram.com/p/Dgf2aa6DX22/?igsh=abc',
+                'instagram',
+                'https://www.instagram.com/p/Dgf2aa6DX22/',
+                'Dgf2aa6DX22',
+                'post',
+            ),
+            (
+                'instagram.com/reel/Cx9-ab_1/',
+                'instagram',
+                'https://www.instagram.com/reel/Cx9-ab_1/',
+                'Cx9-ab_1',
+                'post',
+            ),
+            (
+                'https://www.instagram.com/sohopittsburgh/p/Dgf2aa6DX22',
+                'instagram',
+                'https://www.instagram.com/p/Dgf2aa6DX22/',
+                'Dgf2aa6DX22',
+                'post',
+            ),
+            (
+                'https://www.facebook.com/sohopgh/posts/pfbid02abc?__cft__=x',
+                'facebook',
+                'https://www.facebook.com/sohopgh/posts/pfbid02abc',
+                'pfbid02abc',
+                'post',
+            ),
+            (
+                'https://m.facebook.com/permalink.php?story_fbid=123&id=456',
+                'facebook',
+                'https://www.facebook.com/permalink.php?story_fbid=123&id=456',
+                '123',
+                'post',
+            ),
+            (
+                'https://www.facebook.com/photo/?fbid=789&set=a.1',
+                'facebook',
+                'https://www.facebook.com/photo/?fbid=789',
+                '789',
+                'post',
+            ),
+            (
+                'https://www.facebook.com/sohopgh/videos/1234567/',
+                'facebook',
+                'https://www.facebook.com/sohopgh/videos/1234567',
+                '1234567',
+                'video',
+            ),
             ('https://www.facebook.com/reel/555', 'facebook', 'https://www.facebook.com/reel/555', '555', 'video'),
-            ('https://www.facebook.com/watch/?v=999', 'facebook', 'https://www.facebook.com/watch/?v=999', '999', 'video'),
-            ('https://www.tiktok.com/@soho.pgh/video/7312345678901234567?is_from_webapp=1', 'tiktok', 'https://www.tiktok.com/@soho.pgh/video/7312345678901234567', '7312345678901234567', 'post'),
-            ('https://twitter.com/SohoPgh/status/1234567890?s=20', 'x', 'https://x.com/SohoPgh/status/1234567890', '1234567890', 'post'),
-            ('  https://x.com/SohoPgh/status/1234567890  ', 'x', 'https://x.com/SohoPgh/status/1234567890', '1234567890', 'post'),
+            (
+                'https://www.facebook.com/watch/?v=999',
+                'facebook',
+                'https://www.facebook.com/watch/?v=999',
+                '999',
+                'video',
+            ),
+            (
+                'https://www.tiktok.com/@soho.pgh/video/7312345678901234567?is_from_webapp=1',
+                'tiktok',
+                'https://www.tiktok.com/@soho.pgh/video/7312345678901234567',
+                '7312345678901234567',
+                'post',
+            ),
+            (
+                'https://twitter.com/SohoPgh/status/1234567890?s=20',
+                'x',
+                'https://x.com/SohoPgh/status/1234567890',
+                '1234567890',
+                'post',
+            ),
+            (
+                '  https://x.com/SohoPgh/status/1234567890  ',
+                'x',
+                'https://x.com/SohoPgh/status/1234567890',
+                '1234567890',
+                'post',
+            ),
         ]
         for text, platform, url, post_id, kind in cases:
             with self.subTest(text=text):
                 parsed = parse_post_url(text)
-                self.assertEqual((parsed.platform, parsed.url, parsed.post_id, parsed.kind), (platform, url, post_id, kind))
+                self.assertEqual(
+                    (parsed.platform, parsed.url, parsed.post_id, parsed.kind), (platform, url, post_id, kind)
+                )
 
     def test_refuses_share_and_short_links_with_the_copy_hint(self):
         for text in (
@@ -38,7 +106,10 @@ class ParsePostUrlTests(SimpleTestCase):
             'https://www.facebook.com/share/p/1AbCdE/',
             'https://instagr.am/p/abc/',
         ):
-            with self.subTest(text=text), self.assertRaisesMessage(ValidationError, 'copy the link from the address bar'):
+            with (
+                self.subTest(text=text),
+                self.assertRaisesMessage(ValidationError, 'copy the link from the address bar'),
+            ):
                 parse_post_url(text)
 
     def test_refuses_profiles_other_sites_and_junk(self):

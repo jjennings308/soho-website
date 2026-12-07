@@ -96,7 +96,7 @@ class SocialPost(TimeStampedModel):
         POST = 'post', 'Post'
         VIDEO = 'video', 'Video'
 
-    url = models.URLField(max_length=500, unique=True, help_text='The post\'s link, cleaned when added.')
+    url = models.URLField(max_length=500, unique=True, help_text="The post's link, cleaned when added.")
     platform = models.CharField(
         max_length=20, choices=[c for c in SocialChannel.Platform.choices if c[0] in POST_PLATFORMS]
     )
