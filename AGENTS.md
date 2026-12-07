@@ -1,6 +1,6 @@
 # AGENTS.md — Web Project Standards
 
-<!-- Shared web standard v2 (2026-12-xx). This file is identical in every project.
+<!-- Shared web standard v3 (2026-12-06). This file is identical in every project.
      Master copy: github.com/jjennings308/web-standards. Do not edit it here: change the master copy, tag a
      version, and run scripts/sync_standards.sh in each project. CI fails if this copy differs from its tag. -->
 

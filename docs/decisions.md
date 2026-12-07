@@ -3,6 +3,11 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — Shared standard v3 (James)
+
+- `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped
+  plans go to `docs/plans/done/`. The day-availability banner plan is the first moved there.
+
 ## 2026-12-06 — Lighter cream backgrounds (James)
 
 - The footer and the light panel surfaces (menu item pop-up, `surface-dark`) move from beige to a lighter cream in
