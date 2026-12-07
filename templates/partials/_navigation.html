@@ -67,8 +67,8 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-1"
       >
-        <a href="{% url 'menu:full' %}?type=food" class="nav-dropdown__link">Food</a>
-        <a href="{% url 'menu:full' %}?type=drinks" class="nav-dropdown__link">Drinks</a>
+        <a href="{% url 'menu:full' %}?type=food" class="nav-dropdown__link">Food &amp; Beverage</a>
+        <a href="{% url 'menu:full' %}?type=drinks" class="nav-dropdown__link">Wine &amp; Spirits</a>
         <a href="{% url 'menu:event_day_menu' %}" class="nav-dropdown__link">Event Day (Limited)</a>
         {% if current_specials %}
         <a href="{% url 'menu:weekly_specials' %}" class="nav-dropdown__link">Limited Time Features</a>
@@ -107,8 +107,8 @@
       <li>
         <span class="nav-mobile__link">Menu</span>
         <ul class="nav-mobile__submenu">
-          <li><a class="nav-mobile__sublink" href="{% url 'menu:full' %}?type=food">Food</a></li>
-          <li><a class="nav-mobile__sublink" href="{% url 'menu:full' %}?type=drinks">Drinks</a></li>
+          <li><a class="nav-mobile__sublink" href="{% url 'menu:full' %}?type=food">Food &amp; Beverage</a></li>
+          <li><a class="nav-mobile__sublink" href="{% url 'menu:full' %}?type=drinks">Wine &amp; Spirits</a></li>
           <li><a class="nav-mobile__sublink" href="{% url 'menu:event_day_menu' %}">Event Day (Limited)</a></li>
           {% if current_specials %}
           <li><a class="nav-mobile__sublink" href="{% url 'menu:weekly_specials' %}">Limited Time Features</a></li>
