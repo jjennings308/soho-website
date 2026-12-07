@@ -13,7 +13,7 @@
 
 {% with item=assignment.menu_item %}
 
-<div class="rounded-lg shadow-sm flex gap-3 p-4 promo-item-card__image">
+<div class="relative rounded-lg shadow-sm flex gap-3 p-4 promo-item-card__image">
 
   {% if show_images %}
     {% get_primary_media item as primary_image %}
@@ -52,8 +52,8 @@
         {{ item.short_description|truncatechars:100 }}
       </p>
     {% endif %}
-    {% include "menu/partials/_availability_banner.html" with item=item variant="row" %}
   </div>
 
+  {% include "menu/partials/_availability_banner.html" with item=item variant="pill" extra_class="avail-banner--bottom" %}
 </div>
 {% endwith %}

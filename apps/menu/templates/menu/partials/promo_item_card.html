@@ -14,7 +14,7 @@
 {% get_primary_media assignment.menu_item as primary_image %}
 
 <div
-  class="promo-item-card bg-black/5 rounded-lg shadow-sm hover:shadow-lg transition cursor-pointer"
+  class="promo-item-card relative bg-black/5 rounded-lg shadow-sm hover:shadow-lg transition cursor-pointer"
   x-data="{}"
   x-on:click="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
   x-on:keydown.enter="$dispatch('open-menu-modal', JSON.parse($el.dataset.item))"
@@ -63,12 +63,11 @@
         </p>
       {% endif %}
 
-      {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="row" %}
-
       <span class="mt-2 block text-eyebrow promo-subheading">
         View Details →
       </span>
     </div>
 
   </div>
+  {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="pill" extra_class="avail-banner--bottom" %}
 </div>

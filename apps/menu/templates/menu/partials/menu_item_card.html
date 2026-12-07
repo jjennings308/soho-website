@@ -83,10 +83,9 @@
         {% if addons %}<p class="menu-item__addons mt-1">{{ addons }}</p>{% endif %}
       {% endwith %}
 
-      {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="row" %}
-
       <span class="text-eyebrow mt-2 block">View Details →</span>
 
     </div>
   </div>
+  {% include "menu/partials/_availability_banner.html" with item=assignment.menu_item variant="pill" extra_class="avail-banner--bottom" %}
 </article>

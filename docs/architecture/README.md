@@ -2383,7 +2383,7 @@ order, bulk placement.
   midnight. Days are editable only in Django admin (recurrence stays out of the portal and CSVs).
 - Tests: `apps/menu/tests/test_availability.py`.
 
-### Off-day banner (2026-12-04, James; updated 2026-12-07; plan `docs/plans/day-availability-banner.md`)
+### Off-day banner (2026-12-04, James; updated 2026-12-07; plan `docs/plans/done/day-availability-banner.md`)
 
 - Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with an
   availability marker. Outside a time band an item is still hidden.
@@ -2403,9 +2403,9 @@ order, bulk placement.
   | Template | What it shows | Variant |
   |---|---|---|
   | `homepage_promo_card` (homepage hero) | a menu, or its random item | `pill` |
-  | `menu_item_card` | an item | `row` |
-  | `promo_item_card` | an item | `row` |
-  | `homepage_item_card` | an item | `row` |
+  | `menu_item_card` | an item | `pill`, bottom right |
+  | `promo_item_card` | an item | `pill`, bottom right |
+  | `homepage_item_card` | an item | `pill`, bottom right |
   | `menu_subcat_group` | an item in a subcategory list | `row` |
   | `promo_subcat_card` | an item in a subcategory list | `row` |
   | `promo_card` (Promotions) | a menu | `row` |
@@ -2415,9 +2415,12 @@ order, bulk placement.
 - Hero cards (`homepage_promo_card`, mockup option C, James 2026-12-07): **every** hero card has the same top
   padding (`pt-9`), available or not, so the pill clears the centred title and never changes a card's size. The
   menu's off day wins over its random item's. The item modal doesn't show a marker.
-- **Not built yet:** James decided 2026-12-07 that item cards also use the pill (design log in the plan). Today
-  `menu_item_card`, `promo_item_card` and `homepage_item_card` still use `row`, which adds height on off days, so
-  they don't yet follow the overlay rule above; neither does `promo_card`.
+- Item cards (`menu_item_card`, `promo_item_card`, `homepage_item_card`; James 2026-12-07): the pill is a direct
+  child of the card (`relative`), with `extra_class="avail-banner--bottom"` putting it bottom right, level with
+  "View Details →" and clear of the name and price. The rule is unlayered at the end of `input.css` so it beats the
+  pill's `top-2`. On homepage grid cards (no "View Details" line) it can sit over the end of a long description.
+- `promo_card` (Promotions) keeps the `row` bar, an exception to the overlay rule: it's a menu card, not an item
+  card (James 2026-12-07).
 - Homepage slots, Promotions and a menu's own page check `is_currently_active` (active + dates) only; a menu's
   page still 404s outside its dates. `Menu.is_showing_now` (adds days) is now the staff dashboard's Active pill.
 
