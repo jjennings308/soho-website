@@ -2383,7 +2383,7 @@ order, bulk placement.
   midnight. Days are editable only in Django admin (recurrence stays out of the portal and CSVs).
 - Tests: `apps/menu/tests/test_availability.py`.
 
-### Off-day banner (2026-12-04, James; plan `docs/plans/day-availability-banner.md`)
+### Off-day banner (2026-12-04, James; plan `docs/plans/done/day-availability-banner.md`)
 
 - Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with
   "Not available today — Available Saturday and Sunday". Outside a time band an item is still hidden.
