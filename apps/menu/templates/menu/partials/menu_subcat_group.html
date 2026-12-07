@@ -34,9 +34,7 @@
     >
       <span class="menu-subcat-item-name">
         {{ assignment.menu_item.name }}
-        {% if assignment.menu_item.is_seasonal %}
-          <span class="t-badge badge-seasonal ml-1">Seasonal</span>
-        {% endif %}
+        {% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
         {% if assignment.note %}
           <span class="t-badge badge-featured ml-1">{{ assignment.note }}</span>
         {% endif %}

@@ -1,0 +1,6 @@
+{# The item's labels on a menu card: Featured, Chef's Special, New, Seasonal — the same set the item pop-up shows #}
+{# (James 2026-12-07). Expects: item (MenuItem). #}
+{% if item.is_featured %}<span class="t-badge badge-featured ml-1">Featured</span>{% endif %}
+{% if item.is_chef_special %}<span class="t-badge badge-chef ml-1">Chef's Special</span>{% endif %}
+{% if item.is_new %}<span class="t-badge badge-new ml-1">New</span>{% endif %}
+{% if item.is_seasonal %}<span class="t-badge badge-seasonal ml-1">Seasonal</span>{% endif %}

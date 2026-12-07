@@ -209,9 +209,10 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     DIETARY_CHOICES = [
         ('none', 'None'),
         ('vegetarian', 'Vegetarian'),
-        ('vegan', 'Vegan'),
-        ('gluten_free', 'Gluten Free'),
-        ('dairy_free', 'Dairy Free'),
+        ('vegan', 'Vegan Friendly'),
+        ('gluten_free', 'Gluten Friendly'),
+        ('dairy_free', 'Dairy Sensitive'),
+        ('nut_free', 'Nut Sensitive'),
     ]
 
     SPICE_LEVELS = [
@@ -371,15 +372,20 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
 
     @property
     def dietary_labels(self):
+        """The dietary type plus the ticked dietary boxes, in DIETARY_CHOICES wording (James 2026-12-07: "Gluten
+        Friendly", "Dairy Sensitive"…), each once: a Gluten Friendly type with the gluten tick shows one label."""
+        wording = dict(self.DIETARY_CHOICES)
         labels = []
         if self.dietary_type != 'none':
             labels.append(self.get_dietary_type_display())
-        if self.is_gluten_free:
-            labels.append('Gluten Free')
-        if self.is_dairy_free:
-            labels.append('Dairy Free')
-        if self.is_nut_free:
-            labels.append('Nut Free')
+        for flag, code in (
+            ('is_vegan', 'vegan'),
+            ('is_gluten_free', 'gluten_free'),
+            ('is_dairy_free', 'dairy_free'),
+            ('is_nut_free', 'nut_free'),
+        ):
+            if getattr(self, flag) and wording[code] not in labels:
+                labels.append(wording[code])
         return labels
 
     @property
