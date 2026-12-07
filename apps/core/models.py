@@ -171,22 +171,38 @@ class RecurrenceMixin(models.Model):
         'Saturday and Sunday', a run 'Friday–Sunday' (wrapping the week end too,
         'Saturday–Monday'), otherwise 'Tue, Thu, Sat'. '' when no days are ticked.
         """
+        return self._days_text(short=False)
+
+    @property
+    def available_days_short(self):
+        """
+        available_days_display in short day names, for small labels such as the
+        hero card's corner pill: 'Sat', 'Sat & Sun', 'Mon–Fri', 'Tue, Thu, Sat'.
+        """
+        return self._days_text(short=True)
+
+    def _days_text(self, short):
         names = dict(self.DAYS_OF_WEEK)
         days = sorted({d for d in self.days_of_week if d in names})
         if not days:
             return ''
         if len(days) == 7:
             return 'every day'
+
+        def name(day):
+            return names[day][:3] if short else names[day]
+
         if len(days) == 1:
-            return names[days[0]]
+            return name(days[0])
         if len(days) == 2:
-            return f'{names[days[0]]} and {names[days[1]]}'
+            joiner = ' & ' if short else ' and '
+            return f'{name(days[0])}{joiner}{name(days[1])}'
         # A single run of days, possibly over Sunday → Monday: exactly one day starts it.
         starts = [d for d in days if (d - 1) % 7 not in days]
         if len(starts) == 1:
             first = starts[0]
             last = next(d for d in days if (d + 1) % 7 not in days)
-            return f'{names[first]}–{names[last]}'
+            return f'{name(first)}–{name(last)}'
         return ', '.join(names[d][:3] for d in days)
 
     def get_active_days_display(self):

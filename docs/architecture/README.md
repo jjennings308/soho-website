@@ -2388,14 +2388,17 @@ order, bulk placement.
 - Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with
   "Not available today — Available Saturday and Sunday". Outside a time band an item is still hidden.
 - `RecurrenceMixin.is_available_today` / `available_days_display` ('Saturday', 'Saturday and Sunday',
-  'Friday–Sunday', 'Tue, Thu, Sat'), so both `MenuItem` and `Menu` have them.
+  'Friday–Sunday', 'Tue, Thu, Sat') / `available_days_short` ('Sat', 'Sat & Sun', 'Mon–Fri'), so both `MenuItem`
+  and `Menu` have them.
 - One partial, `menu/partials/_availability_banner.html` (`item=` an item or a menu; `variant="row"` a bar under
-  the text, `"card"` a strip across the top). `.avail-off` on an entry's container dims every child except the
-  banner. Styles `.avail-banner--row|card|flow` in `input.css`; `.avail-off` is unlayered at the end.
+  the text, `"card"` a strip across the top, `"pill"` a corner pill "Not today · Mon–Fri" with the full text for
+  screen readers). `.avail-off` on an entry's container dims every child except the banner. Styles
+  `.avail-banner--row|card|pill` in `input.css`; `.avail-off` is unlayered at the end.
 - Items: `menu_item_card`, `promo_item_card`, `homepage_item_card` (row under the text; the thumbnails are too
   small for an overlay), `menu_subcat_group`, `promo_subcat_card`. Menus: `promo_card` (Promotions),
-  `menu_detail`, `promo_grid` (homepage section) and the hero `homepage_promo_card` (card strip; the menu's off
-  day wins over its random item's). The item modal doesn't show it.
+  `menu_detail`, `promo_grid` (homepage section) and the hero `homepage_promo_card` (corner pill, mockup option C, James
+  2026-12-07; the card gets extra top padding so the pill clears its title; the menu's off day wins over its
+  random item's). The item modal doesn't show it.
 - Homepage slots, Promotions and a menu's own page check `is_currently_active` (active + dates) only; a menu's
   page still 404s outside its dates. `Menu.is_showing_now` (adds days) is now the staff dashboard's Active pill.
 
