@@ -4,8 +4,8 @@
   <p class="ip-help" style="margin-bottom:0.9rem;">A category brings all its items with it. Items added to it later appear here too.</p>
 
   {% for row in category_rows %}
-  <div class="ip-option" x-data="{ confirming: false }">
-    <details data-category="{{ row.category.pk }}">
+  <div class="ip-option" id="category-{{ row.category.pk }}" x-data="{ confirming: false }">
+    <details data-category="{{ row.category.pk }}"{% if row.category.pk == open_category %} open{% endif %}>
       <summary class="mc-summary">
         <strong>{{ row.category.name }}</strong>
         <span class="ip-meta"> — {{ row.placements|length }} item{{ row.placements|length|pluralize }}</span>

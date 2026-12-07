@@ -131,7 +131,8 @@
   function menuPage(type) {
     return {
       type,
-      tab: location.hash === '#categories' ? 'categories' : 'settings',
+      // #categories, or #category-<pk> after a Categories action without JavaScript.
+      tab: /^#categor(ies|y-\d+)$/.test(location.hash) ? 'categories' : 'settings',
       saving: false,
       categoriesDirty: false,
       categoryCount: {{ category_rows|length|default:0 }},
@@ -207,8 +208,12 @@
       },
       async categoryAction(event) {
         const form = event.target;
+        // Add the clicked button by hand: older Safari ignores FormData's submitter argument, so the action was lost
+        // (a 400), and the fallback below reloaded the page with every category closed (2026-12-07).
+        const body = new FormData(form);
+        if (event.submitter?.name) body.append(event.submitter.name, event.submitter.value);
         try {
-          await this.postCategories(form.action, new FormData(form, event.submitter));
+          await this.postCategories(form.action, body);
         } catch (e) {
           // Fall back to a normal post (page reload); form.submit() leaves out the clicked button.
           const button = event.submitter;

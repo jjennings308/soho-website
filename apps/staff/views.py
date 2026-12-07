@@ -1316,7 +1316,7 @@ class MenuDetailView(StaffRequiredMixin, View):
 
     staff_access = STAFF
 
-    def _render(self, request, menu, form):
+    def _render(self, request, menu, form, open_category=None):
         can_edit = is_manager(request.user)
         return render(
             request,
@@ -1324,13 +1324,17 @@ class MenuDetailView(StaffRequiredMixin, View):
             {
                 'form': form,
                 'title': menu.title,
-                **_menu_categories_context(menu, can_edit),
+                **_menu_categories_context(menu, can_edit, open_category=open_category),
             },
         )
 
     def get(self, request, pk):
         menu = get_object_or_404(Menu, pk=pk)
-        return self._render(request, menu, MenuForm(instance=menu, read_only=not is_manager(request.user)))
+        # ?open=<category pk>: a Categories action without JavaScript comes back with that category open.
+        open_param = request.GET.get('open', '')
+        open_category = int(open_param) if open_param.isdigit() else None
+        form = MenuForm(instance=menu, read_only=not is_manager(request.user))
+        return self._render(request, menu, form, open_category)
 
     def post(self, request, pk):
         menu = get_object_or_404(Menu, pk=pk)
@@ -1662,7 +1666,9 @@ def _tidy_category_items(category):
     return placements
 
 
-def _menu_categories_context(menu, can_edit, add_form=None, new_form=None, notice='', new_form_open=False):
+def _menu_categories_context(
+    menu, can_edit, add_form=None, new_form=None, notice='', new_form_open=False, open_category=None
+):
     """Context for staff/menu/_menu_categories.html: each category on the menu with its items."""
     placements = (
         MenuItemCategoryAssignment.objects.select_related('menu_item', 'subcategory')
@@ -1708,6 +1714,7 @@ def _menu_categories_context(menu, can_edit, add_form=None, new_form=None, notic
         'menu_url': reverse('staff:menu_detail', args=[menu.pk]) + '#categories',
         'categories_notice': notice,
         'new_form_open': new_form_open,
+        'open_category': open_category,
     }
 
 
@@ -1721,7 +1728,7 @@ class MenuCategoriesView(StaffRequiredMixin, View):
 
     staff_access = MANAGER
 
-    def _respond(self, request, menu, notice='', invalid=False, **kwargs):
+    def _respond(self, request, menu, notice='', invalid=False, category=None, **kwargs):
         if request.headers.get('X-Requested-With') == 'fetch':
             return render(
                 request,
@@ -1732,7 +1739,11 @@ class MenuCategoriesView(StaffRequiredMixin, View):
             messages.error(request, 'Nothing was saved — please check that entry and try again.')
         elif notice:
             messages.success(request, notice)
-        return redirect(reverse('staff:menu_detail', args=[menu.pk]) + '#categories')
+        url = reverse('staff:menu_detail', args=[menu.pk])
+        if category is not None:
+            # Back to the category the change was made in, open (2026-12-07: moving items lost the place).
+            return redirect(f'{url}?open={category.pk}#category-{category.pk}')
+        return redirect(url + '#categories')
 
     def get(self, request, pk):
         menu = get_object_or_404(Menu, pk=pk)
@@ -1767,12 +1778,13 @@ class MenuCategoriesView(StaffRequiredMixin, View):
                 for n, a in enumerate(assignments, start=1):
                     a.display_order = n
                     a.save(update_fields=['display_order'])
-        return self._respond(request, menu)
+        return self._respond(request, menu, category=assignment.category)
 
     def _items(self, request, menu, action):
         if action == 'items_add':
             assignment = self._assignment(request, menu)
-            return self._respond(request, menu, self._add_items(assignment.category, request.POST.getlist('item_ids')))
+            notice = self._add_items(assignment.category, request.POST.getlist('item_ids'))
+            return self._respond(request, menu, notice, category=assignment.category)
         placement_id = request.POST.get('placement', '')
         placement = get_object_or_404(
             MenuItemCategoryAssignment.objects.select_related('category', 'menu_item'),
@@ -1781,7 +1793,8 @@ class MenuCategoriesView(StaffRequiredMixin, View):
         )
         if action == 'item_remove':
             placement.delete()
-            return self._respond(request, menu, f'Took {placement.menu_item.name} out of {placement.category.name}.')
+            notice = f'Took {placement.menu_item.name} out of {placement.category.name}.'
+            return self._respond(request, menu, notice, category=placement.category)
         placements = _tidy_category_items(placement.category)
         index = next(i for i, p in enumerate(placements) if p.pk == placement.pk)
         other = index - 1 if action == 'item_up' else index + 1
@@ -1789,7 +1802,7 @@ class MenuCategoriesView(StaffRequiredMixin, View):
             placements[index].order, placements[other].order = placements[other].order, placements[index].order
             placements[index].save(update_fields=['order'])
             placements[other].save(update_fields=['order'])
-        return self._respond(request, menu)
+        return self._respond(request, menu, category=placement.category)
 
     def _assignment(self, request, menu):
         assignment_id = request.POST.get('assignment', '')
