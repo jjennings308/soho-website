@@ -3,8 +3,9 @@
 {#                                                              #}
 {# Single random item card for the hero flanking columns.       #}
 {# On the menu's (or else the item's) off day: a corner pill    #}
-{# "Not today · Mon–Fri", extra top padding so it clears the    #}
-{# centred title, and the rest dimmed.                          #}
+{# "Not today · Mon–Fri" and the rest dimmed. Every card has    #}
+{# the same top padding (pt-9), available or not, so the pill   #}
+{# clears the title and never changes a card's size.            #}
 {#                                                              #}
 {# Expects:                                                     #}
 {#   menu       — Menu instance                                 #}
@@ -15,7 +16,7 @@
 
 {% with colors=menu.resolve_colors off_item=assignment.menu_item %}
 <div
-  class="relative flex flex-col items-center gap-3 w-full rounded-lg p-3 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off pt-9{% endif %} promo-home-card"{% include "menu/components/promo_colors.html" with colors=colors only %}
+  class="relative flex flex-col items-center gap-3 w-full rounded-lg p-3 pt-9 overflow-hidden{% if not menu.is_available_today or off_item and not off_item.is_available_today %} avail-off{% endif %} promo-home-card"{% include "menu/components/promo_colors.html" with colors=colors only %}
   >
 
   {% if not menu.is_available_today %}

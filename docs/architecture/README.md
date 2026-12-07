@@ -2383,22 +2383,41 @@ order, bulk placement.
   midnight. Days are editable only in Django admin (recurrence stays out of the portal and CSVs).
 - Tests: `apps/menu/tests/test_availability.py`.
 
-### Off-day banner (2026-12-04, James; plan `docs/plans/done/day-availability-banner.md`)
+### Off-day banner (2026-12-04, James; updated 2026-12-07; plan `docs/plans/day-availability-banner.md`)
 
-- Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with
-  "Not available today — Available Saturday and Sunday". Outside a time band an item is still hidden.
+- Items **and menus** limited to certain days are no longer hidden on their off days. They show dimmed, with an
+  availability marker. Outside a time band an item is still hidden.
+- **Rule: availability markers on cards are overlays and never change a card's size** (James 2026-12-06).
 - `RecurrenceMixin.is_available_today` / `available_days_display` ('Saturday', 'Saturday and Sunday',
   'Friday–Sunday', 'Tue, Thu, Sat') / `available_days_short` ('Sat', 'Sat & Sun', 'Mon–Fri'), so both `MenuItem`
   and `Menu` have them.
-- One partial, `menu/partials/_availability_banner.html` (`item=` an item or a menu; `variant="row"` a bar under
-  the text, `"card"` a strip across the top, `"pill"` a corner pill "Not today · Mon–Fri" with the full text for
-  screen readers). `.avail-off` on an entry's container dims every child except the banner. Styles
-  `.avail-banner--row|card|pill` in `input.css`; `.avail-off` is unlayered at the end.
-- Items: `menu_item_card`, `promo_item_card`, `homepage_item_card` (row under the text; the thumbnails are too
-  small for an overlay), `menu_subcat_group`, `promo_subcat_card`. Menus: `promo_card` (Promotions),
-  `menu_detail`, `promo_grid` (homepage section) and the hero `homepage_promo_card` (corner pill, mockup option C, James
-  2026-12-07; the card gets extra top padding so the pill clears its title; the menu's off day wins over its
-  random item's). The item modal doesn't show it.
+- One partial, `menu/partials/_availability_banner.html` (`item=` an item or a menu):
+  - `variant="pill"`: a corner pill, "Not today · Mon–Fri", absolutely positioned over the card (the card is
+    `relative`), with the full text for screen readers.
+  - `variant="row"` (the default): a bar under the text, "Not available today — Available Saturday and Sunday".
+  - The old `variant="card"` strip and `.avail-banner--card` are removed (2026-12-07): nothing used them.
+- `.avail-off` on an entry's container dims every child except the marker. Styles `.avail-banner--row|pill` in
+  `input.css`; `.avail-off` is unlayered at the end.
+- Which template passes which variant (as built, 2026-12-07):
+
+  | Template | What it shows | Variant |
+  |---|---|---|
+  | `homepage_promo_card` (homepage hero) | a menu, or its random item | `pill` |
+  | `menu_item_card` | an item | `row` |
+  | `promo_item_card` | an item | `row` |
+  | `homepage_item_card` | an item | `row` |
+  | `menu_subcat_group` | an item in a subcategory list | `row` |
+  | `promo_subcat_card` | an item in a subcategory list | `row` |
+  | `promo_card` (Promotions) | a menu | `row` |
+  | `menu_detail` | a menu | `row` |
+  | `promo_grid` (homepage section) | a menu | `row` |
+
+- Hero cards (`homepage_promo_card`, mockup option C, James 2026-12-07): **every** hero card has the same top
+  padding (`pt-9`), available or not, so the pill clears the centred title and never changes a card's size. The
+  menu's off day wins over its random item's. The item modal doesn't show a marker.
+- **Not built yet:** James decided 2026-12-07 that item cards also use the pill (design log in the plan). Today
+  `menu_item_card`, `promo_item_card` and `homepage_item_card` still use `row`, which adds height on off days, so
+  they don't yet follow the overlay rule above; neither does `promo_card`.
 - Homepage slots, Promotions and a menu's own page check `is_currently_active` (active + dates) only; a menu's
   page still 404s outside its dates. `Menu.is_showing_now` (adds days) is now the staff dashboard's Active pill.
 
