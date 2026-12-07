@@ -703,6 +703,14 @@ context['event_mode'] = menus['event_mode']
 
 ### Full menu page template
 
+**Category bar (James 2026-12-07):** the bar at the top of the menu page and the event menu page lists the categories
+the page shows, in page order (food then drinks on the full menu; only one menu with `?type=food` / `?type=drinks`),
+each a link to its section (`#cat-<slug>`). `menu/partials/category_bar.html`, built from
+`apps.menu.utils.shown_categories()`, which uses the same rule as `menu_sections.html` (an available item or an active
+option group) and leaves out categories with no public name. It sticks under the nav and scrolls sideways on phones.
+It replaced the Food & Beverage / Wine & Spirits / Full Menu tabs; switching between food and drinks is in the nav's
+Menu dropdown.
+
 Render food then drinks sequentially — no combined menu record:
 
 ```django
