@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load menu_tags %}
 
-{% block title %}SoHo Pittsburgh — This Week's Specials{% endblock %}
+{% block title %}SoHo Pittsburgh — Limited Time Features{% endblock %}
 
 {% block content %}
 
 {# ── Page header ── #}
 <section class="py-8 px-6 text-center specials-page">
   <p class="text-eyebrow mb-2">Fresh From Our Kitchen</p>
-  <h1 class="mb-2">This Week's Specials</h1>
+  <h1 class="mb-2">Limited Time Features</h1>
   {% if menu %}
     {% if menu.valid_from and menu.valid_until %}
       <p class="t-description">

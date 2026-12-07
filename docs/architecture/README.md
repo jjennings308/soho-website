@@ -1962,7 +1962,7 @@ Nav template:
 ```django
 {% if current_specials %}
     <a href="{% url 'menu:weekly_specials' %}" class="nav-dropdown__link">
-        This Week's Specials
+        Limited Time Features
     </a>
 {% endif %}
 ```
