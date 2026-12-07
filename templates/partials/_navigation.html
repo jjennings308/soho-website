@@ -70,7 +70,7 @@
         <a href="{% url 'menu:full' %}?type=drinks" class="nav-dropdown__link">Drinks</a>
         <a href="{% url 'menu:event_day_menu' %}" class="nav-dropdown__link">Event Day (Limited)</a>
         {% if current_specials %}
-        <a href="{% url 'menu:weekly_specials' %}" class="nav-dropdown__link">This Week's Specials</a>
+        <a href="{% url 'menu:weekly_specials' %}" class="nav-dropdown__link">Limited Time Features</a>
         {% endif %}
       </div>
     </li>
@@ -110,7 +110,7 @@
           <li><a class="nav-mobile__sublink" href="{% url 'menu:full' %}?type=drinks">Drinks</a></li>
           <li><a class="nav-mobile__sublink" href="{% url 'menu:event_day_menu' %}">Event Day (Limited)</a></li>
           {% if current_specials %}
-          <li><a class="nav-mobile__sublink" href="{% url 'menu:weekly_specials' %}">This Week's Specials</a></li>
+          <li><a class="nav-mobile__sublink" href="{% url 'menu:weekly_specials' %}">Limited Time Features</a></li>
           {% endif %}
         </ul>
       </li>
