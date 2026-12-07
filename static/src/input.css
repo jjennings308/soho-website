@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Don't scan docs/ for class names: a class named in a doc would change the build (2026-12-06). */
+@source not '../../docs';
+
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 @plugin '@tailwindcss/aspect-ratio';

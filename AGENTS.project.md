@@ -1,6 +1,6 @@
 # AGENTS.project.md — SoHo
 
-Project facts, project-only rules, deviations from the shared standard (`AGENTS.md`, v2) and known gaps for
+Project facts, project-only rules, deviations from the shared standard (`AGENTS.md`, v3) and known gaps for
 `jjennings308/soho-website`. Read `AGENTS.md` first; this file adds to it. Feature-level detail (menu, content,
 media, banners, members, staff portal) is in `docs/architecture/README.md`, and plan status is in `docs/plans/`.
 
