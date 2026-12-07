@@ -22,6 +22,7 @@ TOPICS = [
     ('newsletter', 'Newsletter', MANAGER),
     ('popups', 'Site popups', MANAGER),
     ('reviews', 'Reviews', MANAGER),
+    ('social-posts', 'Social posts', MANAGER),
     ('colors', 'Color reference', STAFF),
     ('settings', 'Site settings and color schemes', SUPERUSER),
     ('menu-import', 'Import / export (menu and events spreadsheets)', MANAGER),
@@ -122,6 +123,10 @@ PAGE_TIPS = {
     'reviews': (
         'reviews',
         'Imported reviews arrive Hidden. Make the ones to show Active; the first three Featured appear on the homepage.',
+    ),
+    'social_posts': (
+        'social-posts',
+        'Paste a post link and Add: it goes at the bottom. The social pages show the newest 6 that aren’t hidden.',
     ),
     'colors': ('colors', 'The site’s named theme colors, for reference when choosing banner and panel colors.'),
     'settings': ('settings', 'Changes here affect the whole site immediately.'),

@@ -15,7 +15,7 @@
 {# ── Getting around ─────────────────────────────────────────────────────── #}
 <section id="getting-around" class="sp-card help-topic">
   <h2>Getting around the portal</h2>
-  <p>The menu on the left groups pages into <strong>Operations</strong> (day-to-day running of the site){% if staff_is_manager %}, <strong>Content</strong> (photos, newsletter, popups, reviews and inquiries){% endif %} and <strong>Tools</strong>. On a phone, tap <strong>&#9776;</strong> at the top to open it. <strong>Sign out</strong> is at the bottom of the menu.</p>
+  <p>The menu on the left groups pages into <strong>Operations</strong> (day-to-day running of the site){% if staff_is_manager %}, <strong>Content</strong> (photos, newsletter, popups, reviews, social posts and inquiries){% endif %} and <strong>Tools</strong>. On a phone, tap <strong>&#9776;</strong> at the top to open it. <strong>Sign out</strong> is at the bottom of the menu.</p>
   <h3>What you can do</h3>
   <ul>
     <li><strong>Staff</strong> can view the dashboard, menu mode, events and menu items.</li>
@@ -393,6 +393,25 @@
     <li>Imported reviews arrive <strong>Hidden</strong>. Click the Hidden button to make a review <strong>Active</strong> on the Reviews page (click again to hide it).</li>
     <li><strong>&#9734; Feature</strong> a review to put it on the homepage — the first three featured reviews are shown.</li>
     <li><strong>Delete</strong> removes a review for good.</li>
+  </ul>
+  <a class="help-back" href="#">&uarr; Back to top</a>
+</section>
+{% endif %}
+
+{% if 'social-posts' in visible %}
+{# ── Social posts ───────────────────────────────────────────────────────── #}
+<section id="social-posts" class="sp-card help-topic">
+  <h2>Social posts</h2>
+  <p>The posts shown on the website's social pages. Add a post you want to show off by pasting its link.</p>
+  <ol>
+    <li>Open the post on Instagram, Facebook, TikTok or X — on a computer, or in the phone's browser.</li>
+    <li>Copy the link from the address bar. Links from a <strong>Share</strong> button (short ones like <code>vm.tiktok.com/…</code> or <code>facebook.com/share/…</code>) don't work: open them first and copy the address bar.</li>
+    <li>On <strong>Social Posts</strong>, paste it into the box and press <strong>Add</strong>. It goes at the bottom of the list.</li>
+  </ol>
+  <ul>
+    <li>The pages show the <strong>newest 6</strong> posts that aren't hidden, newest first. Older posts stay in the list marked <strong>Not shown</strong>.</li>
+    <li><strong>Hide</strong> takes a post off the pages but keeps it in the list; <strong>Show</strong> puts it back. Hiding one lets the next older post show.</li>
+    <li><strong>Remove</strong> takes the link out of the list. The post itself on Instagram, Facebook, TikTok or X isn't touched.</li>
   </ul>
   <a class="help-back" href="#">&uarr; Back to top</a>
 </section>

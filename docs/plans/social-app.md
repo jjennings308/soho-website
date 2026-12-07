@@ -157,6 +157,7 @@ Then replace the placeholder handles and URLs in the admin with the client's rea
 
 - Move the chosen concept to `/social/`, delete the other two templates and routes, and remove the noindex. Keep B at a short path (e.g. `/links/`) if it's kept alongside A or C.
 - Use `get_social_channels` for the site footer icons and the `sameAs` array in the Restaurant JSON-LD in `base.html`.
+- Before any feed sync: a hand-kept list of post links staff paste in (`docs/plans/social-posts.md`, James 2026-12-07).
 - Instagram feed sync: a `SocialPost` model, a management command on a timer that fetches and caches posts and images, long-lived token refresh, and a fallback to the static tiles when the API fails. Instagram's API requires a Business/Creator account linked to a Facebook Page. Confirm the client has one.
 - Real events (an `events` app managed in the Django admin) if concept C is chosen.
 - Make the email signup work (pick a provider first).

@@ -1,0 +1,75 @@
+{% extends "staff/base.html" %}
+{% block title %}Social Posts{% endblock %}
+{% block page_title %}Social Posts{% endblock %}
+
+{% block content %}
+
+<div class="sp-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.url.id_for_label }}">{{ form.url.label }}</label>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <div style="flex:1 1 18rem;min-width:0;">{{ form.url }}</div>
+        <button type="submit" class="sp-btn sp-btn--primary">Add</button>
+      </div>
+      {% for err in form.url.errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+      <p class="sp-help">Open the post on Instagram, Facebook, TikTok or X, copy the link from the address bar and paste it here. It goes at the bottom of the list.</p>
+    </div>
+  </form>
+</div>
+
+<div class="sp-card">
+  {% if posts %}
+  <p class="sp-note">The social pages show the newest {{ show_count }} posts that aren't hidden, newest first. Older ones stay here, marked <strong>Not shown</strong>.</p>
+  <table class="sp-table sp-table--stack">
+    <thead>
+      <tr>
+        <th>Post</th>
+        <th>On the pages</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">
+            {% include "social/partials/channel_icon.html" with platform=post.platform only %}
+            <span style="font-weight:600;">{{ post.get_platform_display }}</span>
+          </div>
+          <a href="{{ post.url }}" target="_blank" rel="noopener" class="sp-link sp-meta" style="word-break:break-all;">{{ post.url }}</a>
+          <div class="sp-meta">Added {{ post.created_at|date:"M j, Y" }}</div>
+        </td>
+        <td data-label="On the pages">
+          {% if post.is_shown %}<span class="sp-pill sp-pill--green">Shown</span>
+          {% elif not post.is_active %}<span class="sp-pill sp-pill--gray">Hidden</span>
+          {% else %}<span class="sp-pill sp-pill--gray">Not shown</span>{% endif %}
+        </td>
+        <td style="white-space:nowrap;">
+          <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="pk" value="{{ post.pk }}">
+            {% if post.is_active %}
+              <button type="submit" name="action" value="hide" class="sp-btn sp-btn--outline sp-btn--sm">Hide</button>
+            {% else %}
+              <button type="submit" name="action" value="show" class="sp-btn sp-btn--outline sp-btn--sm">Show</button>
+            {% endif %}
+          </form>
+          <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="pk" value="{{ post.pk }}">
+            <input type="hidden" name="action" value="remove">
+            {% include "staff/partials/_confirm_button.html" with label="Remove" question="Remove this link from the list?" only %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="sp-empty">No posts yet. Paste a link above to add the first one.</p>
+  {% endif %}
+</div>
+{% endblock %}

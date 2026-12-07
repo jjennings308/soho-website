@@ -1,5 +1,5 @@
 """
-Create the starting social channels and link-in-bio quick links.
+Create the starting social channels and link-in-bio quick links, and the first social post when the post list is empty.
 
 Safe to re-run: records are matched on platform + label (channels) and label
 (quick links) and are never overwritten, so edits made in the admin stay.
@@ -15,7 +15,8 @@ from django.core.management.base import BaseCommand
 from django.urls import reverse
 
 from apps.core.models import SiteSettings
-from apps.social.models import QuickLink, SocialChannel
+from apps.social.models import QuickLink, SocialChannel, SocialPost
+from apps.social.post_links import parse_post_url
 
 
 def handle_from_url(url):
@@ -83,6 +84,10 @@ def channel_specs(site):
     ]
 
 
+# The real @sohopittsburgh post the concept pages showed before the list existed (docs/plans/social-posts.md).
+FIRST_POST_URL = 'https://www.instagram.com/p/Dgf2aa6DX22/'
+
+
 def quick_link_specs(site):
     return [
         {'label': 'Reserve a Table', 'url': site.reservations_url or '#', 'is_primary': True},
@@ -120,8 +125,19 @@ class Command(BaseCommand):
             )
             self.report('Quick link', link, created, ' (no page yet — link is #)' if link.url == '#' else '')
 
+        # Only into an empty list, so a post staff removed doesn't come back on a re-run.
+        if not SocialPost.objects.exists():
+            parsed = parse_post_url(FIRST_POST_URL)
+            post = SocialPost.objects.create(
+                url=parsed.url, platform=parsed.platform, post_id=parsed.post_id, kind=parsed.kind
+            )
+            self.report('Social post', post, True, '')
+
         self.stdout.write(
-            self.style.SUCCESS(f'{SocialChannel.objects.count()} channels, {QuickLink.objects.count()} quick links.')
+            self.style.SUCCESS(
+                f'{SocialChannel.objects.count()} channels, {QuickLink.objects.count()} quick links, '
+                f'{SocialPost.objects.count()} social posts.'
+            )
         )
 
     def report(self, kind, obj, created, extra):

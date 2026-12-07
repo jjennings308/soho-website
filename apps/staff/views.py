@@ -36,6 +36,8 @@ from apps.menu.models import (
     OptionChoice,
     OptionGroup,
 )
+from apps.social.forms import SocialPostForm
+from apps.social.models import SHOW_COUNT, SocialPost
 
 from .forms import (
     AddonFormSet,
@@ -1064,6 +1066,54 @@ class ReviewDeleteView(StaffRequiredMixin, View):
         review.delete()
         messages.success(request, 'Review deleted.')
         return redirect('staff:reviews')
+
+
+# ── Social posts ──────────────────────────────────────────────────────────────
+
+
+class SocialPostsView(StaffRequiredMixin, View):
+    """
+    The hand-kept list of post links for the social pages (docs/plans/social-posts.md). Managers only, like the other
+    Content pages. POST action=add|hide|show|remove, then back to the list.
+    """
+
+    staff_access = MANAGER
+    template_name = 'staff/social_posts.html'
+
+    def get(self, request):
+        return self.render_page(request, SocialPostForm())
+
+    def render_page(self, request, form):
+        posts = list(SocialPost.objects.all())
+        shown = {post.pk for post in SocialPost.shown()}
+        for post in posts:
+            post.is_shown = post.pk in shown
+        return render(request, self.template_name, {'form': form, 'posts': posts, 'show_count': SHOW_COUNT})
+
+    def post(self, request):
+        action = request.POST.get('action')
+        if action == 'add':
+            form = SocialPostForm(request.POST)
+            if not form.is_valid():
+                return self.render_page(request, form)
+            post = form.save()
+            messages.success(request, f'{post.get_platform_display()} post added at the bottom of the list.')
+            return redirect('staff:social_posts')
+
+        pk = request.POST.get('pk', '')
+        if not pk.isdigit():
+            raise Http404
+        post = get_object_or_404(SocialPost, pk=pk)
+        if action in ('hide', 'show'):
+            post.is_active = action == 'show'
+            post.save(update_fields=['is_active', 'updated_at'])
+            messages.success(request, 'Post shown again.' if post.is_active else 'Post hidden.')
+        elif action == 'remove':
+            post.delete()
+            messages.success(request, 'Post removed from the list.')
+        else:
+            messages.error(request, 'Unknown action.')
+        return redirect('staff:social_posts')
 
 
 # ── Menu Items ────────────────────────────────────────────────────────────────

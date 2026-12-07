@@ -60,6 +60,7 @@ urlpatterns = [
     path('reviews/<int:pk>/toggle/', ReviewToggleView.as_view(), name='review_toggle'),
     path('reviews/<int:pk>/feature/', ReviewFeatureView.as_view(), name='review_feature'),
     path('reviews/<int:pk>/delete/', ReviewDeleteView.as_view(), name='review_delete'),
+    path('social-posts/', views.SocialPostsView.as_view(), name='social_posts'),
     # Menu Items
     path('menu/menus/', views.MenuListView.as_view(), name='menus'),
     path('menu/menus/add/', views.MenuAddView.as_view(), name='menu_add'),
