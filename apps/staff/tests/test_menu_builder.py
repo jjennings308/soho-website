@@ -467,6 +467,18 @@ class CategoryItemsTests(MenuBuilderTestCase):
         self.fetch(action='item_up', placement=self.placement(self.items[0]).pk)
         self.assertEqual(self.order(), [('Alpha', 1), ('Charlie', 2), ('Bravo', 3)])
 
+    def test_move_without_javascript_comes_back_to_the_open_category(self):
+        self.add(*self.items)
+        response = self.client.post(self.actions, {'action': 'item_up', 'placement': self.placement(self.items[1]).pk})
+        target = f'{self.page}?open={self.burgers.pk}#category-{self.burgers.pk}'
+        self.assertRedirects(response, target, fetch_redirect_response=False)
+        self.assertEqual(self.order(), [('Bravo', 1), ('Alpha', 2), ('Charlie', 3)])
+        html = self.client.get(f'{self.page}?open={self.burgers.pk}').content.decode()
+        self.assertIn(f'<details data-category="{self.burgers.pk}" open>', html)
+        self.assertIn(f'id="category-{self.burgers.pk}"', html)
+        html = self.client.get(f'{self.page}?open=x').content.decode()
+        self.assertIn(f'<details data-category="{self.burgers.pk}">', html)
+
     def test_first_move_clears_ties(self):
         for item in self.items:
             MenuItemCategoryAssignment.objects.create(menu_item=item, category=self.burgers, order=0)
