@@ -15,7 +15,7 @@ from .models import (
     MenuItemVariation,
     available_now_q,
 )
-from .utils import get_active_menus
+from .utils import get_active_menus, shown_categories
 
 # =============================================================================
 # HELPERS
@@ -78,8 +78,11 @@ def full(request):
     """
     active_type = request.GET.get('type')  # 'food', 'drinks', or None
     menus = get_active_menus()
+    food_menu = menus['food'] if active_type != 'drinks' else None
+    drink_menu = menus['drinks'] if active_type != 'food' else None
 
     context = {
+        'bar_categories': shown_categories(food_menu, drink_menu),
         'food_menu': menus['food'],
         'drink_menu': menus['drinks'],
         'event_mode': menus['event_mode'],
@@ -167,6 +170,10 @@ class EventDayMenuView(TemplateView):
         context['drink_menu'] = Menu.objects.filter(role='event_drinks').first()
         context['is_preview'] = not (EventDay.get_current_menu_mode() == 'limited')
         context['active_type'] = active_type
+        context['bar_categories'] = shown_categories(
+            context['food_menu'] if active_type != 'drinks' else None,
+            context['drink_menu'] if active_type != 'food' else None,
+        )
         return context
 
 

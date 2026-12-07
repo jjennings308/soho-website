@@ -1,0 +1,11 @@
+{# The bar of category links at the top of a menu page; each jumps to its section (id="cat-<slug>" in #}
+{# menu_category_section.html). Scrolls sideways when the categories don't fit. Expects: categories. #}
+{% if categories %}
+<nav class="menu-cat-bar" aria-label="Menu categories">
+  <ul class="menu-cat-bar__list">
+    {% for category in categories %}
+    <li><a class="menu-cat-bar__link" href="#cat-{{ category.slug }}">{{ category.display_name }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
