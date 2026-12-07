@@ -3211,3 +3211,7 @@
 /* Dims an entry on its off day; the "Not available today" banner stays at full strength.
    Outside the layers so it wins over opacity utilities (opacity-80 etc.) on the children. */
 .avail-off > :not(.avail-banner) { opacity: 0.55; }
+
+/* Item cards: the pill sits bottom right, level with "View Details →", clear of the name and price
+   (James 2026-12-07). Unlayered so it beats the pill's top-2. */
+.avail-banner--pill.avail-banner--bottom { top: auto; bottom: 0.5rem; }

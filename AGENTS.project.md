@@ -81,7 +81,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   user; Brevo through django-anymail is the planned later swap.
 - **After a Django upgrade**, if admin CSS looks wrong, run `collectstatic --clear` once and restart
   (an exception to "no `--clear`", run by James).
-- **Availability markers on cards** are overlays and never change a card's size (James 2026-12-06).
+- **Availability markers on cards** are overlays and never change a card's size (James 2026-12-06). Exception:
+  the Promotions menu card (`promo_card`) keeps its row bar (James 2026-12-07).
 
 ## Dependency layers
 

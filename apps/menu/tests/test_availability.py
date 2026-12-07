@@ -282,6 +282,26 @@ class OffDayItemTests(TestCase):
             self.assertContains(response, 'Available Saturday and Sunday')
             self.assertContains(response, 'avail-off', count=1)
 
+    def test_item_cards_use_the_bottom_pill(self):
+        from django.template.loader import render_to_string
+
+        pie = MenuItemCategoryAssignment.objects.get(menu_item=self.pie)
+        cake = MenuItemCategoryAssignment.objects.get(menu_item=self.cake)
+        cards = {
+            'menu/partials/menu_item_card.html': {'color_key': 'primary'},
+            'menu/partials/promo_item_card.html': {},
+            'menu/partials/homepage_item_card.html': {'show_images': False},
+        }
+        with at(12):  # Monday
+            for template, extra in cards.items():
+                with self.subTest(template=template):
+                    html = render_to_string(template, {'assignment': pie, **extra})
+                    self.assertIn('avail-banner--pill avail-banner--bottom', html)
+                    self.assertIn('Not today · Sat &amp; Sun', html)
+                    self.assertNotIn('avail-banner--row', html)
+                    html = render_to_string(template, {'assignment': cake, **extra})
+                    self.assertNotIn('avail-banner', html)
+
     def test_menu_page_on_day_has_no_banner(self):
         with at(12, day=7):  # Saturday
             response = self.client.get(reverse('menu:full'))
