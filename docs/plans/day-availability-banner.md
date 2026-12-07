@@ -1,5 +1,9 @@
 # Feature: "Not available today" banner for day-limited items
 
+Status: built and released 2026-12-04. The optional "Available tomorrow (Saturday)" wording isn't built. Item cards
+show the row banner under the text (their photos are too small for an overlay); see *Off-day banner* in
+`docs/architecture/README.md`.
+
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`), branch `dev`
 **Decision (James, 2026-12-04):** Items limited to certain days (desserts first, via the ticked-days fix James just made) are **no longer hidden** on off days. They stay visible, slightly dimmed, with a banner saying when they're available.
 **Mockup:** https://claude.ai/artifact/4MVstsKa1kAFSUXaY6yaK9 (bar style is the chosen default)
