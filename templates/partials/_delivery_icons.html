@@ -1,0 +1,10 @@
+{% load static %}
+{# The delivery services' logos beside "Online Delivery" in the nav (desktop button and phone menu). Shows only the #}
+{# services with a link set in Site settings, as the Online Delivery page does. Decorative: the link text names it. #}
+{% if site_settings.doordash_url or site_settings.grubhub_url or site_settings.ubereats_url %}
+<span class="delivery-icons{% if extra_class %} {{ extra_class }}{% endif %}" aria-hidden="true">
+  {% if site_settings.ubereats_url %}<img class="delivery-icons__logo" src="{% static 'img/ubereats_logo.jpg' %}" alt="" width="22" height="22">{% endif %}
+  {% if site_settings.doordash_url %}<img class="delivery-icons__logo" src="{% static 'img/doordash_logo.jpg' %}" alt="" width="22" height="22">{% endif %}
+  {% if site_settings.grubhub_url %}<img class="delivery-icons__logo" src="{% static 'img/grubhub_logo.jpg' %}" alt="" width="22" height="22">{% endif %}
+</span>
+{% endif %}
