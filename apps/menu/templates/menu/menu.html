@@ -9,9 +9,9 @@
 {# ── Tab bar ── #}
 <div class="menu-tab-bar flex justify-center gap-4 py-4 sticky top-0 z-10 surface-page">
   <a href="?type=food"
-     class="menu-tab {% if active_type == 'food' %}menu-tab--active{% endif %}">Food</a>
+     class="menu-tab {% if active_type == 'food' %}menu-tab--active{% endif %}">Food &amp; Beverage</a>
   <a href="?type=drinks"
-     class="menu-tab {% if active_type == 'drinks' %}menu-tab--active{% endif %}">Drinks</a>
+     class="menu-tab {% if active_type == 'drinks' %}menu-tab--active{% endif %}">Wine &amp; Spirits</a>
   <a href="?"
      class="menu-tab {% if not active_type %}menu-tab--active{% endif %}">Full Menu</a>
 </div>
@@ -30,7 +30,7 @@
     {% include "menu/partials/menu_sections.html" with menu=food_menu section_offset=0 %}
   {% else %}
     <section class="menu-category-section py-12 px-12 text-center menu-section-primary">
-      <p class="opacity-60">Food menu coming soon.</p>
+      <p class="opacity-60">Food &amp; Beverage menu coming soon.</p>
     </section>
   {% endif %}
 {% endif %}
@@ -43,7 +43,7 @@
     {% endwith %}
   {% else %}
     <section class="menu-category-section py-12 px-12 text-center menu-section-secondary">
-      <p class="opacity-60">Drinks menu coming soon.</p>
+      <p class="opacity-60">Wine &amp; Spirits menu coming soon.</p>
     </section>
   {% endif %}
 {% endif %}
