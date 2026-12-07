@@ -108,3 +108,34 @@ class AddonPopupTests(TestCase):
         self.assertIn('Monday | Bread +2', page)
         self.assertIn("item.addons_heading || 'Add-ons'", page)
         self.assertIn('x-text="a.description"', page)
+
+
+class ItemBadgeTests(TestCase):
+    """Menu cards show the same labels as the item pop-up: Featured, Chef's Special, New, Seasonal (James 2026-12-07)."""
+
+    def test_card_shows_every_label(self):
+        menu = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
+        mains = place(menu, 'Mains', 'Mains', 1, with_item=False)
+        steak = MenuItem.objects.create(
+            name='Steak', slug='steak', price=20, is_featured=True, is_chef_special=True, is_new=True, is_seasonal=True
+        )
+        MenuItemCategoryAssignment.objects.create(menu_item=steak, category=mains)
+        page = self.client.get(reverse('menu:full')).content.decode()
+        for badge in (
+            'badge-featured ml-1">Featured',
+            'badge-chef ml-1">Chef',
+            'badge-new ml-1">New',
+            'Seasonal</span>',
+        ):
+            self.assertIn(badge, page)
+
+
+class DietaryLabelTests(TestCase):
+    """Dietary wording (James 2026-12-07): each label once, the Vegan friendly tick shown too."""
+
+    def test_type_and_ticks_in_the_new_wording_each_once(self):
+        item = MenuItem(name='Salad', dietary_type='gluten_free', is_gluten_free=True, is_vegan=True, is_nut_free=True)
+        self.assertEqual(item.dietary_labels, ['Gluten Friendly', 'Vegan Friendly', 'Nut Sensitive'])
+
+    def test_nut_sensitive_type(self):
+        self.assertEqual(MenuItem(name='Wrap', dietary_type='nut_free').dietary_labels, ['Nut Sensitive'])

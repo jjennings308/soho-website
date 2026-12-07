@@ -47,15 +47,7 @@
       <div class="flex justify-between items-start gap-2 mb-1">
         <h4 class="card__title">
           {{ assignment.menu_item.name }}
-          {% if assignment.menu_item.is_chef_special %}
-            <span class="t-badge badge-chef ml-1">Chef's Special</span>
-          {% endif %}
-          {% if assignment.menu_item.is_new %}
-            <span class="t-badge badge-new ml-1">New</span>
-          {% endif %}
-          {% if assignment.menu_item.is_seasonal %}
-            <span class="t-badge badge-seasonal ml-1">Seasonal</span>
-          {% endif %}
+          {% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
         </h4>
         <span class="menu-item__price shrink-0">
           {% if assignment.menu_item.is_on_sale and not assignment.override_price %}
