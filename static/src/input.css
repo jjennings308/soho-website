@@ -3192,11 +3192,21 @@
 .soc-c-card__link { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; font-weight: 500; }
 .soc-c-find { margin: 0; padding: 0; list-style: none; font-size: 0.95rem; line-height: 1.9; }
 
-/* ── Real Instagram post (Instagram's embed) in the A wall and the C feed ── */
-.soc-feature { min-width: 0; }
-@media (min-width: 640px) {
-  .soc-feature { grid-column: span 2; grid-row: span 2; }
+/* ── Social posts (staff list, docs/plans/social-posts.md) in the A wall and the C feed ── */
+/* Each platform's embed is at least ~326px wide, so the columns are wide enough for one. */
+.soc-embeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; align-items: start; }
+.soc-embed { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+/* Facebook's plugin iframe needs a fixed height; the link under it is the fallback if Facebook blocks it. */
+.soc-embed__fb { width: 100%; max-width: 500px; height: 38rem; border: 0; overflow: hidden; background: var(--color-bg-secondary); }
+.soc-embed__fb--video { height: 30rem; }
+.soc-embed__link { font-size: 0.85rem; color: var(--color-text-accent); }
+/* TikTok and X before their scripts run (or without JavaScript): a plain "View this post on …" tile. */
+.soc-embed__quote {
+  margin: 0; width: 100%; max-width: 540px; min-height: 12rem; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: var(--color-bg-secondary); border: 1px solid var(--color-footer-divider);
 }
+.soc-embed__quote a { color: var(--color-text-accent); font-weight: 500; }
 .soc-ig { display: flex; justify-content: center; align-items: flex-start; height: 100%; }
 /* Before embed.js runs (or without JavaScript): a plain "View on Instagram" tile. */
 .soc-ig blockquote.instagram-media {

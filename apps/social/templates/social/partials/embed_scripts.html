@@ -1,0 +1,5 @@
+{# The embed scripts for the platforms in `platforms`, each once (docs/plans/social-posts.md). Served by the platforms #}
+{# themselves, so they can't be vendored or pinned (design log, James 2026-12-07). #}
+{% if 'instagram' in platforms %}<script async src="https://www.instagram.com/embed.js"></script>{% endif %}
+{% if 'tiktok' in platforms %}<script async src="https://www.tiktok.com/embed.js"></script>{% endif %}
+{% if 'x' in platforms %}<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>{% endif %}

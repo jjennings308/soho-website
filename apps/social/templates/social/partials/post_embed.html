@@ -1,0 +1,22 @@
+{# One SocialPost shown with its platform's official embed (docs/plans/social-posts.md). Param: post. #}
+{# The platform scripts are added once per page by social/partials/embed_scripts.html. Without JavaScript each #}
+{# stays a "View this post on …" link. Styles: .soc-embed* in static/src/input.css. #}
+<div class="soc-embed">
+{% if post.platform == 'instagram' %}
+  {% include "social/partials/instagram_embed.html" with url=post.url only %}
+{% elif post.platform == 'facebook' %}
+  <iframe class="soc-embed__fb{% if post.kind == 'video' %} soc-embed__fb--video{% endif %}"
+          src="https://www.facebook.com/plugins/{% if post.kind == 'video' %}video{% else %}post{% endif %}.php?href={{ post.url|urlencode:'' }}&amp;show_text=true&amp;width=500"
+          title="Facebook post" loading="lazy" allowfullscreen="true"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+  <a class="soc-embed__link" href="{{ post.url }}" target="_blank" rel="noopener">View this post on Facebook</a>
+{% elif post.platform == 'tiktok' %}
+  <blockquote class="tiktok-embed soc-embed__quote" cite="{{ post.url }}" data-video-id="{{ post.post_id }}">
+    <section><a href="{{ post.url }}" target="_blank" rel="noopener">View this post on TikTok</a></section>
+  </blockquote>
+{% elif post.platform == 'x' %}
+  <blockquote class="twitter-tweet soc-embed__quote" data-dnt="true">
+    <a href="{{ post.url }}" target="_blank" rel="noopener">View this post on X</a>
+  </blockquote>
+{% endif %}
+</div>

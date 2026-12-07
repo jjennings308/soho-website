@@ -1,6 +1,6 @@
 # Social post links: a hand-kept list that feeds the social pages
 
-Status: in progress (phase 2)
+Status: done 2026-12-07
 
 **Related:** `docs/plans/social-app.md` (the concept pages `/social/a|b|c/`).
 
@@ -10,6 +10,7 @@ Newest first.
 
 | Date | Decision | Who | Status |
 |---|---|---|---|
+| 2026-12-07 | Each platform's embed script (Instagram, TikTok, X) loads from the platform, not vendored: the platforms serve them and they can't be pinned. Same as the Instagram embed before this plan. Facebook uses its plugin iframe, no SDK. | Claude Code, per the approved plan | current |
 | 2026-12-07 | The social pages show the **newest 6** links. | James | current |
 | 2026-12-07 | Links past the newest 6 are **hidden, not deleted**: they stay in the list marked "Not shown" and come back if a newer one is hidden or removed. | James | current |
 | 2026-12-07 | ~~Adding a link past the limit deletes the oldest.~~ Not chosen: older links stay. | James | not chosen |
@@ -48,4 +49,4 @@ newest 6 active links, newest first.
 
 ## Next task
 
-Phase 2. Phase 1 (model, link checking, staff page) is built (2026-12-07).
+None: phases 1 and 2 are built (2026-12-07). Check the embeds in a browser once deployed.

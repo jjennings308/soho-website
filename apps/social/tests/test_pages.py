@@ -15,6 +15,9 @@ PAGES = [
 ]
 
 
+PLACEHOLDER_GRID = {'concept_a': 'soc-a-posts', 'concept_c': 'soc-c-posts'}
+
+
 class ConceptPageTests(TestCase):
     def setUp(self):
         SocialChannel.objects.create(
@@ -92,16 +95,62 @@ class ConceptPageTests(TestCase):
         for label in ('Fourth event', 'Cancelled thing', 'Yesterday thing'):
             self.assertNotContains(response, label)
 
-    def test_a_and_c_embed_the_real_instagram_post(self):
-        from apps.social.views import FEATURED_POST_URL
+    def add_post(self, url, **kwargs):
+        from apps.social.models import SocialPost
+        from apps.social.post_links import parse_post_url
 
+        parsed = parse_post_url(url)
+        return SocialPost.objects.create(
+            url=parsed.url, platform=parsed.platform, post_id=parsed.post_id, kind=parsed.kind, **kwargs
+        )
+
+    def test_a_and_c_show_placeholders_while_the_list_is_empty(self):
         for name in ('concept_a', 'concept_c'):
             with self.subTest(name):
                 response = self.get(name)
-                self.assertContains(response, f'data-instgrm-permalink="{FEATURED_POST_URL}', count=1)
-                self.assertContains(response, 'https://www.instagram.com/embed.js', count=1)
-                self.assertContains(response, 'View this post on Instagram')  # no-JavaScript fallback
-        self.assertNotContains(self.get('concept_b'), 'instagram-media')
+                self.assertContains(response, PLACEHOLDER_GRID[name])
+                self.assertNotContains(response, 'soc-embeds')
+                self.assertNotContains(response, 'embed.js')
+
+    def test_a_and_c_embed_each_platform_with_its_script_once(self):
+        self.add_post('https://www.instagram.com/p/AAA111/')
+        self.add_post('https://www.instagram.com/reel/BBB222/')
+        self.add_post('https://www.facebook.com/sohopgh/posts/pfbid0abc')
+        self.add_post('https://www.facebook.com/reel/555')
+        self.add_post('https://www.tiktok.com/@soho.pgh/video/7312345678901234567')
+        self.add_post('https://x.com/SohoPgh/status/1234567890')
+        for name in ('concept_a', 'concept_c'):
+            with self.subTest(name):
+                html = self.get(name).content.decode()
+                self.assertNotIn(PLACEHOLDER_GRID[name], html)
+                self.assertIn('data-instgrm-permalink="https://www.instagram.com/reel/BBB222/', html)
+                self.assertIn(
+                    'plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fsohopgh%2Fposts%2Fpfbid0abc', html
+                )
+                self.assertIn('plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F555', html)
+                self.assertIn('data-video-id="7312345678901234567"', html)
+                self.assertIn('class="twitter-tweet', html)
+                for script in (
+                    'https://www.instagram.com/embed.js',
+                    'https://www.tiktok.com/embed.js',
+                    'https://platform.twitter.com/widgets.js',
+                ):
+                    self.assertEqual(html.count(script), 1, script)
+                for platform in ('Instagram', 'Facebook', 'TikTok', 'X'):
+                    self.assertIn(f'View this post on {platform}', html)  # no-JavaScript fallback
+        self.assertNotContains(self.get('concept_b'), 'soc-embed')
+
+    def test_only_the_newest_six_active_posts_and_only_their_scripts(self):
+        oldest = self.add_post('https://www.instagram.com/p/OLD/')
+        for n in range(1, 7):
+            self.add_post(f'https://x.com/SohoPgh/status/{n}')
+        hidden = self.add_post('https://www.tiktok.com/@soho.pgh/video/999', is_active=False)
+        html = self.get('concept_a').content.decode()
+        self.assertEqual(html.count('class="twitter-tweet'), 6)
+        self.assertNotIn(oldest.url, html)
+        self.assertNotIn(hidden.post_id, html)
+        self.assertNotIn('instagram.com/embed.js', html)
+        self.assertNotIn('tiktok.com/embed.js', html)
 
     def test_no_colour_values_in_page_templates(self):
         from pathlib import Path

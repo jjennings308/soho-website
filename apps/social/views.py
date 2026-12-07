@@ -9,9 +9,9 @@ from django.views.generic import TemplateView
 
 from apps.events.models import EventDay
 
-from .models import QuickLink, SocialChannel
+from .models import SHOW_COUNT, QuickLink, SocialChannel, SocialPost
 
-# Placeholder posts until the Instagram feed sync is built (a later phase).
+# Placeholder tiles, shown only while the Social Posts list (staff portal) is empty.
 WALL_POSTS = [
     ('Cocktail', 'New winter old fashioned'),
     ('Dish', 'Tonight’s feature'),
@@ -34,10 +34,6 @@ FEED_POSTS = [
 
 HASHTAG = '#[SoHoPGH]'
 
-# A real post from @sohopittsburgh, shown with Instagram's embed as the sample of what the feed
-# will look like. Replaced by the newest synced post once the Instagram feed sync is built.
-FEATURED_POST_URL = 'https://www.instagram.com/p/Dgf2aa6DX22/'
-
 
 class ConceptView(TemplateView):
     concept = None  # 'a', 'b' or 'c'
@@ -59,9 +55,12 @@ class ConceptView(TemplateView):
                 'facebook': by_platform.get('facebook'),
                 'google': by_platform.get('google'),
                 'hashtag': HASHTAG,
-                'featured_post_url': FEATURED_POST_URL,
             }
         )
+        # The newest posts staff added (docs/plans/social-posts.md); the page loads each platform's script once.
+        social_posts = SocialPost.shown()
+        context['social_posts'] = social_posts
+        context['embed_platforms'] = {post.platform for post in social_posts}
         return context
 
 
@@ -70,7 +69,7 @@ class ConceptAView(ConceptView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['posts'] = [{'label': label, 'caption': caption} for label, caption in WALL_POSTS[:4]]
+        context['posts'] = [{'label': label, 'caption': caption} for label, caption in WALL_POSTS[:SHOW_COUNT]]
         return context
 
 
@@ -88,6 +87,6 @@ class ConceptCView(ConceptView):
         )[:3]
         context['posts'] = [
             {'label': label, 'source': source, 'when': when, 'caption': caption}
-            for label, source, when, caption in FEED_POSTS[1:]
+            for label, source, when, caption in FEED_POSTS[:SHOW_COUNT]
         ]
         return context

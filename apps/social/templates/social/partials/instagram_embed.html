@@ -1,9 +1,8 @@
 {# A real Instagram post via Instagram's official embed (embed.js swaps the blockquote for an iframe). #}
 {# Param: url — the post's permalink. Without JavaScript the blockquote stays as a "View on Instagram" link. #}
-{# Styles: .soc-ig in static/src/input.css. #}
+{# embed.js is added once per page by social/partials/embed_scripts.html. Styles: .soc-ig in static/src/input.css. #}
 <div class="soc-ig">
   <blockquote class="instagram-media" data-instgrm-permalink="{{ url }}?utm_source=ig_embed" data-instgrm-version="14">
     <a href="{{ url }}" target="_blank" rel="noopener">View this post on Instagram</a>
   </blockquote>
-  <script async src="https://www.instagram.com/embed.js"></script>
 </div>
