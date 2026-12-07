@@ -3199,8 +3199,10 @@
 /* Facebook's plugin iframe needs a fixed height; the link under it is the fallback if Facebook blocks it. */
 .soc-embed__fb { width: 100%; max-width: 500px; height: 38rem; border: 0; overflow: hidden; background: var(--color-bg-secondary); }
 .soc-embed__fb--video { height: 30rem; }
+/* TikTok's Embed Player: a portrait video frame. */
+.soc-embed__tiktok { width: 100%; max-width: 340px; aspect-ratio: 9 / 16; border: 0; background: var(--color-bg-secondary); }
 .soc-embed__link { font-size: 0.85rem; color: var(--color-text-accent); }
-/* TikTok and X before their scripts run (or without JavaScript): a plain "View this post on …" tile. */
+/* X before its script runs (or without JavaScript): a plain "View this post on X" tile. */
 .soc-embed__quote {
   margin: 0; width: 100%; max-width: 540px; min-height: 12rem; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; padding: 1.5rem;

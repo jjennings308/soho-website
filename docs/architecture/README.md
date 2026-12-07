@@ -548,8 +548,8 @@ Decisions (James, 2026-12-03):
   `apps/social/post_links.parse_post_url` checks a link without opening it and refuses share / short links.
   Links are added at the bottom; `SocialPost.shown()` gives the newest `SHOW_COUNT` (6) active ones, newest first,
   and older ones stay in the list "Not shown". A and C show them with each platform's official embed
-  (`social/partials/post_embed.html`: Instagram via `instagram_embed.html`, Facebook's plugin iframe, TikTok and X
-  blockquotes), the scripts once per page and only for platforms shown (`embed_scripts.html`; served by the
+  (`social/partials/post_embed.html`: Instagram via `instagram_embed.html`, Facebook's plugin iframe, TikTok's Embed Player
+  iframe, X's blockquote), the scripts once per page and only for platforms shown (`embed_scripts.html`; served by the
   platforms, so not vendored). Without JavaScript each is a "View this post on …" link. With an empty list A and C
   show the placeholder tiles. B has none. `seed_social` adds the first post into an empty list.
 
