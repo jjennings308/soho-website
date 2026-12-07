@@ -39,10 +39,10 @@
   --color-nav-bg:       rgba(255, 255, 255, 0.92); /* sticky nav */
 
   /* --- Surface Colors ------------------------------------------------------ */
-  --color-bg-surface:              #f5efe6;   /* light panel surface            */
-  --color-bg-surface-raised:       #ede4d8;   /* nested panels on light surface */
-  --color-bg-surface-light:        #f5efe6;   /* light modal / panel surface    */
-  --color-bg-surface-light-raised: #ede4d8;   /* nested elements on light surface */
+  --color-bg-surface:              #faf6ef;   /* light panel surface — light cream */
+  --color-bg-surface-raised:       #f3ece1;   /* nested panels on light surface */
+  --color-bg-surface-light:        #faf6ef;   /* light modal / panel surface — light cream */
+  --color-bg-surface-light-raised: #f3ece1;   /* nested elements on light surface */
 
   /* --- Gold Scale (CSS-only, not overridable via admin) -------------------- */
   --color-gold-primary: #c9b07a;   /* brand sandy gold — matches logo SH */
@@ -86,7 +86,7 @@
   --color-hero-subtitle: rgba(245, 240, 232, 0.88); /* subtitle over dark overlay */
 
   /* --- Footer -------------------------------------------------------------- */
-  --color-footer-bg:      #ede8db;   /* warm beige — footer background */
+  --color-footer-bg:      #f7f3ea;   /* light cream — footer background */
   --color-footer-text:    #2a2520;   /* matches --color-text-primary */
   --color-footer-muted:   #5a4e44;   /* matches --color-text-secondary */
   --color-footer-subtle:  #7a6e64;   /* lighter brown — icons, bottom bar */

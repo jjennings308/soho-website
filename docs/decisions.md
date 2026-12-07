@@ -3,6 +3,14 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — Lighter cream backgrounds (James)
+
+- The footer and the light panel surfaces (menu item pop-up, `surface-dark`) move from beige to a lighter cream in
+  `static/css/theme.css`: `--color-footer-bg` `#ede8db` → `#f7f3ea`, `--color-bg-surface` / `-light` `#f5efe6` →
+  `#faf6ef`, their `-raised` versions `#ede4d8` → `#f3ece1`. Cards and sections (`--color-bg-secondary`,
+  `--color-bg-tertiary`) are unchanged.
+- Social icons use each platform's brand colour (`--color-social-*`; PR #14).
+
 ## 2026-12-06 — Staging (James)
 
 - Staging waits for production's move to https://sohopittsburgh.com, which runs on the same VPS. Today's
