@@ -94,7 +94,7 @@
           {# Event chips #}
           {% for event in day.events %}
           <div
-            title="{{ event.display_label }}{% if event.game_time %} at {{ event.game_time|time:'g:i A' }}{% endif %}{% if event.limited_menu and event.home_away != 'away' %} · Game Day Menu{% endif %}" class="cal-chip event-type--{{ event.type_key }}">{% if event.limited_menu and event.home_away != 'away' %}<span class="cal-event-mark">★</span> {% endif %}{{ event.display_label }}</div>
+            title="{{ event.display_label }}{% if event.game_time %} at {{ event.game_time|time:'g:i A' }}{% endif %}{% if event.limited_menu and event.home_away != 'away' %} · Event Day Menu{% endif %}" class="cal-chip event-type--{{ event.type_key }}">{% if event.limited_menu and event.home_away != 'away' %}<span class="cal-event-mark">★</span> {% endif %}{{ event.display_label }}</div>
           {% endfor %}
         </div>
         {% endfor %}
@@ -139,7 +139,7 @@
 
                 {% if event.limited_menu and event.home_away != 'away' %}
                 <span class="cal-list-type">
-                  ★ Game Day Menu{% if not event.game_time %} All Day{% endif %}
+                  ★ Event Day Menu{% if not event.game_time %} All Day{% endif %}
                 </span>
                 {% endif %}
               </div>
@@ -181,7 +181,7 @@
       {% if has_limited_menu %}
       <span class="cal-legend__item">
         <span class="cal-legend__mark">★</span>
-        Game Day Menu in effect
+        Event Day Menu in effect
       </span>
       {% endif %}
     </div>
