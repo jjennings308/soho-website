@@ -471,19 +471,6 @@
   }
 }
 
-@utility avail-banner--card {
-  background-color: color-mix(
-    in srgb,
-    var(--color-gold-primary) 94%,
-    transparent
-  );
-  color: var(--color-text-heading);
-  @apply absolute inset-x-0 top-0 z-10 flex flex-col px-3.5 py-2 text-[13px] leading-snug;
-  & strong {
-    @apply block font-semibold uppercase tracking-wider;
-  }
-}
-
 @utility avail-banner--pill {
   /* Corner pill on the homepage hero promo card (mockup option C, James 2026-12-07): floats
      top right, takes no layout space. The card is position: relative. */

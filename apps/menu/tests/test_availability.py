@@ -312,7 +312,10 @@ class OffDayItemTests(TestCase):
             self.assertIn('Not today · Sat &amp; Sun', html)
             self.assertIn('avail-banner--pill', html)
             self.assertIn('avail-off', html)
+            self.assertIn(' pt-9 ', html)
             for assignment in (cake, None):
                 html = render_to_string(template, {'menu': self.promo, 'assignment': assignment})
                 self.assertNotIn('Not available today', html)
                 self.assertNotIn('avail-off', html)
+                # Same top padding available or not, so the pill never changes a card's size.
+                self.assertIn(' pt-9 ', html)

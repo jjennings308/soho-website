@@ -8,8 +8,7 @@
 {# Expects:                                                     #}
 {#   item    — anything with is_available_today and             #}
 {#             available_days_display (MenuItem or Menu)        #}
-{#   variant — "row" (default; a bar under the text), "card"    #}
-{#             (a strip across the top of the card) or "pill"   #}
+{#   variant — "row" (default; a bar under the text) or "pill"  #}
 {#             (a corner pill: "Not today · Mon–Fri"; the card  #}
 {#             needs position: relative)                        #}
 {#   extra_class — optional extra classes                       #}
@@ -23,11 +22,6 @@
     <span aria-hidden="true">Not today · {{ item.available_days_short }}</span>
     <span class="sr-only">Not available today. Available {{ item.available_days_display }}</span>
   </span>
-  {% elif variant == "card" %}
-  <div class="avail-banner avail-banner--card {{ extra_class|default:'' }}">
-    <strong>Not available today</strong>
-    <span>Available {{ item.available_days_display }}</span>
-  </div>
   {% else %}
   <div class="avail-banner avail-banner--row {{ extra_class|default:'' }}">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

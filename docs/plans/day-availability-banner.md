@@ -1,6 +1,6 @@
 # Feature: "Not available today" banner for day-limited items
 
-Status: done 2026-12-07 (hero card pill added; first released 2026-12-04)
+Status: approved (item-card pill next; hero card pill merged 2026-12-07)
 
 **Mockup:** https://claude.ai/artifact/4MVstsKa1kAFSUXaY6yaK9
 
@@ -10,17 +10,19 @@ Newest first.
 
 | Date | Decision | Who | Status |
 |---|---|---|---|
-| 2026-12-07 | The homepage hero promo cards show a corner pill, "Not today · Mon–Fri" (mockup option C), instead of the strip across the top. The card gets extra top padding so the pill clears the centred title; the rest stays dimmed. | James | current |
-| 2026-12-04 | ~~Hero promo card: a "Not available today" strip across the top (mockup option A).~~ Replaced by the corner pill above. | Claude Code, accepted by James | superseded |
+| 2026-12-07 | Menu item cards also use the corner pill instead of the row strip. | James | current |
+| 2026-12-07 | The homepage hero promo cards show a corner pill, "Not today · Mon–Fri" (mockup option C), instead of the strip across the top. All hero cards get the same extra top padding, available or not, so the pill clears the centred title and the cards stay the same height; the item text stays dimmed. | James | current |
+| 2026-12-06 | Availability markers on cards are overlays and never change a card's size. | James | current |
+| 2026-12-04 | ~~Hero promo card: a "Not available today" strip across the top (mockup option A).~~ Replaced by the corner pill. | Claude Code, accepted by James | superseded |
 | 2026-12-04 | The optional "Available tomorrow (Saturday)" wording is skipped. | James | current |
-| 2026-12-04 | Item cards show the row banner under the text, not an overlay on the photo: their photos are too small (see *Off-day banner* in `docs/architecture/README.md`). | Claude Code, accepted by James | current |
-| 2026-12-04 | ~~Card banner sits over the top of the photo on display cards.~~ Replaced by the line above: the overlay didn't fit the small photos. | James | superseded |
+| 2026-12-04 | ~~Item cards show the row banner under the text, not an overlay on the photo: their photos are too small.~~ Replaced by the corner pill (2026-12-07). | Claude Code, accepted by James | superseded |
+| 2026-12-04 | ~~Card banner sits over the top of the photo on display cards.~~ Replaced by the row banner, which was then replaced by the corner pill. | James | superseded |
 | 2026-12-04 | Outside its time band an item stays hidden; only the days rule changes. | James | current |
 | 2026-12-04 | Items and menus limited to certain days stay visible on off days, dimmed, with a "Not available today" banner. The homepage promo cards show it too. | James | current |
 
 ## Next task
 
-None: the feature is built. The hero card pill (2026-12-07) is released once its pull request is merged and deployed.
+Item cards (`menu_item_card`, `promo_item_card`, `homepage_item_card`) switch from the row banner to the corner pill, per the 2026-12-07 decision above. Not built yet; ask James before starting (the pill needs a `relative` card and room clear of the item's text).
 
 ## Original spec (2026-12-04)
 
