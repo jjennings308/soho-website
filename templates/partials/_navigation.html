@@ -17,8 +17,9 @@
 
   {# Center — Online Delivery #}
   <div class="site-nav__center" style="display:none;" id="desktop-nav-center">
-    <a href="{% url 'core:online_delivery' %}" class="btn btn-primary">
+    <a href="{% url 'core:online_delivery' %}" class="btn btn-primary btn-delivery">
       Online Delivery
+      {% include "partials/_delivery_icons.html" %}
     </a>
   </div>
 
@@ -117,7 +118,7 @@
 
       <li><a class="nav-mobile__link" href="{% url 'events:calendar' %}">Events</a></li>
       <li><a class="nav-mobile__link" href="{% url 'media:gallery' %}">Gallery</a></li>
-      <li><a class="nav-mobile__link" href="{% url 'core:online_delivery' %}">Online Delivery</a></li>
+      <li><a class="nav-mobile__link nav-mobile__link--delivery" href="{% url 'core:online_delivery' %}">Online Delivery{% include "partials/_delivery_icons.html" %}</a></li>
     </ul>
     {% include "partials/_nav_social.html" with extra_class="site-nav__social--mobile" %}
     <div class="nav-mobile__footer">
