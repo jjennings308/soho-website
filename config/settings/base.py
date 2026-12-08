@@ -18,6 +18,10 @@ with open(BASE_DIR / 'VERSION') as f:
 # The default is for local development only; prod.py requires a real key.
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production')
 
+# The site's public address, no trailing slash: absolute links (canonical, sitemap, JSON-LD, social tags) are built
+# from it, never from a hard-coded host (production cutover plan, phase 1). prod.py requires and checks it.
+SITE_URL = config('SITE_URL', default='http://localhost:8000').strip().rstrip('/')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',

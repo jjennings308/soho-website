@@ -25,6 +25,7 @@ class ProdSettingsTests(SimpleTestCase):
         env = {
             'SECRET_KEY': 'x' * 60,
             'ALLOWED_HOSTS': 'example.com',
+            'SITE_URL': 'https://example.com',
             'DB_PASSWORD': 'x',
             'EMAIL_HOST': 'localhost',
             'EMAIL_HOST_USER': 'site@example.com',

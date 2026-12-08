@@ -3,12 +3,18 @@ Production settings
 """
 
 from .base import *
+from .hosts import checked_site_url, comma_list, https_origins
 
 DEBUG = False
 # No default: refuse to start without a real key rather than run on the
 # insecure development fallback from base.py.
 SECRET_KEY = config('SECRET_KEY')
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=lambda v: [s.strip() for s in v.split(',')])
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=comma_list)
+# Required: no localhost fallback in production; its host must be one of ALLOWED_HOSTS.
+SITE_URL = checked_site_url(config('SITE_URL', default=''), ALLOWED_HOSTS)
+# Behind nginx Django's same-origin check usually suffices; these cover every served hostname (both names during the
+# move to sohopittsburgh.com). Override with a comma list in .env.
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default=','.join(https_origins(ALLOWED_HOSTS)), cast=comma_list)
 
 # Database
 """

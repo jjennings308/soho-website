@@ -76,6 +76,7 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only-not-a-secret-0123456789abcdefghijklmnopqrstuvwxyz
           ALLOWED_HOSTS: example.com
+          SITE_URL: https://example.com
           EMAIL_HOST: localhost
           EMAIL_HOST_USER: ci@example.com
           EMAIL_HOST_PASSWORD: ci-only

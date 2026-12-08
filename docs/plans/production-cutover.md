@@ -61,7 +61,12 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 Branch `cutover-phase-1`, merged into `main` by PR. Safe to deploy before the cutover: with `SITE_URL` unset or set
 to today's address, production behaves as now.
 
-- [ ] `SITE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` come from settings/env, never hardcoded
+- [x] `SITE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` come from settings/env, never hardcoded
+  - Built 2026-12-08: `SITE_URL` in `base.py` (dev default `http://localhost:8000`); `prod.py` requires it, https and
+    its host in `ALLOWED_HOSTS` (`config/settings/hosts.py`), else it won't start. `CSRF_TRUSTED_ORIGINS` defaults to
+    `https://` + each allowed host, overridable in `.env`.
+  - **Before deploying phase 1 code, add `SITE_URL=https://soho.tazcomputer.com` to the server's `.env`** (James).
+    Without it the deploy stops at `check --deploy` and the running site is left as it was.
 - [ ] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
 - [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
 - [ ] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
@@ -76,7 +81,7 @@ to today's address, production behaves as now.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
-- [ ] Deploy Phase 1 code to prod (`main`), with prod settings `SITE_URL=https://sohopittsburgh.com`
+- [ ] Deploy Phase 1 code to prod (`main`); at cutover change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
 - [ ] Nginx: add `sohopittsburgh.com` to the prod server block (keep `soho.tazcomputer.com` on it for now). Add a `www.sohopittsburgh.com` server block that does `return 301 https://sohopittsburgh.com$request_uri;`
 - [ ] `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` include both the new and old hostnames for the transition
 - [ ] **DNS:** delete both GoDaddy A records and add one A `@` → `209.46.125.163`
@@ -142,6 +147,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | Production refuses to start without an https `SITE_URL` whose host is in `ALLOWED_HOSTS`; `CSRF_TRUSTED_ORIGINS` defaults from `ALLOWED_HOSTS` | James (approved step 1) | current | A wrong address would go into canonical and sitemap links; failing at `check --deploy` leaves the running site untouched |
 | 2026-12-08 | This is the one plan for the move and staging; `docs/plans/staging.md` is folded in and removed | James | current | One plan per feature; the two disagreed on which install moves |
 | 2026-12-08 | Phase 1 goes on a feature branch merged into `main` by PR; staging deploys any branch | James | current | `dev` was retired 2026-12-05 |
 | 2026-12-08 | ~~`dev` → staging, `main` → prod~~ | James | superseded | `dev` is retired; see the row above |
