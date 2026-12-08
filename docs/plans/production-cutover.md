@@ -95,8 +95,14 @@ to today's address, production behaves as now.
   - Built 2026-12-08 (`apps/core/views.py` `robots_txt`): production disallows `/staff/`, `/admin/` and `/menu/api/` and
     names `SITE_URL/sitemap.xml`. The social concept and members token pages stay crawlable so crawlers can see their
     `noindex`. Unreadable while the site is behind basic auth; it starts working at the cutover.
-- [ ] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
-- [ ] `config/settings/staging.py` inherits from `config/settings/prod.py`:
+- [x] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
+  - Built 2026-12-08: `templates/partials/_staging_banner.html`, a bar fixed along the bottom (never over the nav;
+    clicks pass through), on the public site and the staff portal; `.staging-banner` in `static/src/input.css`.
+- [x] `config/settings/staging.py` inherits from `config/settings/prod.py`:
+  - Built 2026-12-08. Its `.env` (Phase 3) needs `SITE_URL=https://soho.tazcomputer.com`, `ALLOWED_HOSTS`, its own
+    `SECRET_KEY`, DB settings, staging's SMTP2GO user and `STAGING_EMAIL_REDIRECT_TO` (required, or it won't start).
+    Backend `apps.core.mail_backends.RedirectSMTPBackend`; noindex `apps.core.middleware.NoIndexMiddleware`; HSTS one
+    hour, no preload (W021 silenced); `alerts` cache in memory. CI runs `check --deploy` on it too.
   - `STAGING = True`, `SITE_URL = "https://soho.tazcomputer.com"`, its own `SECRET_KEY`, DB, `MEDIA_ROOT`
   - Separate smtp2go SMTP user (prod credentials never on staging)
   - Redirect email backend: every recipient → James, subject prefixed `[STAGING]`
@@ -172,6 +178,8 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | Staging banner fixed along the bottom of the page, clicks pass through; shown in the staff portal too | James (approved step 6) | current | A top bar would cover the fixed nav; staff edit on staging during QA too |
+| 2026-12-08 | Staging refuses to start without `STAGING_EMAIL_REDIRECT_TO`; HSTS one hour, no preload | James (approved step 6) | current | Mail must never fall through to real recipients; a staging mistake shouldn't pin browsers to https for a year |
 | 2026-12-08 | Umami only with `UMAMI_WEBSITE_ID` set and not staging, `data-domains` = `SITE_URL`'s host, none on token pages | James (approved step 5) | current | Dev and staging never pollute production's numbers; AGENTS.md excludes token pages from analytics |
 | 2026-12-08 | robots.txt blocks only `/staff/`, `/admin/`, `/menu/api/`; noindex pages stay crawlable | James (approved step 4) | current | A crawler must fetch a page to see its `noindex`; a robots block can leave the bare address in results |
 | 2026-12-08 | Default share image is the hero banner (`static/img/hero_banner.webp`); a page can override `og_image` | James | current | A photo makes a better share card than the logo |

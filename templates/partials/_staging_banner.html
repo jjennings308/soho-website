@@ -1,0 +1,4 @@
+{# Staging only (STAGING setting): a bar along the bottom of every page. Clicks pass through it. #}
+{% if STAGING %}
+<div class="staging-banner" role="status">Staging — changes here are not live</div>
+{% endif %}

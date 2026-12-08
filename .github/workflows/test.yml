@@ -84,6 +84,18 @@ jobs:
           mkdir -p logs
           python manage.py check --deploy --fail-level WARNING
 
+      - name: Staging settings pass the deploy check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.staging
+          SECRET_KEY: ci-only-not-a-secret-0123456789abcdefghijklmnopqrstuvwxyz
+          ALLOWED_HOSTS: staging.example.com
+          SITE_URL: https://staging.example.com
+          EMAIL_HOST: localhost
+          EMAIL_HOST_USER: ci@example.com
+          EMAIL_HOST_PASSWORD: ci-only
+          STAGING_EMAIL_REDIRECT_TO: ci@example.com
+        run: python manage.py check --deploy --fail-level WARNING
+
       - name: Tests
         run: python manage.py test --parallel --noinput
 
