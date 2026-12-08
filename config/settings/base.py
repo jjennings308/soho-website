@@ -150,9 +150,44 @@ CRISPY_TEMPLATE_PACK = 'tailwind'
 
 # CKEditor Configuration
 CKEDITOR_5_CONFIGS = {
+    # Default editor: menu item descriptions and content blocks. Plain structural HTML only, styled by the site's
+    # prose classes. No font colours or sizes (inline styles bypass the design tokens), no source editing (rich
+    # text is shown unsanitised), no image upload (images belong in the media library). James, 2026-12-08.
     'default': {
-        'toolbar': ['bold', 'italic', 'underline', '|', 'numberedList', 'bulletedList', '|', 'link', 'removeFormat'],
-        'height': 200,
+        'toolbar': [
+            'heading',
+            '|',
+            'bold',
+            'italic',
+            'underline',
+            'strikethrough',
+            'link',
+            '|',
+            'bulletedList',
+            'numberedList',
+            'outdent',
+            'indent',
+            '|',
+            'alignment',
+            'blockQuote',
+            'horizontalLine',
+            'specialCharacters',
+            'insertTable',
+            '|',
+            'undo',
+            'redo',
+            'findAndReplace',
+            'removeFormat',
+        ],
+        'heading': {
+            'options': [
+                {'model': 'paragraph', 'title': 'Paragraph', 'class': 'ck-heading_paragraph'},
+                {'model': 'heading2', 'view': 'h2', 'title': 'Heading', 'class': 'ck-heading_heading2'},
+                {'model': 'heading3', 'view': 'h3', 'title': 'Subheading', 'class': 'ck-heading_heading3'},
+            ],
+        },
+        'table': {'contentToolbar': ['tableColumn', 'tableRow', 'mergeTableCells']},
+        'height': 300,
     },
     'newsletter': {
         'toolbar': [
