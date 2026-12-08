@@ -1,6 +1,7 @@
 # Production cutover + staging environment
 
-**Status:** Planning
+Status: in progress (phase 1)
+
 **Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
 
 ---
@@ -9,12 +10,13 @@
 
 | Hostname | Role | Code | Settings | Data |
 |---|---|---|---|---|
-| `sohopittsburgh.com` | **Production** | `main` branch, `/var/www/soho` | `soho.settings.production` | Live DB + media (client edits here) |
+| `sohopittsburgh.com` | **Production** | `main` branch, `/var/www/soho` | `config.settings.prod` | Live DB + media (client edits here) |
 | `www.sohopittsburgh.com` | 301 → apex | — | — | — |
-| `soho.tazcomputer.com` | **Staging / client QA** | `dev` branch, `/var/www/soho-staging` | `soho.settings.staging` | Throwaway copy of prod, refreshed on demand |
+| `soho.tazcomputer.com` | **Staging / client QA** | any branch, `/var/www/soho-staging` | `config.settings.staging` | Throwaway copy of prod, refreshed on demand |
 | GoDaddy builder default URL | Old site (reference/rollback) | — | — | — |
 
-Release flow: commit on `dev` → refresh staging from prod → pull on staging → migrate → client QA → merge `dev` → `main` → pull on prod.
+Release flow: feature branch → refresh staging from prod → deploy the branch to staging (migrates) → client QA → PR into
+`main` → `scripts/release.sh` deploys prod. (`AGENTS.project.md`: the `dev` branch is retired.)
 
 ---
 
@@ -54,17 +56,22 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 - [ ] Do **not** cancel any GoDaddy subscription — M365 email is billed through GoDaddy
 - [ ] **24–48 h before cutover:** lower the TTL on the apex A records to GoDaddy's minimum (usually 600 s)
 
-## Phase 1 — Code on `dev` (env-aware settings)
+## Phase 1 — Code on a feature branch (env-aware settings)
+
+Branch `cutover-phase-1`, merged into `main` by PR. Safe to deploy before the cutover: with `SITE_URL` unset or set
+to today's address, production behaves as now.
 
 - [ ] `SITE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` come from settings/env, never hardcoded
 - [ ] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
 - [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
 - [ ] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
 - [ ] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
-- [ ] `soho/settings/staging.py` inherits from `production.py`:
+- [ ] `config/settings/staging.py` inherits from `config/settings/prod.py`:
   - `STAGING = True`, `SITE_URL = "https://soho.tazcomputer.com"`, its own `SECRET_KEY`, DB, `MEDIA_ROOT`
   - Separate smtp2go SMTP user (prod credentials never on staging)
   - Redirect email backend: every recipient → James, subject prefixed `[STAGING]`
+  - `X-Robots-Tag: noindex, nofollow` on every response (also set in nginx in Phase 3), a shorter HSTS, and its own
+    in-memory `alerts` cache (from the old staging plan)
 - [ ] 301 redirect map for old builder URLs → new Django URLs (from `old-site-urls.txt`)
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
@@ -83,8 +90,10 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 
 - [ ] `sudo -u postgres createuser soho_staging` + `createdb -O soho_staging soho_staging`
 - [ ] Clone the repo to `/var/www/soho-staging` on the `dev` branch; create `.venv`; install requirements
-- [ ] `soho-staging.service` (own Gunicorn socket, `DJANGO_SETTINGS_MODULE=soho.settings.staging`, runs as `www-data`)
-- [ ] `scripts/refresh-staging.sh`: `pg_dump` prod → drop/restore `soho_staging` → rsync media → `migrate` → `collectstatic` → restart `soho-staging`
+- [ ] `soho-staging.service` (own Gunicorn socket, `DJANGO_SETTINGS_MODULE=config.settings.staging`, runs as `www-data`)
+- [ ] `deploy.sh` takes the app directory, service, health-check address and host, and the branch as settings, so one
+  script deploys both (`scripts/deploy_staging.sh [branch]` is a short wrapper); production's defaults stay
+- [ ] `scripts/refresh-staging.sh`: lock → `pg_dump` prod → drop/restore `soho_staging` → rsync media → `migrate` → `collectstatic` → restart `soho-staging`; failures email ADMINS through production's `notify_admins`
 - [ ] Run the first refresh
 - [ ] Nginx: point the `soho.tazcomputer.com` server block at the staging socket; add `auth_basic` and `add_header X-Robots-Tag "noindex, nofollow" always;`
 - [ ] Remove `soho.tazcomputer.com` from prod's `ALLOWED_HOSTS`
@@ -129,13 +138,19 @@ Email is unaffected either way (MX/TXT never change).
 
 ## Decision log
 
-| Date | Decision | Why |
-|---|---|---|
-| 2026-12-08 | The existing `/var/www/soho` install becomes prod; staging is a new clone | Client content lives in the current DB; it never moves |
-| 2026-12-08 | Staging on the same VPS | Simplest and cheapest; isolation via a separate dir, DB, service, and socket |
-| 2026-12-08 | `dev` → staging, `main` → prod | Matches the existing branch workflow |
-| 2026-12-08 | Client edits content on prod only; staging is throwaway | Data flows down; avoids prod↔staging content merges |
-| 2026-12-08 | Apex `sohopittsburgh.com` is canonical; `www` CNAME → apex + Nginx 301 | Cleaner URL; `www` CNAME already exists |
-| 2026-12-08 | Cutover changes only the apex A records | MX (M365), M365 verification TXT, SPF, and smtp2go records must stay intact |
-| 2026-12-08 | Old site kept on its GoDaddy builder URL instead of `old.sohopittsburgh.com` | Hosted builder; no files to move. Serves as the reference and rollback target |
-| 2026-12-08 | smtp2go is outbound-only for the website; staging uses a separate smtp2go user + recipient-redirect backend | Restaurant mail stays on M365; staging must never email the restaurant or customers |
+Newest first.
+
+| Date | Decision | Who | Status | Why |
+|---|---|---|---|---|
+| 2026-12-08 | This is the one plan for the move and staging; `docs/plans/staging.md` is folded in and removed | James | current | One plan per feature; the two disagreed on which install moves |
+| 2026-12-08 | Phase 1 goes on a feature branch merged into `main` by PR; staging deploys any branch | James | current | `dev` was retired 2026-12-05 |
+| 2026-12-08 | ~~`dev` → staging, `main` → prod~~ | James | superseded | `dev` is retired; see the row above |
+| 2026-12-08 | Staging gets a plain copy of production (not disguised) and real mail redirected to James — both listed under Deviations in `AGENTS.project.md` | James | current | Client QA needs real content; the redirect backend means no customer or restaurant is ever emailed |
+| 2026-12-08 | The existing `/var/www/soho` install becomes prod; staging is a new clone | James | current | Client content lives in the current DB; it never moves |
+| 2026-12-08 | Staging on the same VPS | James | current | Simplest and cheapest; isolation via a separate dir, DB, service, and socket |
+| 2026-12-08 | Client edits content on prod only; staging is throwaway | James | current | Data flows down; avoids prod↔staging content merges |
+| 2026-12-08 | Apex `sohopittsburgh.com` is canonical; `www` CNAME → apex + Nginx 301 | James | current | Cleaner URL; `www` CNAME already exists |
+| 2026-12-08 | Cutover changes only the apex A records | James | current | MX (M365), M365 verification TXT, SPF, and smtp2go records must stay intact |
+| 2026-12-08 | Old site kept on its GoDaddy builder URL instead of `old.sohopittsburgh.com` | James | current | Hosted builder; no files to move. Serves as the reference and rollback target |
+| 2026-12-08 | smtp2go is outbound-only for the website; staging uses a separate smtp2go user + recipient-redirect backend | James | current | Restaurant mail stays on M365; staging must never email the restaurant or customers |
+| 2026-12-06 | ~~Today's install becomes staging and production is a fresh install~~ (old `staging.md`) | James | superseded | Client content lives in today's database; it never moves |

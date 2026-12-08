@@ -3,6 +3,16 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-08 — Production cutover and staging (James)
+
+- Production moves to https://sohopittsburgh.com **in today's install** (`/var/www/soho`, its database and media);
+  staging is a new clone at soho.tazcomputer.com on the same VPS. This replaces the 2026-12-06 entry below, which had
+  today's install becoming staging. `docs/plans/production-cutover.md` is the one plan; `docs/plans/staging.md` is
+  folded into it and removed.
+- The `dev` branch stays retired: work goes on feature branches merged into `main` by PR; staging deploys any branch.
+- Staging gets a plain copy of production's data and sends real mail redirected to James (two Deviations in
+  `AGENTS.project.md`).
+
 ## 2026-12-06 — Shared standard v3 (James)
 
 - `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped
@@ -18,7 +28,7 @@ their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
 ## 2026-12-06 — Staging (James)
 
-- Staging waits for production's move to https://sohopittsburgh.com, which runs on the same VPS. Today's
+- ~~Superseded 2026-12-08 (above).~~ Staging waits for production's move to https://sohopittsburgh.com, which runs on the same VPS. Today's
   soho.tazcomputer.com install then becomes staging (behind its basic auth, with a disguised copy of production's
   data) instead of a second copy being built now. `docs/plans/staging.md` is rewritten for that.
 

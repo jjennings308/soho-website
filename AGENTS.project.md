@@ -112,6 +112,8 @@ check fails on any new violation and on a listed one that has gone, so the list 
 |---|---|---|---|
 | `python-dotenv` for settings | `python-decouple` (`config()`) | Already in place; switching is churn for no gain | James, 2026-12-05 |
 | Colour fields store token slugs | `ColorScheme` and `SitePopup` colours are hex values staff pick; the staff portal draws them through `staff/components/` templates and the public site through its components | Seasonal and team palettes are data staff choose, not design tokens | James, 2026-12-05 |
+| Staging mail goes to the console | Staging sends real mail through its own SMTP2GO user, with a backend that redirects every recipient to James and prefixes `[STAGING]` | The client QA's the real emails (confirmations, inquiries) without any customer or the restaurant receiving them; production's SMTP credentials are never on staging | James, 2026-12-08 |
+| Staging gets disguised copies of production data | Staging is refreshed with a plain copy of production's database and media | Client QA reviews the real content; staging is behind basic auth, `noindex`, and mail never leaves for anyone but James | James, 2026-12-08 |
 
 ## Known gaps
 
@@ -121,7 +123,7 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
-- **No staging site** (decided by James 2026-12-05 to close): on hold until production moves to sohopittsburgh.com on
-  the same VPS; today's soho.tazcomputer.com install then becomes staging (`docs/plans/staging.md`).
+- **No staging site** (decided by James 2026-12-05 to close): production moves to sohopittsburgh.com in today's
+  install, and staging is a new clone at soho.tazcomputer.com on the same VPS (`docs/plans/production-cutover.md`).
 - **20 known layer exceptions** (see Dependency layers): removed by `docs/plans/layers.md`.
 - `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); it splits in layers plan step 2.
