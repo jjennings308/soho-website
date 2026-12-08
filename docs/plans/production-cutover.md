@@ -84,7 +84,10 @@ to today's address, production behaves as now.
     `/healthz/` and `/contact/` (a redirect to `/about/#contact`). Tests in `apps/staff/tests/test_public_seo.py`
     (top layer: they reach several apps).
 - [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
-- [ ] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
+- [x] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
+  - Built 2026-12-08 (`apps/core/views.py` `robots_txt`): production disallows `/staff/`, `/admin/` and `/menu/api/` and
+    names `SITE_URL/sitemap.xml`. The social concept and members token pages stay crawlable so crawlers can see their
+    `noindex`. Unreadable while the site is behind basic auth; it starts working at the cutover.
 - [ ] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
 - [ ] `config/settings/staging.py` inherits from `config/settings/prod.py`:
   - `STAGING = True`, `SITE_URL = "https://soho.tazcomputer.com"`, its own `SECRET_KEY`, DB, `MEDIA_ROOT`
@@ -162,6 +165,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | robots.txt blocks only `/staff/`, `/admin/`, `/menu/api/`; noindex pages stay crawlable | James (approved step 4) | current | A crawler must fetch a page to see its `noindex`; a robots block can leave the bare address in results |
 | 2026-12-08 | Default share image is the hero banner (`static/img/hero_banner.webp`); a page can override `og_image` | James | current | A photo makes a better share card than the logo |
 | 2026-12-08 | Own `/sitemap.xml` view instead of `django.contrib.sitemaps`; no `lastmod` | James (approved step 3) | current | Django's takes the host from the request or the sites framework, not `SITE_URL`; pages don't track edit dates |
 | 2026-12-08 | JSON-LD links (url, menu, logo) come from `SITE_URL`; name, phone, address and geo stay fixed in code for now | James (approved step 2) | current | Fixes the dead logo and the old `/food` link without risking blank Site settings fields dropping the address |
