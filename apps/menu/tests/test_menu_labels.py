@@ -137,7 +137,6 @@ class DietaryTagTests(TestCase):
     def test_codes_in_card_order_each_once(self):
         item = MenuItem(
             name='Salad',
-            dietary_type='gluten_free',
             is_gluten_free=True,
             is_vegan=True,
             is_nut_free=True,
@@ -154,10 +153,6 @@ class DietaryTagTests(TestCase):
         )
         # The pop-up's dietary labels leave shellfish to the allergen section.
         self.assertEqual(item.dietary_labels, ['Vegan Friendly', 'Gluten Friendly', 'Nut Sensitive'])
-
-    def test_old_dropdown_still_counts_until_removed(self):
-        self.assertEqual(MenuItem(name='Pasta', dietary_type='vegetarian').dietary_tags, [('VE', 'Vegetarian')])
-        self.assertEqual(MenuItem(name='Wrap', dietary_type='nut_free').dietary_labels, ['Nut Sensitive'])
 
     def test_cards_show_codes_and_pages_show_the_legend(self):
         menu = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')

@@ -2186,7 +2186,7 @@ A `MenuItemForm(ModelForm)` in `apps/staff/forms.py`, grouped on the page:
 - **Basics:** name, short_description, description (CKEditor5Widget, `config_name='default'`).
   Slug shown as read-only text.
 - **Price:** price_display, price, sale_price.
-- **Dietary & allergens:** dietary_type, is_gluten_free, is_vegan, is_dairy_free, is_nut_free,
+- **Dietary & allergens:** is_vegetarian, is_vegan, is_gluten_free, is_dairy_free, is_nut_free,
   contains_shellfish, allergen_info, spice_level, calories.
 - **Labels:** is_featured, is_chef_special, is_new, is_seasonal.
 - **Availability:** is_available, available_from, available_until (time inputs).
@@ -2599,11 +2599,9 @@ and a category subtitle. Built one phase at a time; each phase updates this sect
   with their card code and label (VE Vegetarian, VG Vegan Friendly, GF Gluten Friendly, DS Dairy Sensitive, NS Nut
   Sensitive, CS Contains Shellfish). Menu cards show the codes (`menu/partials/_dietary_codes.html`); the menu,
   event menu, promotions, menu detail and specials pages end with their legend (`_dietary_legend.html`); the pop-up
-  shows the labels, with Contains Shellfish in its allergen section. The **Dietary type** dropdown
-  (`dietary_type`) is DEPRECATED: off the staff page and admin, still counted by `dietary_tags` until removed.
-  **Next (phase 2):** after `manage.py copy_dietary_type_to_ticks --apply` has run on production and the items are
-  checked, remove the `dietary_type` field (a migration that drops the column), `DIETARY_CHOICES`, its CSV column and
-  the fallback in `dietary_tags`.
+  shows the labels, with Contains Shellfish in its allergen section. The old one-value **Dietary type** dropdown
+  (`dietary_type`) was copied onto the ticks on production (`copy_dietary_type_to_ticks --apply`, James 2026-12-07)
+  and then removed with its column (migration `menu.0028`), its CSV column and the copy command.
 - **Add-on descriptions, blank prices and the pop-up heading** (James 2026-12-07): `MenuItemAddon.price` may be blank
   (no price shown); the item pop-up shows each add-on's description under its name (`item_to_json` sends it); the
   card line stays names and prices only. `MenuItem.addons_heading` names the pop-up's add-on list ("This week's
@@ -2753,7 +2751,7 @@ Match key = how a row finds an existing record (match → update, no match → c
 |---|------|-----------|---------|
 | 1 | `categories` (`MenuCategory`) | `slug` (else slugified `name`) | name, display_name, slug, category_type, description, order, is_active, show_disclaimer |
 | 2 | `subcategories` (`MenuSubCategory`) | `category` + `name` | category (slug or name), name, display_name, slug, description, order, is_active |
-| 3 | `items` (`MenuItem`) | `slug` (else slugified `name`) | name, slug, short_description, description, price_display, price, sale_price, dietary_type, is_gluten_free, is_vegan, is_dairy_free, is_nut_free, contains_shellfish, allergen_info, spice_level, calories, preparation_time, is_featured, is_chef_special, is_new, is_seasonal, is_available, available_from, available_until, has_variations, has_addons |
+| 3 | `items` (`MenuItem`) | `slug` (else slugified `name`) | name, slug, short_description, description, price_display, price, sale_price, is_vegetarian, is_gluten_free, is_vegan, is_dairy_free, is_nut_free, contains_shellfish, allergen_info, spice_level, calories, preparation_time, is_featured, is_chef_special, is_new, is_seasonal, is_available, available_from, available_until, has_variations, has_addons |
 | 4 | `variations` (`MenuItemVariation`) | `item` + `name` | item (slug or name), name, description, price, size, quantity, order, is_default, is_available |
 | 5 | `addons` (`MenuItemAddon`) | `item` + `name` | item, name, description, price, order, is_default, is_available |
 | 6 | `menus` (`Menu`) | `slug` (else slugified `title`) | title, display_name, slug, description, menu_type, role, is_default, color_scheme (name), homepage_slot, valid_from, valid_until, is_active, active_from, active_until |

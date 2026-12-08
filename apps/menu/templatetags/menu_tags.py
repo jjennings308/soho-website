@@ -275,4 +275,4 @@ def dietary_legend():
     """[(code, label)] for every dietary code a menu card can show, in card order (_dietary_legend.html)."""
     from apps.menu.models import MenuItem
 
-    return [(code, label) for _, code, label, _ in MenuItem.DIETARY_TAGS]
+    return [(code, label) for _, code, label in MenuItem.DIETARY_TAGS]
