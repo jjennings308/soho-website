@@ -206,15 +206,6 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     a different price.
     """
 
-    DIETARY_CHOICES = [
-        ('none', 'None'),
-        ('vegetarian', 'Vegetarian'),
-        ('vegan', 'Vegan Friendly'),
-        ('gluten_free', 'Gluten Friendly'),
-        ('dairy_free', 'Dairy Sensitive'),
-        ('nut_free', 'Nut Sensitive'),
-    ]
-
     # The dietary ticks, in card order: (field, card code, label) — James 2026-12-07. They replaced the one-value
     # Dietary type dropdown. The card shows the codes with a legend; the pop-up shows the labels. Contains Shellfish
     # is an allergen: the pop-up shows it in its allergen section rather than with the dietary labels.
@@ -285,7 +276,6 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     )
 
     # ── Dietary & Allergens ───────────────────────────────────────────────────
-    dietary_type = models.CharField(max_length=20, choices=DIETARY_CHOICES, default='none')
     is_vegetarian = models.BooleanField(default=False)
     is_gluten_free = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
