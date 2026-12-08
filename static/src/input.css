@@ -2983,6 +2983,7 @@
                color: var(--color-mid-gray); margin-bottom: 0.75rem; }
 .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; }
 .ip-grid .ip-wide { grid-column: 1 / -1; }
+.ip-grid > .sp-field { min-width: 0; }   /* the rich-text toolbar must not widen the grid */
 .ip-checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1.1rem; }
 .ip-check { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; cursor: pointer; }
 .ip-check input { accent-color: var(--color-gold-primary); width: 1rem; height: 1rem; }
