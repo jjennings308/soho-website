@@ -36,6 +36,11 @@ def site_settings(request):
     }
 
 
+def site_address(request):
+    """`SITE_URL` (the public address, for absolute links) and `STAGING` (true only on the staging site)."""
+    return {'SITE_URL': settings.SITE_URL, 'STAGING': settings.STAGING}
+
+
 def site_version(request):
     return {'VERSION': getattr(settings, 'VERSION', '')}
 

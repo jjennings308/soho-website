@@ -21,6 +21,8 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-produc
 # The site's public address, no trailing slash: absolute links (canonical, sitemap, JSON-LD, social tags) are built
 # from it, never from a hard-coded host (production cutover plan, phase 1). prod.py requires and checks it.
 SITE_URL = config('SITE_URL', default='http://localhost:8000').strip().rstrip('/')
+# True only in config/settings/staging.py: the staging banner, robots Disallow and the like.
+STAGING = False
 
 # Application definition
 INSTALLED_APPS = [
@@ -81,6 +83,7 @@ TEMPLATES = [
                 'django.template.context_processors.media',
                 'apps.core.context_processors.site_settings',
                 'apps.core.context_processors.site_version',
+                'apps.core.context_processors.site_address',
                 'apps.core.context_processors.opening_hours',
                 'apps.staff.permissions.staff_access',
             ],

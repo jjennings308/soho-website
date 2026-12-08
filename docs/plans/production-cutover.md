@@ -68,6 +68,13 @@ to today's address, production behaves as now.
   - **Before deploying phase 1 code, add `SITE_URL=https://soho.tazcomputer.com` to the server's `.env`** (James).
     Without it the deploy stops at `check --deploy` and the running site is left as it was.
 - [ ] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
+  - [x] JSON-LD (2026-12-08): built in `apps/core/structured_data.py`, rendered by `{% restaurant_json_ld %}` in
+    `base.html` after `<meta charset>`. `url`, `menu` (`/menu/`, was the old site's `/food`) and `image` (Site settings
+    logo, else `static/img/logo.webp`; was a dead WordPress placeholder) come from `SITE_URL`; `sameAs` from Site
+    settings. Name, phone, address and geo stay fixed in `RESTAURANT_FACTS` (moving them to Site settings: ask James).
+  - [x] `apps.core.context_processors.site_address` gives templates `SITE_URL` and `STAGING` (`base.py`:
+    `STAGING = False`)
+  - [ ] Canonical, OG tags and `sitemap.xml` (step 3)
 - [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
 - [ ] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
 - [ ] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
@@ -147,6 +154,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | JSON-LD links (url, menu, logo) come from `SITE_URL`; name, phone, address and geo stay fixed in code for now | James (approved step 2) | current | Fixes the dead logo and the old `/food` link without risking blank Site settings fields dropping the address |
 | 2026-12-08 | Production refuses to start without an https `SITE_URL` whose host is in `ALLOWED_HOSTS`; `CSRF_TRUSTED_ORIGINS` defaults from `ALLOWED_HOSTS` | James (approved step 1) | current | A wrong address would go into canonical and sitemap links; failing at `check --deploy` leaves the running site untouched |
 | 2026-12-08 | This is the one plan for the move and staging; `docs/plans/staging.md` is folded in and removed | James | current | One plan per feature; the two disagreed on which install moves |
 | 2026-12-08 | Phase 1 goes on a feature branch merged into `main` by PR; staging deploys any branch | James | current | `dev` was retired 2026-12-05 |
