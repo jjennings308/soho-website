@@ -18,25 +18,31 @@ Release flow: commit on `dev` → refresh staging from prod → pull on staging 
 
 ---
 
-## Current DNS (GoDaddy, `ns63/ns64.domaincontrol.com`) — captured 2026-12-08
+## Current DNS (GoDaddy, `ns63/ns64.domaincontrol.com`) — zone export 2026-12-08
 
-| Type | Name | Value | Cutover action |
+Full export saved as `docs/plans/sohopittsburgh.com-zone-2026-12-08.txt`.
+
+**The only cutover change:**
+
+| Type | Name | Before | After |
 |---|---|---|---|
-| A | `@` | `76.223.105.230` (GoDaddy builder) | **Delete** |
-| A | `@` | `13.248.243.5` (GoDaddy builder) | **Delete** |
-| A | `@` | — | **Add** → `209.46.125.163` |
-| CNAME | `www` | `sohopittsburgh.com` | Keep (already correct) |
-| MX | `@` | `0 sohopittsburgh-com.mail.protection.outlook.com` | **Do not touch** (Microsoft 365 via GoDaddy) |
-| TXT | `@` | `NETORGFT7634544.onmicrosoft.com` | **Do not touch** (M365 domain verification) |
-| TXT | `@` | `v=spf1 include:secureserver.net -all` | **Do not touch** during cutover (see follow-ups) |
-| CNAME | `em1335428` | `return.smtp2go.net` | **Do not touch** (smtp2go return-path / SPF) |
-| CNAME | `s1335428._domainkey` | `dkim.smtp2go.net` | **Do not touch** (smtp2go DKIM) |
-| CNAME | `link` | `track.smtp2go.net` | **Do not touch** (smtp2go click tracking) |
-| TXT | `_dmarc` | none | Follow-up, not part of cutover |
+| A | `@` | `WebsiteBuilder Site` (GoDaddy-managed; resolves to `76.223.105.230`, `13.248.243.5`) | `<VPS_IP>` |
 
-Rule: the cutover changes **only the apex A record(s)**. Nothing else.
+Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the record.
 
----
+**Do not touch:**
+
+| Purpose | Records |
+|---|---|
+| Web | `www` CNAME `@` (already correct) |
+| Microsoft 365 mail | MX `0 sohopittsburgh-com.mail.protection.outlook.com`; TXT `NETORGFT7634544.onmicrosoft.com`; CNAMEs `autodiscover`, `msoid`, `lyncdiscover`, `sip`; SRV `_sip._tls`, `_sipfederationtls._tcp` |
+| SPF | TXT `v=spf1 include:secureserver.net -all` (review later, see follow-ups) |
+| smtp2go | CNAME `em1335428` → `return.smtp2go.net`; `s1335428._domainkey` → `dkim.smtp2go.net`; `link` → `track.smtp2go.net` |
+| Legacy GoDaddy email | CNAMEs `e`, `email`, `imap`, `pop`, `smtp`, `webmail`, `mobilemail`, `pda` (cleanup is a separate task) |
+| GoDaddy | `_domainconnect` CNAME, NS, SOA |
+| Harmless | `ftp` CNAME `@` (will point at the VPS; optional delete later) |
+
+-----------------
 
 ## Phase 0 — Prep (no visible change)
 
@@ -104,7 +110,7 @@ Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
 
 ## Rollback
 
-1. GoDaddy DNS: delete A `@` → VPS; restore A `@` → `76.223.105.230` and `13.248.243.5`
+1. Set the apex A record back to WebsiteBuilder Site (or reconnect the domain in the builder).
 2. Reconnect the domain in the GoDaddy builder if it was disconnected
 3. Takes effect within the lowered TTL (~10 min)
 
