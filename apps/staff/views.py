@@ -317,7 +317,9 @@ class EventDeleteView(StaffRequiredMixin, View):
 
 # ── Media Library ─────────────────────────────────────────────────────────────
 
-MEDIA_PAGE_SIZE = 48  # items per page in the library grid
+# Items per page in the library grid. None shows everything on one page: turned off for the initial media setup
+# (James 2026-12-08); set it back to 48 when the library is sorted.
+MEDIA_PAGE_SIZE = None
 
 
 class MediaLibraryView(StaffRequiredMixin, View):
@@ -348,9 +350,12 @@ class MediaLibraryView(StaffRequiredMixin, View):
         except (ValueError, TypeError):
             page = 1
         total = qs.count()
-        offset = (page - 1) * MEDIA_PAGE_SIZE
-        items = qs[offset : offset + MEDIA_PAGE_SIZE]
-        pages = max(1, (total + MEDIA_PAGE_SIZE - 1) // MEDIA_PAGE_SIZE)
+        if MEDIA_PAGE_SIZE is None:
+            page, pages, items = 1, 1, qs
+        else:
+            offset = (page - 1) * MEDIA_PAGE_SIZE
+            items = qs[offset : offset + MEDIA_PAGE_SIZE]
+            pages = max(1, (total + MEDIA_PAGE_SIZE - 1) // MEDIA_PAGE_SIZE)
 
         categories = MediaCategory.objects.order_by('display_order', 'name')
 
