@@ -187,7 +187,6 @@ CKEDITOR_5_CONFIGS = {
             ],
         },
         'table': {'contentToolbar': ['tableColumn', 'tableRow', 'mergeTableCells']},
-        'height': 300,
     },
     'newsletter': {
         'toolbar': [
