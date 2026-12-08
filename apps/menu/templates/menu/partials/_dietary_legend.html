@@ -1,0 +1,10 @@
+{% load menu_tags %}
+{# What the dietary codes on the menu cards mean (_dietary_codes.html), at the foot of a menu page (James 2026-12-07). #}
+{% dietary_legend as legend %}
+<aside class="diet-legend" aria-label="Dietary codes">
+  <ul class="diet-legend__list">
+    {% for code, label in legend %}
+    <li><span class="diet-code" aria-hidden="true">{{ code }}</span> {{ label }}</li>
+    {% endfor %}
+  </ul>
+</aside>

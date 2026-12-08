@@ -137,6 +137,11 @@ class CreateUpdateTests(MenuFixture):
         self.burger.refresh_from_db()
         self.assertEqual(self.burger.addons_heading, "This week's soups")
 
+    def test_vegetarian_tick_column(self):
+        im.apply('items', make_csv({'slug': 'classic-burger', 'is_vegetarian': 'yes'}))
+        self.burger.refresh_from_db()
+        self.assertTrue(self.burger.is_vegetarian)
+
     def test_dash_clears(self):
         im.apply('items', make_csv({'slug': 'classic-burger', 'short_description': '-', 'price': '-'}))
         self.burger.refresh_from_db()

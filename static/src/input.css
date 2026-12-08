@@ -2364,6 +2364,41 @@
 .badge-new      { background: transparent; border: 1px solid var(--color-text-accent); color: var(--color-text-accent); }
 .badge-seasonal { background: transparent; border: 1px solid var(--color-mid-gray);    color: var(--color-mid-gray); }
 
+/* Dietary codes on menu cards (VE, VG, GF, DS, NS, CS) and their legend at the foot of menu pages, 2026-12-07.
+   Colour follows the card's text so the codes read on every section tone. */
+.diet-code {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.8;
+  vertical-align: middle;
+  cursor: help;
+}
+.diet-legend {
+  padding: 1.25rem var(--container-px) 2rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-primary);
+}
+.diet-legend__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.diet-legend .diet-code { margin-left: 0; cursor: default; }
+.menu-modal-allergen-flag { font-weight: 600; }
+
 /* ── Responsive: stack on mobile ── */
 @media (max-width: 640px) {
   .menu-modal-body {

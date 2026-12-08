@@ -658,3 +658,22 @@ class AddonDescriptionsAndHeadingTests(TestCase):
         page = self.client.get(self.url).content.decode()
         self.assertIn('<td>Monday</td><td>Tomato Basil</td><td>—</td>', page)
         self.assertIn('Heading in the pop-up: This week&#x27;s soups', page)
+
+
+class DietaryTicksOnItemPageTests(TestCase):
+    """The item page has a Vegetarian tick and no Dietary type dropdown (James 2026-12-07)."""
+
+    def setUp(self):
+        self.item = MenuItem.objects.create(name='Pasta', slug='pasta', price=Decimal('12'))
+        self.url = reverse('staff:menu_item', args=[self.item.pk])
+        manager = User.objects.create_user('mgr', password='x', is_staff=True)
+        manager.groups.add(Group.objects.get(name=MANAGER_GROUP))
+        self.client.force_login(manager)
+
+    def test_vegetarian_tick_saves_and_dropdown_is_gone(self):
+        page = self.client.get(self.url).content.decode()
+        self.assertNotIn('name="dietary_type"', page)
+        self.assertIn('name="is_vegetarian"', page)
+        self.client.post(self.url, details(self.item, is_vegetarian='on'))
+        self.item.refresh_from_db()
+        self.assertTrue(self.item.is_vegetarian)

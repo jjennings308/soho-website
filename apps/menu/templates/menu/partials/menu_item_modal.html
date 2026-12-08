@@ -166,10 +166,12 @@
         </div>
 
         {# ── Allergen info ── #}
-        <div class="menu-modal-section" x-show="item.allergen_info">
+        <div class="menu-modal-section" x-show="item.allergen_info || item.contains_shellfish">
           <h3 class="text-eyebrow mb-2">Allergen Information</h3>
+          {# The Contains shellfish tick (James 2026-12-07), above any allergen notes. #}
+          <p class="t-body menu-modal-allergen-flag" x-show="item.contains_shellfish">Contains shellfish</p>
           {# t-body: font-secondary, color-text-secondary, leading-relaxed #}
-          <p class="t-body" x-text="item.allergen_info"></p>
+          <p class="t-body" x-show="item.allergen_info" x-text="item.allergen_info"></p>
         </div>
 
         {# ── Base price (when no variations) ── #}
@@ -192,7 +194,7 @@
   function menuItemModal() {
     return {
       isOpen: false,
-      item: { gallery: [], variations: [], addons: [], addons_heading: '', dietary_labels: [] },
+      item: { gallery: [], variations: [], addons: [], addons_heading: '', dietary_labels: [], contains_shellfish: false },
       activeImage: null,
 
       get allImages() {
