@@ -31,7 +31,6 @@ def details(item, **changes):
         'price_display': item.price_display,
         'price': item.price or '',
         'sale_price': item.sale_price or '',
-        'dietary_type': item.dietary_type,
         'allergen_info': item.allergen_info,
         'spice_level': item.spice_level,
         'calories': item.calories or '',

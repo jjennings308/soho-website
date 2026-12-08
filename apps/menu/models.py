@@ -215,16 +215,16 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         ('nut_free', 'Nut Sensitive'),
     ]
 
-    # The dietary ticks, in card order: (field, card code, label, old dietary_type value) — James 2026-12-07.
-    # The card shows the codes with a legend; the pop-up shows the labels. Contains Shellfish is an allergen: the
-    # pop-up shows it in its allergen section rather than with the dietary labels.
+    # The dietary ticks, in card order: (field, card code, label) — James 2026-12-07. They replaced the one-value
+    # Dietary type dropdown. The card shows the codes with a legend; the pop-up shows the labels. Contains Shellfish
+    # is an allergen: the pop-up shows it in its allergen section rather than with the dietary labels.
     DIETARY_TAGS = [
-        ('is_vegetarian', 'VE', 'Vegetarian', 'vegetarian'),
-        ('is_vegan', 'VG', 'Vegan Friendly', 'vegan'),
-        ('is_gluten_free', 'GF', 'Gluten Friendly', 'gluten_free'),
-        ('is_dairy_free', 'DS', 'Dairy Sensitive', 'dairy_free'),
-        ('is_nut_free', 'NS', 'Nut Sensitive', 'nut_free'),
-        ('contains_shellfish', 'CS', 'Contains Shellfish', None),
+        ('is_vegetarian', 'VE', 'Vegetarian'),
+        ('is_vegan', 'VG', 'Vegan Friendly'),
+        ('is_gluten_free', 'GF', 'Gluten Friendly'),
+        ('is_dairy_free', 'DS', 'Dairy Sensitive'),
+        ('is_nut_free', 'NS', 'Nut Sensitive'),
+        ('contains_shellfish', 'CS', 'Contains Shellfish'),
     ]
 
     SPICE_LEVELS = [
@@ -385,14 +385,8 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
 
     @property
     def dietary_tags(self):
-        """[(code, label)] of the ticked dietary boxes, in DIETARY_TAGS order, each once: the codes on a menu card.
-        Until the dietary_type dropdown is removed (docs/architecture/README.md, *Dietary ticks*), its value counts as
-        the matching tick, so nothing disappears before copy_dietary_type_to_ticks has run."""
-        return [
-            (code, label)
-            for field, code, label, old_type in self.DIETARY_TAGS
-            if getattr(self, field) or (old_type and self.dietary_type == old_type)
-        ]
+        """[(code, label)] of the ticked dietary boxes, in DIETARY_TAGS order: the codes on a menu card."""
+        return [(code, label) for field, code, label in self.DIETARY_TAGS if getattr(self, field)]
 
     @property
     def dietary_labels(self):

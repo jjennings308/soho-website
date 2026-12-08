@@ -176,16 +176,16 @@ class CreateUpdateTests(MenuFixture):
 
 class CellFormatTests(MenuFixture):
     def test_choice_accepts_code_or_label(self):
-        for value in ('vegetarian', 'Vegetarian', 'VEGETARIAN'):
+        for value in ('hidden', 'Hide Price', 'HIDE PRICE'):
             with self.subTest(value=value):
-                result = im.parse('items', make_csv({'slug': 'classic-burger', 'dietary_type': value}))
-                self.assertEqual(result.rows[0].changes['dietary_type'][1], 'vegetarian')
+                result = im.parse('items', make_csv({'slug': 'classic-burger', 'price_display': value}))
+                self.assertEqual(result.rows[0].changes['price_display'][1], 'hidden')
         result = im.parse('items', make_csv({'slug': 'classic-burger', 'spice_level': 'Hot'}))
         self.assertEqual(result.rows[0].changes['spice_level'][1], '3')
 
     def test_bad_choice_lists_allowed_codes(self):
-        result = im.parse('items', make_csv({'slug': 'classic-burger', 'dietary_type': 'keto'}))
-        self.assertIn('not one of: none, vegetarian', result.rows[0].errors[0])
+        result = im.parse('items', make_csv({'slug': 'classic-burger', 'price_display': 'keto'}))
+        self.assertIn('not one of: price, market, hidden', result.rows[0].errors[0])
 
     def test_booleans(self):
         for yes in ('yes', 'Y', 'true', '1'):

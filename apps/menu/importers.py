@@ -427,7 +427,6 @@ KINDS = {
                 C('price_display'),
                 C('price'),
                 C('sale_price'),
-                C('dietary_type'),  # DEPRECATED — the ticks replace it; removed with the field (README, Dietary ticks)
                 C('is_vegetarian'),
                 C('is_gluten_free'),
                 C('is_vegan'),
@@ -628,7 +627,6 @@ KIND_EXAMPLES = {
         'description': 'Our signature burger.',
         'price_display': 'price',
         'price': '14.50',
-        'dietary_type': 'none',
         'is_gluten_free': 'no',
         'spice_level': '0',
         'is_featured': 'no',
