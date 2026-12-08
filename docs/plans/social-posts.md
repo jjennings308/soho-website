@@ -50,4 +50,7 @@ newest 6 active links, newest first.
 
 ## Next task
 
-None: phases 1 and 2 are built (2026-12-07). Check the embeds in a browser once deployed.
+None: phases 1 and 2 are built (2026-12-07). Browser check on production:
+
+- TikTok: checked by James 2026-12-07 (the Embed Player shows the video).
+- Instagram, Facebook, X: not yet checked.
