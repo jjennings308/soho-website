@@ -24,12 +24,14 @@ Release flow: commit on `dev` → refresh staging from prod → pull on staging 
 |---|---|---|---|
 | A | `@` | `76.223.105.230` (GoDaddy builder) | **Delete** |
 | A | `@` | `13.248.243.5` (GoDaddy builder) | **Delete** |
-| A | `@` | — | **Add** → `<VPS_IP>` |
+| A | `@` | — | **Add** → `209.46.125.163` |
 | CNAME | `www` | `sohopittsburgh.com` | Keep (already correct) |
 | MX | `@` | `0 sohopittsburgh-com.mail.protection.outlook.com` | **Do not touch** (Microsoft 365 via GoDaddy) |
 | TXT | `@` | `NETORGFT7634544.onmicrosoft.com` | **Do not touch** (M365 domain verification) |
 | TXT | `@` | `v=spf1 include:secureserver.net -all` | **Do not touch** during cutover (see follow-ups) |
-| CNAME/TXT | smtp2go sender-domain records | (names from smtp2go dashboard) | **Do not touch** |
+| CNAME | `em1335428` | `return.smtp2go.net` | **Do not touch** (smtp2go return-path / SPF) |
+| CNAME | `s1335428._domainkey` | `dkim.smtp2go.net` | **Do not touch** (smtp2go DKIM) |
+| CNAME | `link` | `track.smtp2go.net` | **Do not touch** (smtp2go click tracking) |
 | TXT | `_dmarc` | none | Follow-up, not part of cutover |
 
 Rule: the cutover changes **only the apex A record(s)**. Nothing else.
@@ -64,7 +66,7 @@ Rule: the cutover changes **only the apex A record(s)**. Nothing else.
 - [ ] Deploy Phase 1 code to prod (`main`), with prod settings `SITE_URL=https://sohopittsburgh.com`
 - [ ] Nginx: add `sohopittsburgh.com` to the prod server block (keep `soho.tazcomputer.com` on it for now). Add a `www.sohopittsburgh.com` server block that does `return 301 https://sohopittsburgh.com$request_uri;`
 - [ ] `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` include both the new and old hostnames for the transition
-- [ ] **DNS:** delete both GoDaddy A records and add one A `@` → `<VPS_IP>`
+- [ ] **DNS:** delete both GoDaddy A records and add one A `@` → `209.46.125.163`
 - [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
 - [ ] Cert: `sudo certbot --nginx -d sohopittsburgh.com -d www.sohopittsburgh.com`
 - [ ] Verify (see checklist below)
