@@ -1,0 +1,9 @@
+/* Admin-only additions, loaded by templates/admin/base_site.html. */
+
+/* Rich-text fields: each admin field row is a flex container (label, then widget). A flex item won't shrink below
+   its content by default, so CKEditor's full toolbar widened the whole form. Let the editor take the remaining
+   width and shrink; CKEditor then folds the buttons that don't fit into its "more" menu. */
+.flex-container > .ck-editor-container {
+    flex: 1 1 auto;
+    min-width: 0;
+}
