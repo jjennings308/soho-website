@@ -24,6 +24,11 @@ SITE_URL = config('SITE_URL', default='http://localhost:8000').strip().rstrip('/
 # True only in config/settings/staging.py: the staging banner, robots Disallow and the like.
 STAGING = False
 
+# Umami analytics: the script renders only when UMAMI_WEBSITE_ID is set and STAGING is off, so dev machines and staging
+# never report (production cutover plan, phase 1). Production's .env sets the ID.
+UMAMI_WEBSITE_ID = config('UMAMI_WEBSITE_ID', default='')
+UMAMI_SCRIPT_URL = config('UMAMI_SCRIPT_URL', default='https://analytics.tazcomputer.com/script.js')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',

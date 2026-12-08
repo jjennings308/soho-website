@@ -83,7 +83,14 @@ to today's address, production behaves as now.
     currently active menu's page; no `lastmod`. Left out: social concepts, members token pages, staff, the item API,
     `/healthz/` and `/contact/` (a redirect to `/about/#contact`). Tests in `apps/staff/tests/test_public_seo.py`
     (top layer: they reach several apps).
-- [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
+- [x] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
+  - Built 2026-12-08: `UMAMI_WEBSITE_ID` / `UMAMI_SCRIPT_URL` in `base.py` from `.env`; the script renders only with an
+    ID and `STAGING` off, with `data-domains` = `SITE_URL`'s host, in `{% block analytics %}`, which the members
+    confirm/unsubscribe pages empty (AGENTS.md: no analytics on token pages; they had it before). Dev machines no
+    longer report.
+  - **Before deploying phase 1 code, add `UMAMI_WEBSITE_ID=f97138e1-30e9-4cea-a9f2-139dde925a53` to the server's
+    `.env`** (James), or production stops recording visits. At the cutover, optionally change the website's domain
+    in the Umami dashboard to `sohopittsburgh.com`.
 - [x] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
   - Built 2026-12-08 (`apps/core/views.py` `robots_txt`): production disallows `/staff/`, `/admin/` and `/menu/api/` and
     names `SITE_URL/sitemap.xml`. The social concept and members token pages stay crawlable so crawlers can see their
@@ -165,6 +172,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | Umami only with `UMAMI_WEBSITE_ID` set and not staging, `data-domains` = `SITE_URL`'s host, none on token pages | James (approved step 5) | current | Dev and staging never pollute production's numbers; AGENTS.md excludes token pages from analytics |
 | 2026-12-08 | robots.txt blocks only `/staff/`, `/admin/`, `/menu/api/`; noindex pages stay crawlable | James (approved step 4) | current | A crawler must fetch a page to see its `noindex`; a robots block can leave the bare address in results |
 | 2026-12-08 | Default share image is the hero banner (`static/img/hero_banner.webp`); a page can override `og_image` | James | current | A photo makes a better share card than the logo |
 | 2026-12-08 | Own `/sitemap.xml` view instead of `django.contrib.sitemaps`; no `lastmod` | James (approved step 3) | current | Django's takes the host from the request or the sites framework, not `SITE_URL`; pages don't track edit dates |

@@ -48,8 +48,11 @@
   {% block extra_css %}{% endblock %}
   {% block extra_head %}{% endblock %}
 
-  <!-- Umami Analytics -->
-  <script defer src="https://analytics.tazcomputer.com/script.js" data-website-id="f97138e1-30e9-4cea-a9f2-139dde925a53"></script>
+  {# Umami analytics: production only (UMAMI_WEBSITE_ID set, not staging), counted only on SITE_URL's host. #}
+  {# Pages reached from a private token link empty this block (AGENTS.md: no analytics on them).          #}
+  {% block analytics %}{% if umami %}
+  <script defer src="{{ umami.script_url }}" data-website-id="{{ umami.website_id }}" data-domains="{{ umami.domain }}"></script>
+  {% endif %}{% endblock %}
 </head>
 
 <body x-data>
