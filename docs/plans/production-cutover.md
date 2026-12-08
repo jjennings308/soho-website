@@ -107,6 +107,7 @@ Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
 - [ ] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
 - [ ] Umami shows hits for the new domain
 - [ ] Raise the TTL back to 1 h once stable
+- [ ] - Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide on cancelling the builder plan — confirm M365 email isn't bundled with it
 
 ## Rollback
 
