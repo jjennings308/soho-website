@@ -20,7 +20,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from config.sitemap import sitemap_xml
+
 urlpatterns = [
+    path('sitemap.xml', sitemap_xml, name='sitemap'),
     path('admin/', admin.site.urls),
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('', include('apps.core.urls')),

@@ -67,14 +67,22 @@ to today's address, production behaves as now.
     `https://` + each allowed host, overridable in `.env`.
   - **Before deploying phase 1 code, add `SITE_URL=https://soho.tazcomputer.com` to the server's `.env`** (James).
     Without it the deploy stops at `check --deploy` and the running site is left as it was.
-- [ ] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
+- [x] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
   - [x] JSON-LD (2026-12-08): built in `apps/core/structured_data.py`, rendered by `{% restaurant_json_ld %}` in
     `base.html` after `<meta charset>`. `url`, `menu` (`/menu/`, was the old site's `/food`) and `image` (Site settings
     logo, else `static/img/logo.webp`; was a dead WordPress placeholder) come from `SITE_URL`; `sameAs` from Site
     settings. Name, phone, address and geo stay fixed in `RESTAURANT_FACTS` (moving them to Site settings: ask James).
   - [x] `apps.core.context_processors.site_address` gives templates `SITE_URL` and `STAGING` (`base.py`:
     `STAGING = False`)
-  - [ ] Canonical, OG tags and `sitemap.xml` (step 3)
+  - [x] Canonical and share tags (2026-12-08), `templates/base.html`: `<link rel="canonical">` and `og:url` are
+    `SITE_URL` + the path (query strings dropped), in `{% block canonical %}`, which noindex pages empty (social
+    concepts A and C, the members confirm/unsubscribe pages, now `noindex`, and the 404/403 pages). `og:title`,
+    `og:description` (repeats the page's meta description; a test keeps them equal on every sitemap page),
+    `og:image` = the hero banner (James), `twitter:card` `summary_large_image`.
+  - [x] `/sitemap.xml` (`config/sitemap.py`, our own view so the host is `SITE_URL`): the public pages plus each
+    currently active menu's page; no `lastmod`. Left out: social concepts, members token pages, staff, the item API,
+    `/healthz/` and `/contact/` (a redirect to `/about/#contact`). Tests in `apps/staff/tests/test_public_seo.py`
+    (top layer: they reach several apps).
 - [ ] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
 - [ ] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
 - [ ] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
@@ -154,6 +162,8 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | Default share image is the hero banner (`static/img/hero_banner.webp`); a page can override `og_image` | James | current | A photo makes a better share card than the logo |
+| 2026-12-08 | Own `/sitemap.xml` view instead of `django.contrib.sitemaps`; no `lastmod` | James (approved step 3) | current | Django's takes the host from the request or the sites framework, not `SITE_URL`; pages don't track edit dates |
 | 2026-12-08 | JSON-LD links (url, menu, logo) come from `SITE_URL`; name, phone, address and geo stay fixed in code for now | James (approved step 2) | current | Fixes the dead logo and the old `/food` link without risking blank Site settings fields dropping the address |
 | 2026-12-08 | Production refuses to start without an https `SITE_URL` whose host is in `ALLOWED_HOSTS`; `CSRF_TRUSTED_ORIGINS` defaults from `ALLOWED_HOSTS` | James (approved step 1) | current | A wrong address would go into canonical and sitemap links; failing at `check --deploy` leaves the running site untouched |
 | 2026-12-08 | This is the one plan for the move and staging; `docs/plans/staging.md` is folded in and removed | James | current | One plan per feature; the two disagreed on which install moves |

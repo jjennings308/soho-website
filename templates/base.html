@@ -12,6 +12,22 @@
   {% endif %}
   <title>{% block title %}{{ site_settings.restaurant_name}} - {% get_active_block 'site_tagline' as b %}{{ b.body|safe }}{% endblock %}</title>
 
+  {# ── Canonical link and share tags: absolute links from SITE_URL, query strings dropped (cutover plan phase 1). #}
+  {# A noindex page empties the canonical block. og:description repeats the page's meta_description; a test     #}
+  {# checks every sitemap page keeps the two the same.                                                           #}
+  {% block canonical %}
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  {% endblock %}
+  <meta property="og:site_name" content="{{ site_settings.restaurant_name|default:'SoHo Pittsburgh' }}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{% block og_title %}{{ site_settings.restaurant_name|default:'SoHo Pittsburgh' }}{% get_active_block 'site_tagline' as b %}{% if b.body %} - {{ b.body|striptags }}{% endif %}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% if site_settings.meta_description %}{{ site_settings.meta_description }}{% else %}{{ site_settings.tagline }}{% endif %}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/hero_banner.webp' %}{% endblock %}">
+  <meta property="og:image:alt" content="{% block og_image_alt %}{{ site_settings.restaurant_name|default:'SoHo Pittsburgh' }}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+
   {# ── Favicon + Apple Touch Icon ───────────────────────────────────────── #}
 {% if site_settings.favicon %}
   <link rel="icon" href="{{ site_settings.favicon.url }}">
