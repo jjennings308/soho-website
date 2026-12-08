@@ -523,6 +523,15 @@ class CategoryItemsTests(MenuBuilderTestCase):
         assignment = MenuCategoryAssignment.objects.create(menu=other, category=elsewhere)
         self.assertEqual(self.fetch(action='items_add', assignment=assignment.pk, item_ids=[1]).status_code, 404)
 
+    def test_item_in_a_subcategory_counts_as_added(self):
+        # The builder places items with no subcategory; a second subcategory is added on the item page (2026-12-07).
+        grill = MenuSubCategory.objects.create(category=self.burgers, name='Grill', slug='burgers-grill')
+        MenuItemCategoryAssignment.objects.create(menu_item=self.items[0], category=self.burgers, subcategory=grill)
+        html = self.client.get(self.picker, {'assignment': self.assignment.pk}).content.decode()
+        self.assertRegex(html, rf'data-id="{self.items[0].pk}" disabled')
+        self.assertContains(self.add(self.items[0]), 'No new items added.')
+        self.assertEqual(len(self.order()), 1)
+
     def test_picker_lists_the_library_marks_added_and_searches(self):
         self.add(self.items[0])
         html = self.client.get(self.picker, {'assignment': self.assignment.pk}).content.decode()

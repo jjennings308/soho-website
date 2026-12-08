@@ -117,6 +117,7 @@
     <li>Choose the category. The list shows which menus each one is on: every menu showing that category then shows the item.</li>
     <li>Optionally set a subcategory, a position (lower comes first; blank goes to the end), a special price for this category only, and a short note. Press <strong>Add</strong>.</li>
   </ol>
+  <p>An item can be in <strong>several subcategories of the same category</strong> — e.g. a beer under both <em>On Tap</em> and <em>Bottles</em> in Beer, each with its own position, special price and note. Add it to the category again and pick the other subcategory. It can be in each subcategory once, and once with no subcategory.</p>
   <p>Change or <strong>Save</strong> each category separately on the same tab. Untick <strong>Shown</strong> to hide the item in one category; <strong>Remove</strong> takes it out of that category only. These save straight away, separately from the Details tab. To place many items at once, use the <em>placements</em> or <em>Whole menu</em> file in <a href="#menu-import" class="help-back">Import / export</a>.</p>
   <h3>Change an item</h3>
   <ol>
@@ -225,7 +226,7 @@
   <h3>4. Placing an item in a category</h3>
   <p>Putting an item into a category (a <em>placement</em>) has a few settings of its own — they apply to that category only:</p>
   <ul>
-    <li><strong>Subcategory</strong> — which group it sits under (optional).</li>
+    <li><strong>Subcategory</strong> — which group it sits under (optional). The same item can be placed under several subcategories of one category, once each.</li>
     <li><strong>Position</strong> — where it appears in the category.</li>
     <li><strong>Special price</strong> — a different price in this category only (e.g. half price in <em>Happy Hour Drinks</em>). The item's normal price is untouched everywhere else.</li>
     <li><strong>Note</strong> — a short call-out shown on the item here, e.g. "Limited time!".</li>
@@ -258,7 +259,7 @@
     <li>Use the arrows to set the order on this menu. That doesn't affect other menus.</li>
     <li>No suitable category? <strong>+ New category</strong> creates one and adds it here.</li>
     <li>Tap a category, then <strong>+ Add items</strong>. Search, tap every item you want (items already there say <em>Added</em>) and press <strong>Add</strong>. New items go to the end.</li>
-    <li>Use an item's arrows to change its order in the category; items move within their subcategory. <strong>Take out</strong> removes it from the category only: the item stays in the library. To add a brand-new dish, use <strong>+ Add Item</strong> on Menu Items first.</li>
+    <li>Use an item's arrows to change its order in the category; items move within their subcategory. <strong>Take out</strong> removes it from the category only: the item stays in the library. To add a brand-new dish, use <strong>+ Add Item</strong> on Menu Items first. To put an item under a second subcategory of the same category, use the item's <strong>On menus</strong> tab.</li>
   </ol>
   <p>Items belong to the category, not the menu. If a category says <em>Also on</em>, changing its items changes those menus too. If a menu needs a different list, make it a separate category. <strong>Remove from this menu</strong> leaves the category and its items as they are.</p>
   {% endif %}
@@ -468,6 +469,7 @@
     <li><code>category_order</code> and <code>item_order</code> set the display order; leave them blank to keep the current order (new entries go to the end).</li>
     <li><code>shown</code> = <code>no</code> hides an item in that category without removing it.</li>
     <li>Subcategories must already exist — create them with the <em>subcategories</em> file first.</li>
+    <li>An item in two subcategories of one category (e.g. On Tap and Bottles) takes one row per subcategory. Changing a row's <code>subcategory</code> <strong>adds</strong> the item under the new one — imports never remove, so move or remove the old placement on the item's <strong>On menus</strong> tab. In the <em>placements</em> file, <code>-</code> in <code>subcategory</code> means the placement with none; a blank works when the item is in that category only once.</li>
   </ul>
   <h3>Add new things</h3>
   <p>Download the <strong>Template</strong> (a header row plus one example row), fill in a row per new record and upload it. Files depend on the ones above them in the list — import new categories before the items placed in them, and items before placements.</p>

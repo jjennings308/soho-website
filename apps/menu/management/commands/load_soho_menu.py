@@ -219,17 +219,12 @@ class Command(BaseCommand):
                     )
                     self.stdout.write(f'      - {var["name"]} (${var["price"]})')
 
-        # Always ensure the category assignment exists
-        assignment, assign_created = MenuItemCategoryAssignment.objects.get_or_create(
-            menu_item=item,
-            category=category,
-            defaults={
-                'subcategory': subcategory,
-                'order': order,
-                'note': note,
-                'is_active': True,
-            },
-        )
+        # Ensure the item is in the category. An item may sit in several subcategories of one category, so
+        # check for any placement there rather than get_or_create (which fails on two).
+        if not MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category).exists():
+            MenuItemCategoryAssignment.objects.create(
+                menu_item=item, category=category, subcategory=subcategory, order=order, note=note, is_active=True
+            )
 
         return item
 
@@ -970,9 +965,8 @@ class Command(BaseCommand):
         for name, price, order in dessert_items:
             item = MenuItem.objects.filter(slug=slugify(name)).first()
             if item:
-                MenuItemCategoryAssignment.objects.get_or_create(
-                    menu_item=item, category=c, defaults={'order': order, 'is_active': True}
-                )
+                if not MenuItemCategoryAssignment.objects.filter(menu_item=item, category=c).exists():
+                    MenuItemCategoryAssignment.objects.create(menu_item=item, category=c, order=order, is_active=True)
                 self.stdout.write(f'    → {name} assigned to Sweet Street')
             else:
                 self.stdout.write(self.style.WARNING(f'    ! {name} not found — run load_desserts first'))
