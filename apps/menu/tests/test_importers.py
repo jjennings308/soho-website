@@ -146,8 +146,13 @@ class CreateUpdateTests(MenuFixture):
         im.apply('items', make_csv({'slug': 'classic-burger', 'short_description': '-', 'price': '-'}))
         self.burger.refresh_from_db()
         self.assertEqual((self.burger.short_description, self.burger.price), ('', None))
+        # The subcategory is part of a placement's key (2026-12-07): '-' names the placement with none, so the
+        # row adds it beside On Tap rather than clearing On Tap.
         im.apply('placements', make_csv({'item': 'lager', 'category': 'beer', 'subcategory': '-'}))
-        self.assertIsNone(MenuItemCategoryAssignment.objects.get(menu_item=self.lager).subcategory)
+        self.assertEqual(
+            sorted(str(p.subcategory) for p in MenuItemCategoryAssignment.objects.filter(menu_item=self.lager)),
+            ['Beer › On Tap', 'None'],
+        )
 
     def test_dash_on_required_field_is_an_error(self):
         result = im.parse('items', make_csv({'slug': 'classic-burger', 'name': '-'}))

@@ -2361,7 +2361,19 @@ read-only "Appears on" card under Details. Saving **+ Add Item** opens the new i
   `MenuItemCategoryAssignment` only, never the item or the category.
 
 **+ Add to a category:** a dropdown listing each active category with its menus (*Burgers — Food Menu*),
-leaving out those the item is already in. Then the same fields. A blank position means the end of the
+leaving out a category the item is already in when it has no subcategories. Then the same fields.
+
+**Once per subcategory** (decided by James 2026-12-07): an item can be placed in several subcategories of one
+category (I.C. Mango under Beer › On Tap and Beer › Bottles), each placement with its own position, special
+price and note. The database constraint `menu_placement_item_category_subcategory_uniq` is unique on (item,
+category, subcategory) with `NULLS NOT DISTINCT`, so "no subcategory" also counts once per category. The forms
+show "Already in Beer › On Tap. Pick another subcategory." The menu builder's picker still adds an item with
+no subcategory and treats an item already in the category as added. CSV `placements` matches on item +
+category + subcategory (`-` = none; blank = the item's only placement in the category, an error if it has
+several); the Whole menu sheet keys placements the same way, and a blank subcategory line joins the item's
+one named subcategory in that category. Changing a row's subcategory adds a placement, never moves one.
+Django admin refuses to delete a subcategory when that would leave an item in its category twice with no
+subcategory (`placements_blocking_subcategory_delete`). A blank position means the end of the
 category (highest current `order` + 1); other items' positions are never changed (much existing data has
 ties at 0, which this neither fixes nor depends on).
 

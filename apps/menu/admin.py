@@ -20,6 +20,7 @@ from .models import (
     OptionChoice,
     OptionGroup,
     PromoSettings,
+    placements_blocking_subcategory_delete,
 )
 
 
@@ -270,6 +271,17 @@ class MenuSubCategoryAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+    def get_deleted_objects(self, objs, request):
+        # An item can be in a category once without a subcategory (2026-12-07); refuse a delete that would
+        # leave it there twice, and list the placements to move or remove first.
+        deleted, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
+        protected = list(protected) + [
+            f'{p.menu_item.name} in {p.category.name} › {p.subcategory.name}: the item would be in '
+            f'{p.category.name} twice with no subcategory'
+            for p in placements_blocking_subcategory_delete(objs)
+        ]
+        return deleted, model_count, perms_needed, protected
 
 
 # =============================================================================

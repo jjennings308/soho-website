@@ -528,12 +528,45 @@ class PlacementTests(TestCase):
             (self.beer, self.tap, 3, Decimal('5.00'), 'Happy hour'),
         )
 
-    def test_category_already_placed_is_refused_and_not_offered(self):
+    def test_category_without_subcategories_already_placed_is_refused_and_not_offered(self):
         self.place()
         response = self.add(self.burgers)
-        self.assertContains(response, 'Choose a category this item isn&#x27;t already in.')
+        self.assertContains(response, 'Choose one of the categories listed.')
         self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)
         self.assertNotContains(self.client.get(self.page), f'<option value="{self.burgers.pk}"')
+
+    def test_second_subcategory_of_the_same_category_is_added(self):
+        # I.C. Mango on tap and in bottles (James 2026-12-07).
+        bottles = MenuSubCategory.objects.create(category=self.beer, name='Bottles', slug='beer-bottles')
+        self.place(self.beer, subcategory=self.tap, override_price=Decimal('7.00'))
+        self.assertContains(self.client.get(self.page), f'<option value="{self.beer.pk}"')
+        self.add(self.beer, subcategory=bottles.pk, override_price='6.00')
+        placements = MenuItemCategoryAssignment.objects.filter(menu_item=self.item, category=self.beer)
+        self.assertEqual(
+            sorted((p.subcategory.name, p.override_price) for p in placements),
+            [('Bottles', Decimal('6.00')), ('On Tap', Decimal('7.00'))],
+        )
+
+    def test_same_subcategory_twice_is_refused(self):
+        self.place(self.beer, subcategory=self.tap)
+        response = self.add(self.beer, subcategory=self.tap.pk)
+        self.assertContains(response, 'Already in Beer › On Tap. Pick another subcategory.')
+        self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)
+
+    def test_no_subcategory_twice_in_a_category_with_subcategories_is_refused(self):
+        self.place(self.beer)
+        response = self.add(self.beer)
+        self.assertContains(response, 'Already in Beer with no subcategory.')
+        self.assertEqual(MenuItemCategoryAssignment.objects.count(), 1)
+
+    def test_editing_a_row_into_a_subcategory_it_already_has_is_refused(self):
+        bottles = MenuSubCategory.objects.create(category=self.beer, name='Bottles', slug='beer-bottles')
+        self.place(self.beer, subcategory=self.tap)
+        bottle = self.place(self.beer, subcategory=bottles)
+        response = self.save_row(bottle, subcategory=self.tap.pk, order=1, is_active='on')
+        self.assertContains(response, 'Already in Beer › On Tap.')
+        bottle.refresh_from_db()
+        self.assertEqual(bottle.subcategory, bottles)
 
     def test_subcategory_from_another_category_is_refused(self):
         response = self.add(self.burgers, subcategory=self.tap.pk)

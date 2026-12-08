@@ -19,7 +19,7 @@ import io
 from dataclasses import dataclass, field
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils.text import slugify
 
 from . import importers as im
@@ -216,6 +216,7 @@ def _split(csv_text, result):
     for sheet_col, (kind, column) in COLUMN_MAP.items():
         names[kind][column] = sheet_col
     new_links = {'menu_categories': [], 'placements': []}
+    placement_lines = []
 
     for line, raw in enumerate(reader, start=2):
         cells = {(k or '').strip().lower(): (v or '').strip() for k, v in raw.items() if k is not None}
@@ -262,17 +263,46 @@ def _split(csv_text, result):
         stages['menu_categories'].add(
             (menu_slug, cat_slug), per_stage['menu_categories'], line, names['menu_categories'], conflicts
         )
-        stages['placements'].add((item_slug, cat_slug), per_stage['placements'], line, names['placements'], conflicts)
+        placement_lines.append((item_slug, cat_slug, item, category, per_stage['placements'], line))
 
         if not (menu and category and MenuCategoryAssignment.objects.filter(menu=menu, category=category).exists()):
             new_links['menu_categories'].append((menu_slug, cat_slug, menu))
-        if not (
-            item and category and MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category).exists()
-        ):
-            new_links['placements'].append((item_slug, cat_slug, category))
 
+    _add_placements(stages, placement_lines, names['placements'], result.row_errors, new_links)
     _append_orders(stages, new_links)
     return stages
+
+
+def _add_placements(stages, placement_lines, sheet_columns, conflicts, new_links):
+    """
+    One placement per item, category and subcategory (James 2026-12-07). A line with a blank subcategory joins the
+    item's one named subcategory in that category when there is exactly one, so a sheet that fills the subcategory
+    on only some of a category's lines still describes one placement.
+    """
+    named = {}
+    for item_slug, cat_slug, _item, _category, values, _line in placement_lines:
+        subcategory = values.get('subcategory', '').strip().lower()
+        if subcategory:
+            named.setdefault((item_slug, cat_slug), set()).add(subcategory)
+    for item_slug, cat_slug, item, category, values, line in placement_lines:
+        subcategory = values.get('subcategory', '').strip().lower()
+        if not subcategory and len(named.get((item_slug, cat_slug), ())) == 1:
+            subcategory = next(iter(named[(item_slug, cat_slug)]))
+        key = (item_slug, cat_slug, subcategory)
+        is_first = key not in stages['placements'].rows
+        stages['placements'].add(key, values, line, sheet_columns, conflicts)
+        if is_first and not _placement_exists(item, category, subcategory):
+            new_links['placements'].append((key, category))
+
+
+def _placement_exists(item, category, subcategory):
+    if not (item and category):
+        return False
+    placements = MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category)
+    if subcategory in ('', im.CLEAR):
+        # Blank: the importer matches the item's only placement in the category; '-': the one without a subcategory.
+        return placements.filter(subcategory__isnull=True).exists() if subcategory else placements.exists()
+    return placements.filter(Q(subcategory__slug=subcategory) | Q(subcategory__name__iexact=subcategory)).exists()
 
 
 def _append_orders(stages, new_links):
@@ -292,8 +322,9 @@ def _append_orders(stages, new_links):
         row['display_order'] = str(next_order[menu_slug])
         next_order[menu_slug] += 1
     next_order = {}
-    for item_slug, cat_slug, category in new_links['placements']:
-        row = stages['placements'].rows[(item_slug, cat_slug)]
+    for key, category in new_links['placements']:
+        cat_slug = key[1]
+        row = stages['placements'].rows[key]
         if row.get('order'):
             continue
         if cat_slug not in next_order:

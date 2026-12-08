@@ -367,6 +367,28 @@ def _ref_key(*cols, name_col=None):
     return find
 
 
+def _find_placement(kind, row):
+    """
+    A placement is one item in one subcategory of a category (James 2026-12-07). A named subcategory matches that
+    placement; '-' matches the one with no subcategory. A blank cell keeps the old meaning when the item is in the
+    category once, and otherwise needs the subcategory filled in.
+    """
+    item, category = row.refs.get('item'), row.refs.get('category')
+    if item is None or category is None:
+        return None
+    placements = MenuItemCategoryAssignment.objects.filter(menu_item=item, category=category)
+    if 'subcategory' in row.refs:
+        return placements.filter(subcategory=row.refs['subcategory']).first()
+    if row.values.get('subcategory') == CLEAR:
+        return placements.filter(subcategory__isnull=True).first()
+    found = list(placements[:2])
+    if len(found) > 1:
+        raise CellError(
+            f'subcategory: {item.name} is in {category.name} more than once; name the subcategory, or - for none'
+        )
+    return found[0] if found else None
+
+
 def _sync_option_flags(row):
     """After a size / add-on row is saved, has_variations / has_addons follow the rows."""
     row.instance.menu_item.sync_option_flags()
@@ -540,9 +562,9 @@ KINDS = {
                 C('note'),
                 C('is_active'),
             ],
-            key=('item', 'category'),
+            key=('item', 'category', 'subcategory'),
             export_order=('category__order', 'category__name', 'subcategory__order', 'order', 'menu_item__name'),
-            find=_ref_key('item', 'category'),
+            find=_find_placement,
         ),
         # Option groups (docs/architecture/README.md "Menu option groups"). Last in the order so the
         # export file numbers of the kinds above don't change; they only need categories.

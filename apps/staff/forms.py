@@ -184,6 +184,16 @@ class PlacementForm(forms.ModelForm):
         subcategory = cleaned.get('subcategory')
         if subcategory and category and subcategory.category_id != category.pk:
             self.add_error('subcategory', f"That subcategory isn't part of {category.name}.")
+        elif category and self.instance.menu_item_id and 'subcategory' not in self.errors:
+            # Once per subcategory of a category (James 2026-12-07); the model constraint is the backstop.
+            taken = MenuItemCategoryAssignment.objects.filter(
+                menu_item_id=self.instance.menu_item_id, category=category, subcategory=subcategory
+            ).exclude(pk=self.instance.pk)
+            if taken.exists():
+                where = (
+                    f'{category.name} › {subcategory.name}' if subcategory else f'{category.name} with no subcategory'
+                )
+                self.add_error('subcategory', f'Already in {where}. Pick another subcategory.')
         # Blank position: keep it, or go to the end of the category.
         if cleaned.get('order') is None and 'order' not in self.errors:
             if self.instance.pk:
@@ -201,11 +211,12 @@ class _CategoryChoiceField(forms.ModelChoiceField):
 
 
 class PlacementAddForm(PlacementForm):
-    """Put the item in another category: only categories it isn't already in are offered."""
+    """Put the item in a category, or in another subcategory of one it's in. A category it's already in that has no
+    subcategories isn't offered."""
 
     category = _CategoryChoiceField(
         queryset=MenuCategory.objects.none(),
-        error_messages={'invalid_choice': "Choose a category this item isn't already in."},
+        error_messages={'invalid_choice': 'Choose one of the categories listed.'},
     )
     field_order = ['category', 'subcategory', 'order', 'override_price', 'note', 'is_active']
 
@@ -216,9 +227,10 @@ class PlacementAddForm(PlacementForm):
         super().__init__(*args, **kwargs)
         self.instance.menu_item = item
         self.fields['category'].widget.attrs.setdefault('class', 'sp-select')
+        full = MenuCategory.objects.filter(item_assignments__menu_item=item, subcategories__isnull=True)
         self.fields['category'].queryset = (
             MenuCategory.objects.filter(is_active=True)
-            .exclude(item_assignments__menu_item=item)
+            .exclude(pk__in=full.values('pk'))
             .prefetch_related('menu_assignments__menu')
             .order_by('name')
         )
