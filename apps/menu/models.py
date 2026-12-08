@@ -274,6 +274,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
 
     # ── Dietary & Allergens ───────────────────────────────────────────────────
     dietary_type = models.CharField(max_length=20, choices=DIETARY_CHOICES, default='none')
+    is_vegetarian = models.BooleanField(default=False)
     is_gluten_free = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
     is_dairy_free = models.BooleanField(default=False)
