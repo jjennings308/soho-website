@@ -1,3 +1,4 @@
+{% load content_tags %}
 {# ============================================================ #}
 {# menu_item_modal.html                                         #}
 {# Include once, near the closing </body> of your menu page:   #}
@@ -100,7 +101,7 @@
         {# Name + badges #}
         <div class="menu-modal-header">
           {# t-title sets --font-primary + heading color; pr-8 avoids overlap with close btn #}
-          <h2 class="t-title t-subheading pr-8" x-text="item.name"></h2>
+          <h2 class="t-title t-subheading pr-8" x-text="item.name + (item.is_raw ? '*' : '')"></h2>
           <div class="flex flex-wrap gap-1.5">
             <span class="t-badge badge-featured"  x-show="item.is_featured">Featured</span>
             <span class="t-badge badge-chef"      x-show="item.is_chef_special">Chef's Special</span>
@@ -182,6 +183,13 @@
           <span class="t-badge menu-modal-sale-badge" x-show="item.is_on_sale">Sale</span>
         </div>
 
+        {# ── Raw food disclaimer (consumer advisory), last, for items ticked Raw or undercooked (James 2026-12-07). #}
+        {# The text is the menu_footer content block, edited on the staff Settings page. #}
+        {% get_active_block 'menu_footer' as raw_disclaimer %}
+        {% if raw_disclaimer and raw_disclaimer.body %}
+        <div class="menu-modal-raw-disclaimer" x-show="item.is_raw">{{ raw_disclaimer.body|safe }}</div>
+        {% endif %}
+
       </div>{# /details #}
     </div>{# /body #}
   </div>{# /panel #}
@@ -194,7 +202,7 @@
   function menuItemModal() {
     return {
       isOpen: false,
-      item: { gallery: [], variations: [], addons: [], addons_heading: '', dietary_labels: [], contains_shellfish: false },
+      item: { gallery: [], variations: [], addons: [], addons_heading: '', dietary_labels: [], contains_shellfish: false, is_raw: false },
       activeImage: null,
 
       get allImages() {

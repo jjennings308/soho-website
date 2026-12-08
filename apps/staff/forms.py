@@ -51,6 +51,7 @@ MENU_ITEM_GROUPS = [
             'is_dairy_free',
             'is_nut_free',
             'contains_shellfish',
+            'is_raw',
             'allergen_info',
             'spice_level',
             'calories',
@@ -79,6 +80,7 @@ class MenuItemForm(forms.ModelForm):
             'is_dairy_free': 'Dairy sensitive',
             'is_nut_free': 'Nut sensitive',
             'contains_shellfish': 'Contains shellfish',
+            'is_raw': 'Raw or undercooked (*)',
             'allergen_info': 'Allergen info',
             'is_featured': 'Featured',
             'is_chef_special': "Chef's special",
@@ -609,6 +611,18 @@ class SiteSettingsForm(forms.ModelForm):
             'email': 'Displayed on the site and in the footer.',
             'reservations_url': 'Link shown on the homepage reservation bar.',
         }
+
+    # Not a SiteSettings field: the active block of content slot menu_footer (apps.content.services), so categories
+    # with "Show the menu disclaimer" and raw items' pop-ups show the same text (James 2026-12-07).
+    raw_disclaimer = forms.CharField(
+        label='Raw food disclaimer',
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'sp-textarea'}),
+        help_text=(
+            'The consumer advisory. Shown at the bottom of the pop-up for items ticked Raw or undercooked, and under '
+            'categories set to show the disclaimer. One paragraph per line.'
+        ),
+    )
 
 
 class ColorSchemeForm(forms.ModelForm):

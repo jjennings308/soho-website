@@ -17,6 +17,7 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.text import slugify
 from django.views import View
 
+from apps.content.services import set_slot_text, slot_text
 from apps.core.hours import OpeningWeek
 from apps.core.models import ColorScheme, EventInquiry, OpeningHours, Review, SitePopup, SiteSettings
 from apps.events import importers as event_importers
@@ -612,16 +613,21 @@ class InquiryDeleteView(StaffRequiredMixin, View):
 # ── Popups ────────────────────────────────────────────────────────────────────
 
 
+# The content slot holding the raw food disclaimer (consumer advisory), shown by menu templates.
+RAW_DISCLAIMER_SLOT = 'menu_footer'
+
+
 class StaffSettingsView(StaffRequiredMixin, View):
     staff_access = SUPERUSER
 
     def get(self, request):
         site = SiteSettings.load()
+        form = SiteSettingsForm(instance=site, initial={'raw_disclaimer': slot_text(RAW_DISCLAIMER_SLOT)})
         return render(
             request,
             'staff/settings.html',
             {
-                'form': SiteSettingsForm(instance=site),
+                'form': form,
                 'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
             },
         )
@@ -630,7 +636,9 @@ class StaffSettingsView(StaffRequiredMixin, View):
         site = SiteSettings.load()
         form = SiteSettingsForm(request.POST, instance=site)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
+                set_slot_text(RAW_DISCLAIMER_SLOT, 'Menu Footer Disclaimer', form.cleaned_data['raw_disclaimer'])
             messages.success(request, 'Settings saved.')
             return redirect('staff:settings')
         return render(

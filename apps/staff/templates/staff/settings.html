@@ -56,6 +56,19 @@
         {% if form.reservations_url.errors %}<div class="sp-field-error">{{ form.reservations_url.errors.0 }}</div>{% endif %}
       </div>
 
+      <div class="sp-divider"></div>
+
+      <div class="sp-card__label" style="margin-bottom:1.25rem;font-size:0.7rem;">
+        Menu
+      </div>
+
+      <div class="sp-field">
+        <label class="sp-label" for="{{ form.raw_disclaimer.id_for_label }}">{{ form.raw_disclaimer.label }}</label>
+        {{ form.raw_disclaimer }}
+        <div class="sp-help">{{ form.raw_disclaimer.help_text }}</div>
+        {% for err in form.raw_disclaimer.errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+      </div>
+
       <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
         <button type="submit" class="sp-btn sp-btn--primary">Save Settings</button>
       </div>

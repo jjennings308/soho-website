@@ -380,6 +380,7 @@ class MenuItemAdmin(admin.ModelAdmin):
                     'is_dairy_free',
                     'is_nut_free',
                     'contains_shellfish',
+                    'is_raw',
                     'allergen_info',
                 ),
                 'classes': ('collapse',),
