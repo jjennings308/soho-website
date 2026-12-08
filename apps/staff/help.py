@@ -37,7 +37,7 @@ PAGE_TIPS = {
     ),
     'hours': (
         'hours',
-        'The one place to set opening hours. Saving updates the footer, the About page and the hours given to Google. Closing at or before the opening time means after midnight.',
+        'The one place to set opening hours and the note under them (kitchen closing, late events). Saving updates the footer, the About page and the hours given to Google. Closing at or before the opening time means after midnight.',
     ),
     'events': (
         'events',

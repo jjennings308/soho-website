@@ -510,6 +510,10 @@ template uses it) to every template.
   component templates (`_panel_side.html`, `content_section.html`, `db_banner_full.html`,
   `hero_with_promos.html`) render the table's lines there via `core/components/_hours.html`; the slot's
   block text is ignored and the slot needs no active block.
+- **Note under the hours** (James 2026-12-07): `SiteSettings.hours_note`, one line per line, shown under the
+  lines in the footer and `_hours.html` (`opening_hours.note_lines`; not in the JSON-LD). Edited on the staff Hours
+  page with the hours, one Save. Starts as "Kitchen closes one hour before closing." / "We may stay open later for
+  special events." Blank shows nothing.
 
 ### Staff portal
 

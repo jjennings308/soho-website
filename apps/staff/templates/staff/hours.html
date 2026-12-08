@@ -14,6 +14,7 @@
       {% empty %}
         <p>No hours set.</p>
       {% endfor %}
+      {% for line in week.note_lines %}<p class="sp-muted">{{ line }}</p>{% endfor %}
     </div>
     <div class="sp-card__sub" style="margin-top:0.75rem;">
       Right now: <strong>{{ week.status.text }}</strong>.
@@ -46,6 +47,13 @@
           </div>
         </div>
       {% endfor %}
+
+      <div class="sp-field" style="margin-top:1.25rem;">
+        <label class="sp-label" for="{{ note_form.hours_note.id_for_label }}">Note under the hours</label>
+        {{ note_form.hours_note }}
+        <div class="sp-help">{{ note_form.hours_note.help_text }}</div>
+        {% for err in note_form.hours_note.errors %}<div class="sp-field-error">{{ err }}</div>{% endfor %}
+      </div>
 
       {% if staff_is_manager %}
         <p class="sp-note" style="margin:1rem 0 0;">

@@ -13,7 +13,7 @@ from django.urls import reverse
 from apps.content.models import ContentGroup, ContentSlot
 from apps.core.context_processors import opening_hours
 from apps.core.hours import OpeningWeek, format_time
-from apps.core.models import OpeningHours
+from apps.core.models import OpeningHours, SiteSettings
 from apps.staff.permissions import MANAGER_GROUP
 
 User = get_user_model()
@@ -141,12 +141,23 @@ class PublicPagesTests(TestCase):
             spec,
         )
 
+    def test_note_under_the_hours_in_footer_and_hours_slot(self):
+        # The kitchen and late-events note (James 2026-12-07), one paragraph per line.
+        html = self.client.get(reverse('core:privacy')).content.decode()
+        self.assertIn('<p class="footer-hours hours-note">Kitchen closes one hour before closing.</p>', html)
+        self.assertIn('<p class="footer-hours hours-note">We may stay open later for special events.</p>', html)
+        site = SiteSettings.load()
+        site.hours_note = ''
+        site.save()
+        self.assertNotIn('hours-note', self.client.get(reverse('core:privacy')).content.decode())
+
     def test_hours_slot_renders_the_table(self):
         group = ContentGroup.objects.create(slug='g', label='G')
         ContentSlot.objects.create(slug='g_hours', label='Hours', group=group, component_type='hours')
         request = RequestFactory().get('/')
         html = render_to_string('core/components/content_section.html', {'group': group, **opening_hours(request)})
         self.assertIn('Sunday – Thursday: &nbsp;11 AM – 11 PM', html)
+        self.assertIn('<p class="hours-note">Kitchen closes one hour before closing.</p>', html)
 
 
 class PortalTests(TestCase):
@@ -159,7 +170,7 @@ class PortalTests(TestCase):
         self.client.force_login(user)
 
     def post_data(self, **changes):
-        data = {'form-TOTAL_FORMS': '7', 'form-INITIAL_FORMS': '7'}
+        data = {'form-TOTAL_FORMS': '7', 'form-INITIAL_FORMS': '7', 'hours_note': SiteSettings.load().hours_note}
         for i, row in enumerate(OpeningHours.objects.all()):
             data[f'form-{i}-id'] = row.pk
             data[f'form-{i}-opens'] = row.opens.strftime('%H:%M')
@@ -189,6 +200,18 @@ class PortalTests(TestCase):
         self.assertRedirects(response, self.url)
         self.assertEqual(OpeningHours.objects.get(weekday=0).closes, T(22))
         self.assertTrue(OpeningHours.objects.get(weekday=1).is_closed)
+
+    def test_manager_edits_the_note_and_tier2_cannot(self):
+        self.login(manager=True)
+        note = 'Kitchen closes at 10 PM.'
+        self.assertRedirects(self.client.post(self.url, self.post_data(hours_note=note)), self.url)
+        self.assertEqual(SiteSettings.load().hours_note, note)
+        self.assertContains(self.client.get(self.url), note)
+
+    def test_tier2_sees_the_note_read_only(self):
+        self.login(manager=False)
+        html = self.client.get(self.url).content.decode()
+        self.assertRegex(html, r'<textarea name="hours_note"[^>]*disabled')
 
     def test_invalid_day_saves_nothing(self):
         self.login(manager=True)
