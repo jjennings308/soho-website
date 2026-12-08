@@ -215,6 +215,18 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         ('nut_free', 'Nut Sensitive'),
     ]
 
+    # The dietary ticks, in card order: (field, card code, label, old dietary_type value) — James 2026-12-07.
+    # The card shows the codes with a legend; the pop-up shows the labels. Contains Shellfish is an allergen: the
+    # pop-up shows it in its allergen section rather than with the dietary labels.
+    DIETARY_TAGS = [
+        ('is_vegetarian', 'VE', 'Vegetarian', 'vegetarian'),
+        ('is_vegan', 'VG', 'Vegan Friendly', 'vegan'),
+        ('is_gluten_free', 'GF', 'Gluten Friendly', 'gluten_free'),
+        ('is_dairy_free', 'DS', 'Dairy Sensitive', 'dairy_free'),
+        ('is_nut_free', 'NS', 'Nut Sensitive', 'nut_free'),
+        ('contains_shellfish', 'CS', 'Contains Shellfish', None),
+    ]
+
     SPICE_LEVELS = [
         (0, 'Not Spicy'),
         (1, 'Mild'),
@@ -274,6 +286,7 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
 
     # ── Dietary & Allergens ───────────────────────────────────────────────────
     dietary_type = models.CharField(max_length=20, choices=DIETARY_CHOICES, default='none')
+    is_vegetarian = models.BooleanField(default=False)
     is_gluten_free = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
     is_dairy_free = models.BooleanField(default=False)
@@ -371,22 +384,20 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
         return self.sale_price is not None and self.sale_price < self.price
 
     @property
+    def dietary_tags(self):
+        """[(code, label)] of the ticked dietary boxes, in DIETARY_TAGS order, each once: the codes on a menu card.
+        Until the dietary_type dropdown is removed (docs/architecture/README.md, *Dietary ticks*), its value counts as
+        the matching tick, so nothing disappears before copy_dietary_type_to_ticks has run."""
+        return [
+            (code, label)
+            for field, code, label, old_type in self.DIETARY_TAGS
+            if getattr(self, field) or (old_type and self.dietary_type == old_type)
+        ]
+
+    @property
     def dietary_labels(self):
-        """The dietary type plus the ticked dietary boxes, in DIETARY_CHOICES wording (James 2026-12-07: "Gluten
-        Friendly", "Dairy Sensitive"…), each once: a Gluten Friendly type with the gluten tick shows one label."""
-        wording = dict(self.DIETARY_CHOICES)
-        labels = []
-        if self.dietary_type != 'none':
-            labels.append(self.get_dietary_type_display())
-        for flag, code in (
-            ('is_vegan', 'vegan'),
-            ('is_gluten_free', 'gluten_free'),
-            ('is_dairy_free', 'dairy_free'),
-            ('is_nut_free', 'nut_free'),
-        ):
-            if getattr(self, flag) and wording[code] not in labels:
-                labels.append(wording[code])
-        return labels
+        """The dietary labels for the item pop-up: dietary_tags without Contains Shellfish (shown with allergens)."""
+        return [label for code, label in self.dietary_tags if code != 'CS']
 
     @property
     def is_available_now(self):

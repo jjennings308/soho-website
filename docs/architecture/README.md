@@ -2594,6 +2594,16 @@ and a category subtitle. Built one phase at a time; each phase updates this sect
   `MenuItem.addons_display` ("Bacon +2 | Guacamole +2" — " | " since Phase 7.2, matching the printed menu;
   available add-ons only, reuses a prefetched `addons`).
   A cooked-to-order `*` on an item add-on goes in its name (D12).
+- **Dietary ticks** (James 2026-12-07): dietary info is the ticks only — `is_vegetarian`, `is_vegan`,
+  `is_gluten_free`, `is_dairy_free`, `is_nut_free`, `contains_shellfish`, listed once in `MenuItem.DIETARY_TAGS`
+  with their card code and label (VE Vegetarian, VG Vegan Friendly, GF Gluten Friendly, DS Dairy Sensitive, NS Nut
+  Sensitive, CS Contains Shellfish). Menu cards show the codes (`menu/partials/_dietary_codes.html`); the menu,
+  event menu, promotions, menu detail and specials pages end with their legend (`_dietary_legend.html`); the pop-up
+  shows the labels, with Contains Shellfish in its allergen section. The **Dietary type** dropdown
+  (`dietary_type`) is DEPRECATED: off the staff page and admin, still counted by `dietary_tags` until removed.
+  **Next (phase 2):** after `manage.py copy_dietary_type_to_ticks --apply` has run on production and the items are
+  checked, remove the `dietary_type` field (a migration that drops the column), `DIETARY_CHOICES`, its CSV column and
+  the fallback in `dietary_tags`.
 - **Add-on descriptions, blank prices and the pop-up heading** (James 2026-12-07): `MenuItemAddon.price` may be blank
   (no price shown); the item pop-up shows each add-on's description under its name (`item_to_json` sends it); the
   card line stays names and prices only. `MenuItem.addons_heading` names the pop-up's add-on list ("This week's

@@ -45,9 +45,9 @@ MENU_ITEM_GROUPS = [
     (
         'Dietary & allergens',
         [
-            'dietary_type',
-            'is_gluten_free',
+            'is_vegetarian',
             'is_vegan',
+            'is_gluten_free',
             'is_dairy_free',
             'is_nut_free',
             'contains_shellfish',
@@ -73,7 +73,7 @@ class MenuItemForm(forms.ModelForm):
             'addons_heading': 'Heading in the pop-up',
             'price_display': 'Show price as',
             'sale_price': 'Sale price',
-            'dietary_type': 'Dietary type',
+            'is_vegetarian': 'Vegetarian',
             'is_gluten_free': 'Gluten friendly',
             'is_vegan': 'Vegan friendly',
             'is_dairy_free': 'Dairy sensitive',

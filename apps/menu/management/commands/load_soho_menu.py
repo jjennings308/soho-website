@@ -438,7 +438,7 @@ class Command(BaseCommand):
             17,
             order=13,
             description='Our homemade mix of spinach, artichoke hearts, garlic, parmesan, and cream cheese. Served warm with tortilla chips',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -515,7 +515,7 @@ class Command(BaseCommand):
             14,
             order=5,
             description='Mixed greens, tomatoes, onions, cucumbers, fire-roasted corn, shredded carrots, cheddar jack cheese, homemade croutons, and your choice of dressing',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -585,7 +585,7 @@ class Command(BaseCommand):
             17,
             order=4,
             description='Arugula, tomato, shredded carrots, roasted red peppers, cucumbers, red onions, pepper chutney, and pepperjack cheese',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -606,7 +606,7 @@ class Command(BaseCommand):
             18,
             order=1,
             description='Grilled marinated zucchini, arugula, tomato, red onion, cucumber, caramelized onions, balsamic drizzle, and pepperjack cheese. Served on a toasted ciabatta bun with a queen olive',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -734,7 +734,7 @@ class Command(BaseCommand):
             19,
             order=6,
             description='Impossible burger with caramelized onions. Topped with lettuce, tomato, and pickle. Cheese +2',
-            dietary_type='vegan',
+            is_vegan=True,
         )
 
     def load_pizzas(self):
@@ -747,7 +747,7 @@ class Command(BaseCommand):
             18,
             order=1,
             description='Homemade red sauce, mozzarella, provolone, and parmesan cheese',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -784,7 +784,7 @@ class Command(BaseCommand):
             18,
             order=1,
             description='Lightly sautéed peppers, onions, mushrooms, and roasted tomatoes. Tossed in a garlic white wine sauce, and served over farfalle pasta. Lunch portions available until 2PM',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -899,7 +899,7 @@ class Command(BaseCommand):
             ('Nothing', 10, 'Angus beef hotdog', 'none'),
         ]
         for order, (name, price, desc, dietary) in enumerate(kids, start=1):
-            self.create_item(c, name, price, description=desc, order=order, dietary_type=dietary)
+            self.create_item(c, name, price, description=desc, order=order, is_vegetarian=dietary == 'vegetarian')
 
     def load_desserts(self):
         self.stdout.write('  Desserts...')
@@ -919,7 +919,7 @@ class Command(BaseCommand):
             10,
             order=2,
             description='Two layers of soft carrot cake iced with cream cheese icing and rimmed with walnuts',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
         self.create_item(
@@ -946,7 +946,7 @@ class Command(BaseCommand):
             8,
             order=5,
             description='A fluffy whipped cream filling infused with Oreo pieces in a chocolate cookie crust',
-            dietary_type='vegetarian',
+            is_vegetarian=True,
         )
 
     def load_sweet_street(self):

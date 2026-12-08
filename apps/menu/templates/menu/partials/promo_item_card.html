@@ -42,6 +42,7 @@
         <h4 class="font-semibold text-base leading-tight promo-text">
           {{ assignment.menu_item.name }}
           {% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
+          {% include "menu/partials/_dietary_codes.html" with item=assignment.menu_item %}
           {% if assignment.note %}
             <span class="ml-1 t-badge badge-seasonal">{{ assignment.note }}</span>
           {% endif %}

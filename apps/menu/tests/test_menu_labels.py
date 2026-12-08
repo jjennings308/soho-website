@@ -97,6 +97,7 @@ class AddonPopupTests(TestCase):
 
     def test_json_carries_descriptions_heading_and_blank_price(self):
         data = self.item_json()
+        self.assertFalse(data['contains_shellfish'])
         self.assertEqual(data['addons_heading'], "This week's soups")
         self.assertEqual(
             [(a['name'], a['description'], a['price']) for a in data['addons']],
@@ -130,12 +131,45 @@ class ItemBadgeTests(TestCase):
             self.assertIn(badge, page)
 
 
-class DietaryLabelTests(TestCase):
-    """Dietary wording (James 2026-12-07): each label once, the Vegan friendly tick shown too."""
+class DietaryTagTests(TestCase):
+    """Dietary ticks only, with codes on the cards and a legend (James 2026-12-07)."""
 
-    def test_type_and_ticks_in_the_new_wording_each_once(self):
-        item = MenuItem(name='Salad', dietary_type='gluten_free', is_gluten_free=True, is_vegan=True, is_nut_free=True)
-        self.assertEqual(item.dietary_labels, ['Gluten Friendly', 'Vegan Friendly', 'Nut Sensitive'])
+    def test_codes_in_card_order_each_once(self):
+        item = MenuItem(
+            name='Salad',
+            dietary_type='gluten_free',
+            is_gluten_free=True,
+            is_vegan=True,
+            is_nut_free=True,
+            contains_shellfish=True,
+        )
+        self.assertEqual(
+            item.dietary_tags,
+            [
+                ('VG', 'Vegan Friendly'),
+                ('GF', 'Gluten Friendly'),
+                ('NS', 'Nut Sensitive'),
+                ('CS', 'Contains Shellfish'),
+            ],
+        )
+        # The pop-up's dietary labels leave shellfish to the allergen section.
+        self.assertEqual(item.dietary_labels, ['Vegan Friendly', 'Gluten Friendly', 'Nut Sensitive'])
 
-    def test_nut_sensitive_type(self):
+    def test_old_dropdown_still_counts_until_removed(self):
+        self.assertEqual(MenuItem(name='Pasta', dietary_type='vegetarian').dietary_tags, [('VE', 'Vegetarian')])
         self.assertEqual(MenuItem(name='Wrap', dietary_type='nut_free').dietary_labels, ['Nut Sensitive'])
+
+    def test_cards_show_codes_and_pages_show_the_legend(self):
+        menu = Menu.objects.create(title='Food', slug='food', menu_type='food', role='default_food')
+        mains = place(menu, 'Mains', 'Mains', 1, with_item=False)
+        shrimp = MenuItem.objects.create(
+            name='Shrimp Tacos', slug='shrimp-tacos', price=14, is_gluten_free=True, contains_shellfish=True
+        )
+        MenuItemCategoryAssignment.objects.create(menu_item=shrimp, category=mains)
+        page = self.client.get(reverse('menu:full')).content.decode()
+        self.assertIn('<abbr class="diet-code" title="Gluten Friendly" aria-label="Gluten Friendly">GF</abbr>', page)
+        self.assertIn('title="Contains Shellfish" aria-label="Contains Shellfish">CS</abbr>', page)
+        self.assertIn('class="diet-legend"', page)
+        for code, label in (('VE', 'Vegetarian'), ('DS', 'Dairy Sensitive'), ('CS', 'Contains Shellfish')):
+            self.assertIn(f'<span class="diet-code" aria-hidden="true">{code}</span> {label}', page)
+        self.assertIn('x-show="item.contains_shellfish"', page)

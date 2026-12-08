@@ -27,7 +27,7 @@
         data-item='{{ assignment|item_to_json }}'
         aria-label="View details for {{ assignment.menu_item.name }}"
       >
-        <span class="promo-text">{{ assignment.menu_item.name }}</span>{% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
+        <span class="promo-text">{{ assignment.menu_item.name }}</span>{% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}{% include "menu/partials/_dietary_codes.html" with item=assignment.menu_item %}
         <span class="font-semibold ml-4 shrink-0 promo-subheading">
           {{ assignment.display_price }}
         </span>

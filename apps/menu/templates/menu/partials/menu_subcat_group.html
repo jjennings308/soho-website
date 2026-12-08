@@ -35,6 +35,7 @@
       <span class="menu-subcat-item-name">
         {{ assignment.menu_item.name }}
         {% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
+          {% include "menu/partials/_dietary_codes.html" with item=assignment.menu_item %}
         {% if assignment.note %}
           <span class="t-badge badge-featured ml-1">{{ assignment.note }}</span>
         {% endif %}

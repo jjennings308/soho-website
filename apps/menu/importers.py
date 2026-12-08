@@ -427,7 +427,8 @@ KINDS = {
                 C('price_display'),
                 C('price'),
                 C('sale_price'),
-                C('dietary_type'),
+                C('dietary_type'),  # DEPRECATED — the ticks replace it; removed with the field (README, Dietary ticks)
+                C('is_vegetarian'),
                 C('is_gluten_free'),
                 C('is_vegan'),
                 C('is_dairy_free'),

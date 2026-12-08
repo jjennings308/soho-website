@@ -340,7 +340,12 @@ class MenuItemAdmin(admin.ModelAdmin):
         'is_featured',
         'is_chef_special',
         'is_seasonal',
-        'dietary_type',
+        'is_vegetarian',
+        'is_vegan',
+        'is_gluten_free',
+        'is_dairy_free',
+        'is_nut_free',
+        'contains_shellfish',
         'category_assignments__category__category_type',
     ]
     search_fields = ['name', 'short_description']
@@ -369,9 +374,9 @@ class MenuItemAdmin(admin.ModelAdmin):
             'Dietary & Allergens',
             {
                 'fields': (
-                    'dietary_type',
-                    'is_gluten_free',
+                    'is_vegetarian',
                     'is_vegan',
+                    'is_gluten_free',
                     'is_dairy_free',
                     'is_nut_free',
                     'contains_shellfish',

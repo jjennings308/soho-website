@@ -116,6 +116,7 @@ def _assignment_to_json_data(assignment):
         'addons_heading': item.addons_heading,
         # Dietary & allergens
         'dietary_labels': item.dietary_labels,
+        'contains_shellfish': item.contains_shellfish,
         'allergen_info': item.allergen_info or '',
         # Feature flags
         'is_featured': item.is_featured,
@@ -267,3 +268,11 @@ def get_menu_by_role(role):
     from apps.menu.models import Menu
 
     return Menu.objects.filter(role=role, is_active=True).first()
+
+
+@register.simple_tag
+def dietary_legend():
+    """[(code, label)] for every dietary code a menu card can show, in card order (_dietary_legend.html)."""
+    from apps.menu.models import MenuItem
+
+    return [(code, label) for _, code, label, _ in MenuItem.DIETARY_TAGS]
