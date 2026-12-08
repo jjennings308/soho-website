@@ -1,0 +1,11 @@
+# The old GoDaddy site's pages, from https://sohopittsburgh.com/sitemap.website.xml (fetched 2026-12-08; the
+# sitemap index that points to it is old-site-sitemap.xml). Each one redirects (301) to the new site:
+# config/old_site_redirects.py.
+https://sohopittsburgh.com/about-soho
+https://sohopittsburgh.com/drinks-1
+https://sohopittsburgh.com/dessert
+https://sohopittsburgh.com/private-events
+https://sohopittsburgh.com/jobs
+https://sohopittsburgh.com/food
+https://sohopittsburgh.com/home
+https://sohopittsburgh.com/gallery

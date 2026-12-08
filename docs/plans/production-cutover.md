@@ -51,7 +51,9 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 - [ ] Screenshot the full GoDaddy DNS page (includes smtp2go records) and save to `~/projects/soho-website/` as the pre-cutover baseline
 - [ ] Check GoDaddy **domain forwarding** is off for `sohopittsburgh.com`
 - [ ] Check how the domain is connected in the GoDaddy builder (Airo / Websites + Marketing). Note the builder's default `*.godaddysites.com` URL. If the builder manages the DNS, disconnect the domain in the builder at cutover so it doesn't rewrite the A records
-- [ ] Save the old URL list: `curl -s https://sohopittsburgh.com/sitemap.xml` → `old-site-urls.txt`
+- [x] Save the old URL list: `curl -s https://sohopittsburgh.com/sitemap.xml` → `old-site-urls.txt`
+  - 2026-12-08: `sitemap.xml` is only an index (`docs/plans/old-site-sitemap.xml`); its `sitemap.website.xml` lists
+    eight pages, saved in `docs/plans/old-site-urls.txt`.
 - [ ] Archive the old site (no export available from the builder): `wget --mirror --convert-links --page-requisites --adjust-extension https://sohopittsburgh.com` into the homelab, plus full-page screenshots of key pages
 - [ ] Do **not** cancel any GoDaddy subscription — M365 email is billed through GoDaddy
 - [ ] **24–48 h before cutover:** lower the TTL on the apex A records to GoDaddy's minimum (usually 600 s)
@@ -108,7 +110,23 @@ to today's address, production behaves as now.
   - Redirect email backend: every recipient → James, subject prefixed `[STAGING]`
   - `X-Robots-Tag: noindex, nofollow` on every response (also set in nginx in Phase 3), a shorter HSTS, and its own
     in-memory `alerts` cache (from the old staging plan)
-- [ ] 301 redirect map for old builder URLs → new Django URLs (from `old-site-urls.txt`)
+- [x] 301 redirect map for old builder URLs → new Django URLs (from `old-site-urls.txt`)
+  - Built 2026-12-08: `config/old_site_redirects.py`, included last in `config/urls.py` so real pages win. All eight
+    old pages, with or without a trailing slash: `/home` → `/`, `/about-soho` → `/about/`, `/food` →
+    `/menu/?type=food`, `/drinks-1` → `/menu/?type=drinks`, `/dessert` → `/menu/sweet-street/` (the food menu when
+    Sweet Street isn't showing), `/gallery` → `/gallery/`, `/private-events` → `/` (the inquiry button is there),
+    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect.
+
+## Next task
+
+Phase 1 code is built on `cutover-phase-1` (2026-12-08). Next:
+1. James reviews and merges the PR.
+2. **Before** `scripts/release.sh`, James adds to the server's `/var/www/soho/.env`:
+   `SITE_URL=https://soho.tazcomputer.com` (required: the deploy stops at `check --deploy` without it) and
+   `UMAMI_WEBSITE_ID=f97138e1-30e9-4cea-a9f2-139dde925a53` (else visits stop being counted). Then release.
+3. Check after deploy: `/robots.txt` and `/sitemap.xml` (behind basic auth for now), a page's source for canonical,
+   OG and JSON-LD on `https://soho.tazcomputer.com`, and the Umami dashboard still counting.
+4. The rest of Phase 0 (screenshots, forwarding check, archive, TTL), then Phase 2.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -178,6 +196,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | Old-site redirects: `/private-events` → home page, `/jobs` → `/about/#contact`, `/dessert` → Sweet Street (food menu when off), the rest to their new pages | James | current | No private-events or jobs page on the new site; the inquiry button is on the home page; a redirect must never land on a 404 |
 | 2026-12-08 | Staging banner fixed along the bottom of the page, clicks pass through; shown in the staff portal too | James (approved step 6) | current | A top bar would cover the fixed nav; staff edit on staging during QA too |
 | 2026-12-08 | Staging refuses to start without `STAGING_EMAIL_REDIRECT_TO`; HSTS one hour, no preload | James (approved step 6) | current | Mail must never fall through to real recipients; a staging mistake shouldn't pin browsers to https for a year |
 | 2026-12-08 | Umami only with `UMAMI_WEBSITE_ID` set and not staging, `data-domains` = `SITE_URL`'s host, none on token pages | James (approved step 5) | current | Dev and staging never pollute production's numbers; AGENTS.md excludes token pages from analytics |
