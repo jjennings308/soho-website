@@ -936,7 +936,8 @@ class MenuItemCategoryAssignment(models.Model):
     Places a MenuItem into a MenuCategory at a specific position.
 
     Key design points:
-    - The same item can appear in multiple categories across multiple menus.
+    - The same item can appear in multiple categories across multiple menus, and in
+      several subcategories of one category (once per subcategory).
     - order is per-placement, not per-item — Potstickers can be #3 in Starters
       and #1 in Happy Hour Food.
     - override_price replaces the item's base price for this placement only.
@@ -955,7 +956,10 @@ class MenuItemCategoryAssignment(models.Model):
         related_name='item_assignments',
         null=True,
         blank=True,
-        help_text='Optional sub-grouping within the category (e.g. On Tap, Bottles & Cans).',
+        help_text=(
+            'Optional sub-grouping within the category (e.g. On Tap, Bottles & Cans). An item can be placed in '
+            'several subcategories of the same category, each with its own position, price and note.'
+        ),
     )
     order = models.PositiveIntegerField(
         default=0, help_text='Display order within this category. Independent per placement.'
@@ -986,7 +990,16 @@ class MenuItemCategoryAssignment(models.Model):
 
     class Meta:
         ordering = ['category__order', 'subcategory__order', 'order']
-        unique_together = ['menu_item', 'category']
+        # Once per subcategory, so an item can be both On Tap and Bottles in Beer (James 2026-12-07).
+        # nulls_distinct=False: "no subcategory" still counts once per category.
+        constraints = [
+            models.UniqueConstraint(
+                fields=['menu_item', 'category', 'subcategory'],
+                nulls_distinct=False,
+                name='menu_placement_item_category_subcategory_uniq',
+                violation_error_message='This item is already in that category and subcategory.',
+            )
+        ]
         verbose_name = 'Item Category Assignment'
         verbose_name_plural = 'Item Category Assignments'
 
@@ -1005,3 +1018,31 @@ class MenuItemCategoryAssignment(models.Model):
 
             return currency(self.override_price)
         return self.menu_item.display_price
+
+
+def placements_blocking_subcategory_delete(subcategories):
+    """
+    Placements that stop these subcategories being deleted. Deleting a subcategory sets its placements' subcategory
+    to none, and an item may be in a category only once with no subcategory, so a placement blocks the delete when
+    its item would then be in the category twice without one.
+    """
+    placements = list(
+        MenuItemCategoryAssignment.objects.filter(subcategory__in=subcategories).select_related(
+            'menu_item', 'category', 'subcategory'
+        )
+    )
+    keys = {(p.menu_item_id, p.category_id) for p in placements}
+    without_subcategory = set(
+        MenuItemCategoryAssignment.objects.filter(
+            subcategory__isnull=True, menu_item_id__in={k[0] for k in keys}, category_id__in={k[1] for k in keys}
+        ).values_list('menu_item_id', 'category_id')
+    )
+    left_without = {}
+    for placement in placements:
+        key = (placement.menu_item_id, placement.category_id)
+        left_without[key] = left_without.get(key, 0) + 1
+    return [
+        p
+        for p in placements
+        if left_without[(p.menu_item_id, p.category_id)] + ((p.menu_item_id, p.category_id) in without_subcategory) > 1
+    ]
