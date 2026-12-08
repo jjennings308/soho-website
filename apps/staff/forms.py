@@ -714,6 +714,20 @@ class OpeningHoursForm(forms.ModelForm):
                 field.disabled = True
 
 
+class HoursNoteForm(forms.ModelForm):
+    """The note under the hours (SiteSettings.hours_note), saved with the hours on the Hours page."""
+
+    class Meta:
+        model = SiteSettings
+        fields = ['hours_note']
+        widgets = {'hours_note': forms.Textarea(attrs={'rows': 2, 'class': 'sp-textarea'})}
+
+    def __init__(self, *args, read_only=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if read_only:
+            self.fields['hours_note'].disabled = True
+
+
 OpeningHoursFormSet = forms.modelformset_factory(
     OpeningHours,
     form=OpeningHoursForm,

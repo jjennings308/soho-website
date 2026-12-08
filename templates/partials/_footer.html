@@ -42,6 +42,9 @@
           {{ days }}: {{ hours }}
         </p>
         {% endfor %}
+        {% for line in opening_hours.note_lines %}
+        <p class="footer-hours hours-note">{{ line }}</p>
+        {% endfor %}
       </div>
 
       {# Location Column #}

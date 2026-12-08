@@ -5,5 +5,8 @@
   {% for days, hours in opening_hours.lines %}
     <p><strong class="uppercase">{{ days }}: &nbsp;{{ hours }}</strong></p>
   {% endfor %}
+  {% for line in opening_hours.note_lines %}
+    <p class="hours-note">{{ line }}</p>
+  {% endfor %}
 </div>
 {% endif %}

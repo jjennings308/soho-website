@@ -44,6 +44,7 @@ from .forms import (
     CategoryForm,
     ColorSchemeForm,
     EventForm,
+    HoursNoteForm,
     MediaItemEditForm,
     MediaItemUploadForm,
     MenuCategoryAddForm,
@@ -208,29 +209,31 @@ class OpeningHoursView(StaffRequiredMixin, View):
 
     staff_access = STAFF
 
-    def render_page(self, request, formset):
+    def render_page(self, request, formset, note_form):
         return render(
             request,
             'staff/hours.html',
             {
                 'formset': formset,
+                'note_form': note_form,
                 'week': OpeningWeek.load(),
             },
         )
 
     def get(self, request):
-        formset = OpeningHoursFormSet(
-            queryset=OpeningHours.objects.all(),
-            form_kwargs={'read_only': not is_manager(request.user)},
-        )
-        return self.render_page(request, formset)
+        read_only = not is_manager(request.user)
+        formset = OpeningHoursFormSet(queryset=OpeningHours.objects.all(), form_kwargs={'read_only': read_only})
+        note_form = HoursNoteForm(instance=SiteSettings.load(), read_only=read_only)
+        return self.render_page(request, formset, note_form)
 
     def post(self, request):
         formset = OpeningHoursFormSet(request.POST, queryset=OpeningHours.objects.all())
-        if not formset.is_valid():
-            return self.render_page(request, formset)
+        note_form = HoursNoteForm(request.POST, instance=SiteSettings.load())
+        if not (formset.is_valid() and note_form.is_valid()):
+            return self.render_page(request, formset, note_form)
         with transaction.atomic():
             formset.save()
+            note_form.save()
         messages.success(request, 'Hours saved. The website shows the new hours now.')
         return redirect('staff:hours')
 

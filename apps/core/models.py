@@ -257,6 +257,15 @@ class SiteSettings(models.Model):
     zip_code = models.CharField(max_length=20, blank=True)
     country = models.CharField(max_length=100, blank=True, default='USA')
 
+    # Shown under the opening hours wherever they appear (James 2026-12-07); one line per line typed.
+    # Set on the staff Hours page with the hours themselves.
+    hours_note = models.TextField(
+        max_length=300,
+        blank=True,
+        default='Kitchen closes one hour before closing.\nWe may stay open later for special events.',
+        help_text='Shown under the hours on the website. One line per line. Leave blank for none.',
+    )
+
     facebook_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     twitter_url = models.URLField(blank=True)

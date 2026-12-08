@@ -1996,6 +1996,9 @@
   font-size: 0.875rem;
   color: var(--color-footer-muted);
 }
+/* The note under the hours (SiteSettings.hours_note: kitchen closing, late events), 2026-12-07. */
+.hours-note { font-size: 0.8rem; font-style: italic; margin-top: 0.6rem; }
+.hours-note + .hours-note { margin-top: 0.15rem; }
 .footer-nav__link:hover, .footer-nav__button:hover, .footer-legal-link:hover {
   color: var(--color-gold-primary);
 }

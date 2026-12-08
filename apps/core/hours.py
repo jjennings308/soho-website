@@ -53,14 +53,20 @@ class Status:
 
 
 class OpeningWeek:
-    def __init__(self, rows):
+    def __init__(self, rows, note=''):
         self.by_day = {row.weekday: row for row in rows}
+        self.note = note  # SiteSettings.hours_note: the kitchen and late-events note under the hours
 
     @classmethod
     def load(cls):
-        from .models import OpeningHours
+        from .models import OpeningHours, SiteSettings
 
-        return cls(OpeningHours.objects.all())
+        return cls(OpeningHours.objects.all(), SiteSettings.load().hours_note)
+
+    @cached_property
+    def note_lines(self):
+        """The note under the hours, one entry per non-blank line."""
+        return [line.strip() for line in self.note.splitlines() if line.strip()]
 
     @staticmethod
     def _key(row):
