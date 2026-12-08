@@ -1,10 +1,12 @@
 # core/views.py
+from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import connection
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.views import View
 from django.views.generic import TemplateView
 
@@ -437,6 +439,21 @@ def _alert_inquiry_emails_paused():
             recipient_list=[recipient],
             fail_silently=True,
         )
+
+
+# Not blocked: the social concept and members token pages carry noindex, which a crawler must fetch to see.
+ROBOTS_DISALLOW = ['/staff/', '/admin/', '/menu/api/']
+
+
+def robots_txt(request):
+    """robots.txt from settings (production cutover plan, phase 1): staging disallows everything; production keeps
+    crawlers out of the staff portal, admin and the item API, and points at the sitemap built from SITE_URL."""
+    if settings.STAGING:
+        lines = ['User-agent: *', 'Disallow: /']
+    else:
+        lines = ['User-agent: *', *(f'Disallow: {path}' for path in ROBOTS_DISALLOW), '']
+        lines.append(f'Sitemap: {settings.SITE_URL}{reverse("sitemap")}')
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain; charset=utf-8')
 
 
 def healthz(request):

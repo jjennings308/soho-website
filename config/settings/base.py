@@ -18,6 +18,17 @@ with open(BASE_DIR / 'VERSION') as f:
 # The default is for local development only; prod.py requires a real key.
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production')
 
+# The site's public address, no trailing slash: absolute links (canonical, sitemap, JSON-LD, social tags) are built
+# from it, never from a hard-coded host (production cutover plan, phase 1). prod.py requires and checks it.
+SITE_URL = config('SITE_URL', default='http://localhost:8000').strip().rstrip('/')
+# True only in config/settings/staging.py: the staging banner, robots Disallow and the like.
+STAGING = False
+
+# Umami analytics: the script renders only when UMAMI_WEBSITE_ID is set and STAGING is off, so dev machines and staging
+# never report (production cutover plan, phase 1). Production's .env sets the ID.
+UMAMI_WEBSITE_ID = config('UMAMI_WEBSITE_ID', default='')
+UMAMI_SCRIPT_URL = config('UMAMI_SCRIPT_URL', default='https://analytics.tazcomputer.com/script.js')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -77,6 +88,7 @@ TEMPLATES = [
                 'django.template.context_processors.media',
                 'apps.core.context_processors.site_settings',
                 'apps.core.context_processors.site_version',
+                'apps.core.context_processors.site_address',
                 'apps.core.context_processors.opening_hours',
                 'apps.staff.permissions.staff_access',
             ],

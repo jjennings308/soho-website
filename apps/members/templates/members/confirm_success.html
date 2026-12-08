@@ -1,4 +1,8 @@
 {% extends "base.html" %}
+{# Reached from a private token link: noindex, no canonical link, no analytics (cutover plan phase 1). #}
+{% block canonical %}{% endblock %}
+{% block analytics %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block title %}Subscription Confirmed{% endblock %}
 {% block extra_js %}<script>localStorage.setItem('soho_subscribed', '1');</script>{% endblock %}
 {% block content %}

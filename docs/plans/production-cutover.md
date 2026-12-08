@@ -1,0 +1,219 @@
+# Production cutover + staging environment
+
+Status: in progress (phase 1)
+
+**Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
+
+---
+
+## Target state
+
+| Hostname | Role | Code | Settings | Data |
+|---|---|---|---|---|
+| `sohopittsburgh.com` | **Production** | `main` branch, `/var/www/soho` | `config.settings.prod` | Live DB + media (client edits here) |
+| `www.sohopittsburgh.com` | 301 → apex | — | — | — |
+| `soho.tazcomputer.com` | **Staging / client QA** | any branch, `/var/www/soho-staging` | `config.settings.staging` | Throwaway copy of prod, refreshed on demand |
+| GoDaddy builder default URL | Old site (reference/rollback) | — | — | — |
+
+Release flow: feature branch → refresh staging from prod → deploy the branch to staging (migrates) → client QA → PR into
+`main` → `scripts/release.sh` deploys prod. (`AGENTS.project.md`: the `dev` branch is retired.)
+
+---
+
+## Current DNS (GoDaddy, `ns63/ns64.domaincontrol.com`) — zone export 2026-12-08
+
+Full export saved as `docs/plans/sohopittsburgh.com-zone-2026-12-08.txt`.
+
+**The only cutover change:**
+
+| Type | Name | Before | After |
+|---|---|---|---|
+| A | `@` | `WebsiteBuilder Site` (GoDaddy-managed; resolves to `76.223.105.230`, `13.248.243.5`) | `<VPS_IP>` |
+
+Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the record.
+
+**Do not touch:**
+
+| Purpose | Records |
+|---|---|
+| Web | `www` CNAME `@` (already correct) |
+| Microsoft 365 mail | MX `0 sohopittsburgh-com.mail.protection.outlook.com`; TXT `NETORGFT7634544.onmicrosoft.com`; CNAMEs `autodiscover`, `msoid`, `lyncdiscover`, `sip`; SRV `_sip._tls`, `_sipfederationtls._tcp` |
+| SPF | TXT `v=spf1 include:secureserver.net -all` (review later, see follow-ups) |
+| smtp2go | CNAME `em1335428` → `return.smtp2go.net`; `s1335428._domainkey` → `dkim.smtp2go.net`; `link` → `track.smtp2go.net` |
+| Legacy GoDaddy email | CNAMEs `e`, `email`, `imap`, `pop`, `smtp`, `webmail`, `mobilemail`, `pda` (cleanup is a separate task) |
+| GoDaddy | `_domainconnect` CNAME, NS, SOA |
+| Harmless | `ftp` CNAME `@` (will point at the VPS; optional delete later) |
+
+-----------------
+
+## Phase 0 — Prep (no visible change)
+
+- [ ] Screenshot the full GoDaddy DNS page (includes smtp2go records) and save to `~/projects/soho-website/` as the pre-cutover baseline
+- [ ] Check GoDaddy **domain forwarding** is off for `sohopittsburgh.com`
+- [ ] Check how the domain is connected in the GoDaddy builder (Airo / Websites + Marketing). Note the builder's default `*.godaddysites.com` URL. If the builder manages the DNS, disconnect the domain in the builder at cutover so it doesn't rewrite the A records
+- [x] Save the old URL list: `curl -s https://sohopittsburgh.com/sitemap.xml` → `old-site-urls.txt`
+  - 2026-12-08: `sitemap.xml` is only an index (`docs/plans/old-site-sitemap.xml`); its `sitemap.website.xml` lists
+    eight pages, saved in `docs/plans/old-site-urls.txt`.
+- [ ] Archive the old site (no export available from the builder): `wget --mirror --convert-links --page-requisites --adjust-extension https://sohopittsburgh.com` into the homelab, plus full-page screenshots of key pages
+- [ ] Do **not** cancel any GoDaddy subscription — M365 email is billed through GoDaddy
+- [ ] **24–48 h before cutover:** lower the TTL on the apex A records to GoDaddy's minimum (usually 600 s)
+
+## Phase 1 — Code on a feature branch (env-aware settings)
+
+Branch `cutover-phase-1`, merged into `main` by PR. Safe to deploy before the cutover: with `SITE_URL` unset or set
+to today's address, production behaves as now.
+
+- [x] `SITE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` come from settings/env, never hardcoded
+  - Built 2026-12-08: `SITE_URL` in `base.py` (dev default `http://localhost:8000`); `prod.py` requires it, https and
+    its host in `ALLOWED_HOSTS` (`config/settings/hosts.py`), else it won't start. `CSRF_TRUSTED_ORIGINS` defaults to
+    `https://` + each allowed host, overridable in `.env`.
+  - **Before deploying phase 1 code, add `SITE_URL=https://soho.tazcomputer.com` to the server's `.env`** (James).
+    Without it the deploy stops at `check --deploy` and the running site is left as it was.
+- [x] JSON-LD, canonical tag, sitemap, and OG tags build absolute URLs from `SITE_URL`
+  - [x] JSON-LD (2026-12-08): built in `apps/core/structured_data.py`, rendered by `{% restaurant_json_ld %}` in
+    `base.html` after `<meta charset>`. `url`, `menu` (`/menu/`, was the old site's `/food`) and `image` (Site settings
+    logo, else `static/img/logo.webp`; was a dead WordPress placeholder) come from `SITE_URL`; `sameAs` from Site
+    settings. Name, phone, address and geo stay fixed in `RESTAURANT_FACTS` (moving them to Site settings: ask James).
+  - [x] `apps.core.context_processors.site_address` gives templates `SITE_URL` and `STAGING` (`base.py`:
+    `STAGING = False`)
+  - [x] Canonical and share tags (2026-12-08), `templates/base.html`: `<link rel="canonical">` and `og:url` are
+    `SITE_URL` + the path (query strings dropped), in `{% block canonical %}`, which noindex pages empty (social
+    concepts A and C, the members confirm/unsubscribe pages, now `noindex`, and the 404/403 pages). `og:title`,
+    `og:description` (repeats the page's meta description; a test keeps them equal on every sitemap page),
+    `og:image` = the hero banner (James), `twitter:card` `summary_large_image`.
+  - [x] `/sitemap.xml` (`config/sitemap.py`, our own view so the host is `SITE_URL`): the public pages plus each
+    currently active menu's page; no `lastmod`. Left out: social concepts, members token pages, staff, the item API,
+    `/healthz/` and `/contact/` (a redirect to `/about/#contact`). Tests in `apps/staff/tests/test_public_seo.py`
+    (top layer: they reach several apps).
+- [x] Umami script only renders when `UMAMI_WEBSITE_ID` is set (unset on staging)
+  - Built 2026-12-08: `UMAMI_WEBSITE_ID` / `UMAMI_SCRIPT_URL` in `base.py` from `.env`; the script renders only with an
+    ID and `STAGING` off, with `data-domains` = `SITE_URL`'s host, in `{% block analytics %}`, which the members
+    confirm/unsubscribe pages empty (AGENTS.md: no analytics on token pages; they had it before). Dev machines no
+    longer report.
+  - **Before deploying phase 1 code, add `UMAMI_WEBSITE_ID=f97138e1-30e9-4cea-a9f2-139dde925a53` to the server's
+    `.env`** (James), or production stops recording visits. At the cutover, optionally change the website's domain
+    in the Umami dashboard to `sohopittsburgh.com`.
+- [x] `robots.txt` view: normal on prod, `Disallow: /` when `STAGING=True`
+  - Built 2026-12-08 (`apps/core/views.py` `robots_txt`): production disallows `/staff/`, `/admin/` and `/menu/api/` and
+    names `SITE_URL/sitemap.xml`. The social concept and members token pages stay crawlable so crawlers can see their
+    `noindex`. Unreadable while the site is behind basic auth; it starts working at the cutover.
+- [x] Context processor exposes `STAGING`; `base.html` shows a fixed "STAGING — changes here are not live" banner
+  - Built 2026-12-08: `templates/partials/_staging_banner.html`, a bar fixed along the bottom (never over the nav;
+    clicks pass through), on the public site and the staff portal; `.staging-banner` in `static/src/input.css`.
+- [x] `config/settings/staging.py` inherits from `config/settings/prod.py`:
+  - Built 2026-12-08. Its `.env` (Phase 3) needs `SITE_URL=https://soho.tazcomputer.com`, `ALLOWED_HOSTS`, its own
+    `SECRET_KEY`, DB settings, staging's SMTP2GO user and `STAGING_EMAIL_REDIRECT_TO` (required, or it won't start).
+    Backend `apps.core.mail_backends.RedirectSMTPBackend`; noindex `apps.core.middleware.NoIndexMiddleware`; HSTS one
+    hour, no preload (W021 silenced); `alerts` cache in memory. CI runs `check --deploy` on it too.
+  - `STAGING = True`, `SITE_URL = "https://soho.tazcomputer.com"`, its own `SECRET_KEY`, DB, `MEDIA_ROOT`
+  - Separate smtp2go SMTP user (prod credentials never on staging)
+  - Redirect email backend: every recipient → James, subject prefixed `[STAGING]`
+  - `X-Robots-Tag: noindex, nofollow` on every response (also set in nginx in Phase 3), a shorter HSTS, and its own
+    in-memory `alerts` cache (from the old staging plan)
+- [x] 301 redirect map for old builder URLs → new Django URLs (from `old-site-urls.txt`)
+  - Built 2026-12-08: `config/old_site_redirects.py`, included last in `config/urls.py` so real pages win. All eight
+    old pages, with or without a trailing slash: `/home` → `/`, `/about-soho` → `/about/`, `/food` →
+    `/menu/?type=food`, `/drinks-1` → `/menu/?type=drinks`, `/dessert` → `/menu/sweet-street/` (the food menu when
+    Sweet Street isn't showing), `/gallery` → `/gallery/`, `/private-events` → `/` (the inquiry button is there),
+    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect.
+
+## Next task
+
+Phase 1 code is built on `cutover-phase-1` (2026-12-08). Next:
+1. James reviews and merges the PR.
+2. **Before** `scripts/release.sh`, James adds to the server's `/var/www/soho/.env`:
+   `SITE_URL=https://soho.tazcomputer.com` (required: the deploy stops at `check --deploy` without it) and
+   `UMAMI_WEBSITE_ID=f97138e1-30e9-4cea-a9f2-139dde925a53` (else visits stop being counted). Then release.
+3. Check after deploy: `/robots.txt` and `/sitemap.xml` (behind basic auth for now), a page's source for canonical,
+   OG and JSON-LD on `https://soho.tazcomputer.com`, and the Umami dashboard still counting.
+4. The rest of Phase 0 (screenshots, forwarding check, archive, TTL), then Phase 2.
+
+## Phase 2 — Prod takes `sohopittsburgh.com`
+
+- [ ] Deploy Phase 1 code to prod (`main`); at cutover change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
+- [ ] Nginx: add `sohopittsburgh.com` to the prod server block (keep `soho.tazcomputer.com` on it for now). Add a `www.sohopittsburgh.com` server block that does `return 301 https://sohopittsburgh.com$request_uri;`
+- [ ] `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` include both the new and old hostnames for the transition
+- [ ] **DNS:** delete both GoDaddy A records and add one A `@` → `209.46.125.163`
+- [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
+- [ ] Cert: `sudo certbot --nginx -d sohopittsburgh.com -d www.sohopittsburgh.com`
+- [ ] Verify (see checklist below)
+- [ ] Google Search Console: add the domain property and submit the sitemap
+- [ ] Google Business Profile, Yelp, OpenTable/Resy, and social bios: confirm the website URL
+
+## Phase 3 — Build staging and swap `soho.tazcomputer.com`
+
+- [ ] `sudo -u postgres createuser soho_staging` + `createdb -O soho_staging soho_staging`
+- [ ] Clone the repo to `/var/www/soho-staging` on the `dev` branch; create `.venv`; install requirements
+- [ ] `soho-staging.service` (own Gunicorn socket, `DJANGO_SETTINGS_MODULE=config.settings.staging`, runs as `www-data`)
+- [ ] `deploy.sh` takes the app directory, service, health-check address and host, and the branch as settings, so one
+  script deploys both (`scripts/deploy_staging.sh [branch]` is a short wrapper); production's defaults stay
+- [ ] `scripts/refresh-staging.sh`: lock → `pg_dump` prod → drop/restore `soho_staging` → rsync media → `migrate` → `collectstatic` → restart `soho-staging`; failures email ADMINS through production's `notify_admins`
+- [ ] Run the first refresh
+- [ ] Nginx: point the `soho.tazcomputer.com` server block at the staging socket; add `auth_basic` and `add_header X-Robots-Tag "noindex, nofollow" always;`
+- [ ] Remove `soho.tazcomputer.com` from prod's `ALLOWED_HOSTS`
+- [ ] Send the client the staging login and explain that staging is for review only and content edits happen on the live site
+
+---
+
+## Cutover-day checklist
+
+Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
+
+- [ ] `https://sohopittsburgh.com` loads the new site with a valid cert
+- [ ] `http://sohopittsburgh.com` → 301 → https apex
+- [ ] `https://www.sohopittsburgh.com` → 301 → apex
+- [ ] `dig +short sohopittsburgh.com @1.1.1.1` and `@8.8.8.8` show only the VPS IP
+- [ ] Admin login works over the new domain (CSRF OK)
+- [ ] Website form sends via smtp2go and arrives
+- [ ] Restaurant email still works: send a test **to** an `@sohopittsburgh.com` mailbox from an outside account
+- [ ] Old URLs from `old-site-urls.txt` redirect to sensible pages
+- [ ] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
+- [ ] Umami shows hits for the new domain
+- [ ] Raise the TTL back to 1 h once stable
+- [ ] - Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide on cancelling the builder plan — confirm M365 email isn't bundled with it
+
+## Rollback
+
+1. Set the apex A record back to WebsiteBuilder Site (or reconnect the domain in the builder).
+2. Reconnect the domain in the GoDaddy builder if it was disconnected
+3. Takes effect within the lowered TTL (~10 min)
+
+Email is unaffected either way (MX/TXT never change).
+
+---
+
+## Follow-ups (after cutover, separate change)
+
+- Add DMARC: start with `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:<address>` and tighten later
+- Review the apex SPF with Microsoft 365 in mind. smtp2go passes through its own return-path subdomain + DKIM, so it doesn't need to be in the apex SPF
+- Decide when the old GoDaddy builder plan can be cancelled (check it isn't bundled with M365)
+
+---
+
+## Decision log
+
+Newest first.
+
+| Date | Decision | Who | Status | Why |
+|---|---|---|---|---|
+| 2026-12-08 | Old-site redirects: `/private-events` → home page, `/jobs` → `/about/#contact`, `/dessert` → Sweet Street (food menu when off), the rest to their new pages | James | current | No private-events or jobs page on the new site; the inquiry button is on the home page; a redirect must never land on a 404 |
+| 2026-12-08 | Staging banner fixed along the bottom of the page, clicks pass through; shown in the staff portal too | James (approved step 6) | current | A top bar would cover the fixed nav; staff edit on staging during QA too |
+| 2026-12-08 | Staging refuses to start without `STAGING_EMAIL_REDIRECT_TO`; HSTS one hour, no preload | James (approved step 6) | current | Mail must never fall through to real recipients; a staging mistake shouldn't pin browsers to https for a year |
+| 2026-12-08 | Umami only with `UMAMI_WEBSITE_ID` set and not staging, `data-domains` = `SITE_URL`'s host, none on token pages | James (approved step 5) | current | Dev and staging never pollute production's numbers; AGENTS.md excludes token pages from analytics |
+| 2026-12-08 | robots.txt blocks only `/staff/`, `/admin/`, `/menu/api/`; noindex pages stay crawlable | James (approved step 4) | current | A crawler must fetch a page to see its `noindex`; a robots block can leave the bare address in results |
+| 2026-12-08 | Default share image is the hero banner (`static/img/hero_banner.webp`); a page can override `og_image` | James | current | A photo makes a better share card than the logo |
+| 2026-12-08 | Own `/sitemap.xml` view instead of `django.contrib.sitemaps`; no `lastmod` | James (approved step 3) | current | Django's takes the host from the request or the sites framework, not `SITE_URL`; pages don't track edit dates |
+| 2026-12-08 | JSON-LD links (url, menu, logo) come from `SITE_URL`; name, phone, address and geo stay fixed in code for now | James (approved step 2) | current | Fixes the dead logo and the old `/food` link without risking blank Site settings fields dropping the address |
+| 2026-12-08 | Production refuses to start without an https `SITE_URL` whose host is in `ALLOWED_HOSTS`; `CSRF_TRUSTED_ORIGINS` defaults from `ALLOWED_HOSTS` | James (approved step 1) | current | A wrong address would go into canonical and sitemap links; failing at `check --deploy` leaves the running site untouched |
+| 2026-12-08 | This is the one plan for the move and staging; `docs/plans/staging.md` is folded in and removed | James | current | One plan per feature; the two disagreed on which install moves |
+| 2026-12-08 | Phase 1 goes on a feature branch merged into `main` by PR; staging deploys any branch | James | current | `dev` was retired 2026-12-05 |
+| 2026-12-08 | ~~`dev` → staging, `main` → prod~~ | James | superseded | `dev` is retired; see the row above |
+| 2026-12-08 | Staging gets a plain copy of production (not disguised) and real mail redirected to James — both listed under Deviations in `AGENTS.project.md` | James | current | Client QA needs real content; the redirect backend means no customer or restaurant is ever emailed |
+| 2026-12-08 | The existing `/var/www/soho` install becomes prod; staging is a new clone | James | current | Client content lives in the current DB; it never moves |
+| 2026-12-08 | Staging on the same VPS | James | current | Simplest and cheapest; isolation via a separate dir, DB, service, and socket |
+| 2026-12-08 | Client edits content on prod only; staging is throwaway | James | current | Data flows down; avoids prod↔staging content merges |
+| 2026-12-08 | Apex `sohopittsburgh.com` is canonical; `www` CNAME → apex + Nginx 301 | James | current | Cleaner URL; `www` CNAME already exists |
+| 2026-12-08 | Cutover changes only the apex A records | James | current | MX (M365), M365 verification TXT, SPF, and smtp2go records must stay intact |
+| 2026-12-08 | Old site kept on its GoDaddy builder URL instead of `old.sohopittsburgh.com` | James | current | Hosted builder; no files to move. Serves as the reference and rollback target |
+| 2026-12-08 | smtp2go is outbound-only for the website; staging uses a separate smtp2go user + recipient-redirect backend | James | current | Restaurant mail stays on M365; staging must never email the restaurant or customers |
+| 2026-12-06 | ~~Today's install becomes staging and production is a fresh install~~ (old `staging.md`) | James | superseded | Client content lives in today's database; it never moves |

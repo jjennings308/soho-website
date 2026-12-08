@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.conf import settings
 
 from .models import SiteSettings
@@ -34,6 +36,19 @@ def site_settings(request):
         'restaurant_address': ', '.join(address_parts),
         'current_specials': Menu.get_current_specials(),
     }
+
+
+def site_address(request):
+    """`SITE_URL` (the public address, for absolute links), `STAGING` (true only on the staging site) and `umami`
+    (the analytics script's address, site ID and host, or None when analytics is off: no ID, or staging)."""
+    umami = None
+    if settings.UMAMI_WEBSITE_ID and not settings.STAGING:
+        umami = {
+            'script_url': settings.UMAMI_SCRIPT_URL,
+            'website_id': settings.UMAMI_WEBSITE_ID,
+            'domain': urlsplit(settings.SITE_URL).hostname,
+        }
+    return {'SITE_URL': settings.SITE_URL, 'STAGING': settings.STAGING, 'umami': umami}
 
 
 def site_version(request):
