@@ -2606,6 +2606,11 @@ and a category subtitle. Built one phase at a time; each phase updates this sect
   shows the labels, with Contains Shellfish in its allergen section. The old one-value **Dietary type** dropdown
   (`dietary_type`) was copied onto the ticks on production (`copy_dietary_type_to_ticks --apply`, James 2026-12-07)
   and then removed with its column (migration `menu.0028`), its CSV column and the copy command.
+- **Raw or undercooked items** (James 2026-12-07): `MenuItem.is_raw` ("Raw or undercooked (*)" on the staff item
+  page). Menu cards show `*` after the name (`.raw-mark`), the pop-up title too, and the pop-up ends with the raw food
+  disclaimer: the active block of content slot `menu_footer`, the same text categories show with `show_disclaimer`.
+  Superusers edit that text as plain text on the staff Settings page (`apps/content/services.py`: `slot_text` /
+  `set_slot_text`, one `<p>` per line). CSV: `is_raw` (items), `raw` (whole menu).
 - **Add-on descriptions, blank prices and the pop-up heading** (James 2026-12-07): `MenuItemAddon.price` may be blank
   (no price shown); the item pop-up shows each add-on's description under its name (`item_to_json` sends it); the
   card line stays names and prices only. `MenuItem.addons_heading` names the pop-up's add-on list ("This week's

@@ -49,6 +49,7 @@ COLUMN_MAP = {
     'gluten_free': ('items', 'is_gluten_free'),
     'dairy_free': ('items', 'is_dairy_free'),
     'nut_free': ('items', 'is_nut_free'),
+    'raw': ('items', 'is_raw'),
     'shown': ('placements', 'is_active'),
 }
 COLUMNS = [
@@ -74,6 +75,7 @@ COLUMNS = [
     'gluten_free',
     'dairy_free',
     'nut_free',
+    'raw',
     'shown',
 ]
 STAGES = ['categories', 'items', 'menus', 'menu_categories', 'placements']

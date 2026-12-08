@@ -2401,6 +2401,17 @@
 }
 .diet-legend .diet-code { margin-left: 0; cursor: default; }
 .menu-modal-allergen-flag { font-weight: 600; }
+/* Raw or undercooked items (MenuItem.is_raw), 2026-12-07: the * after the name on cards, and the consumer advisory
+   at the bottom of the pop-up. */
+.raw-mark { margin-left: 0.05rem; }
+.menu-modal-raw-disclaimer {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-dark-gray);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.45;
+}
 
 /* ── Responsive: stack on mobile ── */
 @media (max-width: 640px) {

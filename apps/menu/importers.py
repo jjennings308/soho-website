@@ -433,6 +433,7 @@ KINDS = {
                 C('is_dairy_free'),
                 C('is_nut_free'),
                 C('contains_shellfish'),
+                C('is_raw'),
                 C('allergen_info'),
                 C('spice_level'),
                 C('calories'),

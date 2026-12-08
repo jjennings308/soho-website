@@ -117,6 +117,7 @@ def _assignment_to_json_data(assignment):
         # Dietary & allergens
         'dietary_labels': item.dietary_labels,
         'contains_shellfish': item.contains_shellfish,
+        'is_raw': item.is_raw,
         'allergen_info': item.allergen_info or '',
         # Feature flags
         'is_featured': item.is_featured,

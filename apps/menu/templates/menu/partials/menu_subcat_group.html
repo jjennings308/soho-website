@@ -33,7 +33,7 @@
       aria-label="View details for {{ assignment.menu_item.name }}"
     >
       <span class="menu-subcat-item-name">
-        {{ assignment.menu_item.name }}
+        {{ assignment.menu_item.name }}{% if assignment.menu_item.is_raw %}<span class="raw-mark" title="Raw or undercooked — see the advisory">*</span>{% endif %}
         {% include "menu/partials/_item_badges.html" with item=assignment.menu_item %}
           {% include "menu/partials/_dietary_codes.html" with item=assignment.menu_item %}
         {% if assignment.note %}

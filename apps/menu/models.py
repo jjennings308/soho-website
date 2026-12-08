@@ -282,6 +282,11 @@ class MenuItem(TimeStampedModel, RecurrenceMixin):
     is_dairy_free = models.BooleanField(default=False)
     is_nut_free = models.BooleanField(default=False)
     contains_shellfish = models.BooleanField(default=False)
+    # Served raw or undercooked (James 2026-12-07): * after the name on menu cards; the pop-up ends with the
+    # consumer advisory (content slot menu_footer, edited on the staff Settings page).
+    is_raw = models.BooleanField(
+        default=False, help_text='Raw or undercooked. Adds * to the name and the raw food disclaimer to the pop-up.'
+    )
     allergen_info = models.TextField(blank=True, help_text='Additional allergen warnings.')
 
     # ── Details ───────────────────────────────────────────────────────────────
