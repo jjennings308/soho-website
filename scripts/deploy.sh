@@ -26,6 +26,8 @@
 #     SOHO_ANY_BRANCH    1 = staging mode: switch the checkout to SOHO_BRANCH
 #                        even when that isn't a fast-forward (a different or
 #                        rebased branch). Refused for /var/www/soho.
+#     SOHO_SETTINGS      The Django settings for manage.py commands (default
+#                        config.settings.prod; staging's is config.settings.staging).
 #     SOHO_HEALTH_URL    Gunicorn's address for the direct check (default
 #                        http://127.0.0.1:8000; staging's is :8001).
 #     SOHO_HEALTH_HOST   The site's host name: the Host header for the direct
@@ -49,6 +51,7 @@ APP_DIR="${SOHO_APP_DIR:-$PROD_APP_DIR}"
 APP_DIR="${APP_DIR%/}"
 APP_USER=www-data
 SERVICE="${SOHO_SERVICE:-soho.service}"
+SETTINGS="${SOHO_SETTINGS:-config.settings.prod}"
 BRANCH="${SOHO_BRANCH:-main}"
 ANY_BRANCH="${SOHO_ANY_BRANCH:-0}"
 PYTHON="$APP_DIR/.venv/bin/python"
@@ -68,7 +71,7 @@ PREV_COMMIT=""
 NEW_COMMIT=""
 
 as_app() { sudo -u "$APP_USER" "$@"; }
-manage() { as_app "$PYTHON" manage.py "$@"; }
+manage() { as_app env DJANGO_SETTINGS_MODULE="$SETTINGS" "$PYTHON" manage.py "$@"; }  # named, never assumed
 step()   { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die()    { printf '\n\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 warn()   { printf '\033[33m! %s\033[0m\n' "$*" >&2; }

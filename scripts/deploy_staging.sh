@@ -30,6 +30,7 @@ done
 
 SOHO_APP_DIR=/var/www/soho-staging \
 SOHO_SERVICE=soho-staging.service \
+SOHO_SETTINGS=config.settings.staging \
 SOHO_HEALTH_URL=http://127.0.0.1:8001 \
 SOHO_ANY_BRANCH=1 \
 SOHO_BRANCH="$branch" \
