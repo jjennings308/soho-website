@@ -303,8 +303,8 @@ Not part of this plan; each is its own change if James wants it.
 
 - Optional (James 2026-12-09): submit `sitemap.xml` in Search Console, check the Google Business Profile menu link,
   raise the apex TTL back to 1 h
-- Tighten production's `.env` permissions (now `664`); the nightly backup reads it as `james`, so not plain `600`
-  (also a Known gap in `AGENTS.project.md`)
+- ~~Tighten production's `.env` permissions~~ (done 2026-12-09: `640` `www-data:www-data`; `james`, in the
+  `www-data` group, can still read it for the nightly backup; `backup_prod.sh --check` passes)
 - Add DMARC: start with `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:<address>` and tighten later
 - Review the apex SPF with Microsoft 365 in mind. smtp2go passes through its own return-path subdomain + DKIM, so it doesn't need to be in the apex SPF
 - Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide when the
