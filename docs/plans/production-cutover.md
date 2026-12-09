@@ -126,8 +126,8 @@ Phase 1 is deployed (`c5a4d90`, 2026-12-08) and the Phase 2 rehearsal is done (P
 `cutover-plan-update`:
 1. ~~Plan fixes~~ (done 2026-12-08).
 2. ~~Version-controlled copies of the server's nginx files~~ (done 2026-12-08: `deploy/nginx/`, `deploy/README.md`).
-3. `scripts/deploy.sh`: production's health-check host becomes `sohopittsburgh.com` at cutover, and the basic-auth
-   login stops being needed; proposal first.
+3. ~~`scripts/deploy.sh` health-check host~~ (done 2026-12-08: follows `SITE_URL` in `.env`; the basic-auth login is
+   optional and sent only to its own host).
 4. `/dessert` becomes a 302 (its target changes with Sweet Street); the other old-site redirects stay 301.
 
 Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
@@ -145,7 +145,8 @@ Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
 - [ ] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
 - [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
 - [ ] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
-  (`soho.service`). Before then, canonical, sitemap and share links must keep the address that works.
+  (`soho.service`). Before then, canonical, sitemap and share links must keep the address that works. `deploy.sh`'s
+  health check follows `SITE_URL`'s host, so the next release checks `sohopittsburgh.com` with nothing else to change.
 - [ ] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
   **must** be replaced before it expires, 90 days from 2026-12-08):
   `sudo certbot certonly --webroot -w /var/www/soho -d sohopittsburgh.com -d www.sohopittsburgh.com --force-renewal`,
@@ -221,6 +222,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | `deploy.sh` health-checks `SITE_URL`'s host from `.env` (`SOHO_HEALTH_HOST` still overrides); the nginx check always runs, with the basic-auth login only when the netrc exists | James | current | One `.env` change at cutover moves the check too, with no release timed to cutover day; a missing login now fails loudly (401) instead of skipping |
 | 2026-12-08 | Cert for the new domain pre-issued by manual DNS-01, then reissued by webroot after cutover | James | current | The site has a valid cert the moment the A record changes; a manual DNS-01 cert can't renew itself, webroot can |
 | 2026-12-08 | `sohopittsburgh.com` gets its own nginx file instead of joining the existing server block | James | current | Production's domain is rehearsed and switched without touching the `soho.tazcomputer.com` block that becomes staging |
 | 2026-12-08 | Old-site redirects: `/private-events` → home page, `/jobs` → `/about/#contact`, `/dessert` → Sweet Street (food menu when off), the rest to their new pages | James | current | No private-events or jobs page on the new site; the inquiry button is on the home page; a redirect must never land on a 404 |

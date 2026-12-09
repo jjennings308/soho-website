@@ -21,14 +21,18 @@
 #     SOHO_HEALTH_URL    Gunicorn's address for the direct check (default
 #                        http://127.0.0.1:8000).
 #     SOHO_HEALTH_HOST   The site's host name: the Host header for the direct
-#                        check and the name nginx is asked for (default
-#                        soho.tazcomputer.com; must be in ALLOWED_HOSTS).
-#     SOHO_HEALTH_NETRC  The nginx basic-auth login for the check through nginx
-#                        (default /etc/soho/healthcheck.netrc, readable by root
-#                        only), one line:
+#                        check and the name nginx is asked for (default: the
+#                        host of SITE_URL in the app's .env, so the cutover's
+#                        .env change moves the check too; soho.tazcomputer.com
+#                        when .env has no SITE_URL; must be in ALLOWED_HOSTS).
+#     SOHO_HEALTH_NETRC  The nginx basic-auth login, needed only while the site
+#                        is behind basic auth (default
+#                        /etc/soho/healthcheck.netrc, readable by root only),
+#                        one line per host:
 #                            machine soho.tazcomputer.com login USER password PASS
-#                        Without it the check through nginx is skipped, with a
-#                        warning.
+#                        curl sends a login only to its own host. Without the
+#                        file the check through nginx still runs; a 401 there
+#                        means the site needs this login.
 
 set -Eeuo pipefail  # -E: the ERR trap also fires inside helper functions
 
@@ -41,7 +45,7 @@ PIP="$APP_DIR/.venv/bin/pip"
 REQUIREMENTS=requirements/production.txt
 HEALTH_URL="${SOHO_HEALTH_URL:-http://127.0.0.1:8000}"
 HEALTH_URL="${HEALTH_URL%/}"
-HEALTH_HOST="${SOHO_HEALTH_HOST:-soho.tazcomputer.com}"
+HEALTH_HOST=""  # set in main() from SOHO_HEALTH_HOST or SITE_URL (see health_host)
 HEALTH_NETRC="${SOHO_HEALTH_NETRC:-/etc/soho/healthcheck.netrc}"
 DB_BACKUP_DIR="$APP_DIR/backups/pre-migrate"
 DB_BACKUPS_KEPT=10
@@ -57,6 +61,27 @@ manage() { as_app "$PYTHON" manage.py "$@"; }
 step()   { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die()    { printf '\n\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 warn()   { printf '\033[33m! %s\033[0m\n' "$*" >&2; }
+
+# app_env NAME DEFAULT: NAME's value from the app's .env (read as the app user; surrounding quotes dropped), else
+# DEFAULT. backup_db keeps its own copy because it runs in a separate shell as the app user.
+app_env() {
+    local v
+    v=$(as_app grep -m1 "^$1=" "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- \
+        | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/' || true)
+    echo "${v:-$2}"
+}
+
+# health_host: the host the health check asks for. SOHO_HEALTH_HOST wins; else SITE_URL's host from .env (scheme,
+# path and port dropped), so changing SITE_URL at the cutover moves the check with it (2026-12-08).
+health_host() {
+    if [[ -n ${SOHO_HEALTH_HOST:-} ]]; then echo "$SOHO_HEALTH_HOST"; return; fi
+    local host
+    host=$(app_env SITE_URL '')
+    host=${host#*://}
+    host=${host%%/*}
+    host=${host%%:*}
+    echo "${host:-soho.tazcomputer.com}"
+}
 
 # Dump the database before migrating (AGENTS.md: the deploy takes a pg_dump before migrate). Runs as the app user,
 # reading the connection from .env there, so the password is never on a command line or in this script's output.
@@ -229,28 +254,30 @@ $dirty"
     systemctl is-active --quiet "$SERVICE" \
         || { sudo systemctl status "$SERVICE" --no-pager -n 20 || true; false; }
 
-    step "Health check: Gunicorn directly ($HEALTH_URL)"
+    HEALTH_HOST=$(health_host)
+    step "Health check: Gunicorn directly ($HEALTH_URL, as $HEALTH_HOST)"
     # X-Forwarded-Proto mimics nginx so Django treats the request as https.
     local direct=(-H "Host: $HEALTH_HOST" -H "X-Forwarded-Proto: https")
     check "home page" "$HEALTH_URL/" "${direct[@]}"
     check "/healthz/" "$HEALTH_URL/healthz/" "${direct[@]}"
 
     step "Health check: through nginx (https://$HEALTH_HOST)"
+    # Ask this server's nginx for the site by name. The basic-auth login (read by root, never printed) is passed only
+    # when the file exists, and curl sends it only to the host it names.
+    local site="https://$HEALTH_HOST" home stylesheet
+    local via_nginx=(--resolve "$HEALTH_HOST:443:127.0.0.1")
     if sudo test -r "$HEALTH_NETRC"; then
-        # Ask this server's nginx for the site by name, with the basic-auth login (read by root, never printed).
-        local site="https://$HEALTH_HOST" home stylesheet
-        nginx_check() { sudo bash -c "$(declare -f check); check \"\$@\"" _ "$@" \
-                            --resolve "$HEALTH_HOST:443:127.0.0.1" --netrc-file "$HEALTH_NETRC"; }
-        home=$(sudo curl -s --max-time 10 --resolve "$HEALTH_HOST:443:127.0.0.1" --netrc-file "$HEALTH_NETRC" \
-            "$site/" || true)
-        stylesheet=$(grep -oE '/static/dist/output\.[0-9a-f]{12}\.css' <<<"$home" | head -1 || true)
-        nginx_check "home page" "$site/"
-        [[ -n $stylesheet ]] || { echo "  stylesheet   not linked from the home page" >&2; false; }
-        nginx_check "stylesheet" "$site$stylesheet"
-        nginx_check "/healthz/" "$site/healthz/"
+        via_nginx+=(--netrc-file "$HEALTH_NETRC")
     else
-        warn "Skipped: no $HEALTH_NETRC (see the top of this script). The direct check above passed."
+        echo "  (no $HEALTH_NETRC: a 401 below means this site is behind basic auth and needs that login)"
     fi
+    nginx_check() { sudo bash -c "$(declare -f check); check \"\$@\"" _ "$@" "${via_nginx[@]}"; }
+    home=$(sudo curl -s --max-time 10 "${via_nginx[@]}" "$site/" || true)
+    stylesheet=$(grep -oE '/static/dist/output\.[0-9a-f]{12}\.css' <<<"$home" | head -1 || true)
+    nginx_check "home page" "$site/"
+    [[ -n $stylesheet ]] || { echo "  stylesheet   not linked from the home page" >&2; false; }
+    nginx_check "stylesheet" "$site$stylesheet"
+    nginx_check "/healthz/" "$site/healthz/"
 
     trap - ERR
     log_result OK
