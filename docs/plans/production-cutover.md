@@ -118,7 +118,8 @@ to today's address, production behaves as now.
     old pages, with or without a trailing slash: `/home` → `/`, `/about-soho` → `/about/`, `/food` →
     `/menu/?type=food`, `/drinks-1` → `/menu/?type=drinks`, `/dessert` → `/menu/sweet-street/` (the food menu when
     Sweet Street isn't showing), `/gallery` → `/gallery/`, `/private-events` → `/` (the inquiry button is there),
-    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect.
+    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect. `/dessert` is a
+    302 (`TEMPORARY_REDIRECTS`, 2026-12-08): its target changes with Sweet Street; the rest are 301s.
 
 ## Next task
 
@@ -128,7 +129,7 @@ Phase 1 is deployed (`c5a4d90`, 2026-12-08) and the Phase 2 rehearsal is done (P
 2. ~~Version-controlled copies of the server's nginx files~~ (done 2026-12-08: `deploy/nginx/`, `deploy/README.md`).
 3. ~~`scripts/deploy.sh` health-check host~~ (done 2026-12-08: follows `SITE_URL` in `.env`; the basic-auth login is
    optional and sent only to its own host).
-4. `/dessert` becomes a 302 (its target changes with Sweet Street); the other old-site redirects stay 301.
+4. ~~`/dessert` becomes a 302~~ (done 2026-12-08).
 
 Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
 
@@ -222,6 +223,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | `/dessert` redirects with a 302; the other old-site redirects stay 301 | James | current | Its target is Sweet Street only while that menu shows, else the food menu; a 301 is cached by browsers and search engines |
 | 2026-12-08 | `deploy.sh` health-checks `SITE_URL`'s host from `.env` (`SOHO_HEALTH_HOST` still overrides); the nginx check always runs, with the basic-auth login only when the netrc exists | James | current | One `.env` change at cutover moves the check too, with no release timed to cutover day; a missing login now fails loudly (401) instead of skipping |
 | 2026-12-08 | Cert for the new domain pre-issued by manual DNS-01, then reissued by webroot after cutover | James | current | The site has a valid cert the moment the A record changes; a manual DNS-01 cert can't renew itself, webroot can |
 | 2026-12-08 | `sohopittsburgh.com` gets its own nginx file instead of joining the existing server block | James | current | Production's domain is rehearsed and switched without touching the `soho.tazcomputer.com` block that becomes staging |
