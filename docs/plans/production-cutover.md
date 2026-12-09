@@ -1,6 +1,6 @@
 # Production cutover + staging environment
 
-Status: in progress (phase 1)
+Status: in progress (phase 2)
 
 **Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
 
@@ -48,9 +48,12 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 
 ## Phase 0 — Prep (no visible change)
 
-- [ ] Screenshot the full GoDaddy DNS page (includes smtp2go records) and save to `~/projects/soho-website/` as the pre-cutover baseline
-- [ ] Check GoDaddy **domain forwarding** is off for `sohopittsburgh.com`
-- [ ] Check how the domain is connected in the GoDaddy builder (Airo / Websites + Marketing). Note the builder's default `*.godaddysites.com` URL. If the builder manages the DNS, disconnect the domain in the builder at cutover so it doesn't rewrite the A records
+- [x] Save the pre-cutover DNS baseline
+  - 2026-12-08: zone export committed as `docs/plans/sohopittsburgh.com-zone-2026-12-08.txt` (includes the smtp2go
+    records)
+- [x] Check GoDaddy **domain forwarding** is off for `sohopittsburgh.com` (off, 2026-12-08)
+- [x] Check how the domain is connected in the GoDaddy builder (Airo / Websites + Marketing). Note the builder's default `*.godaddysites.com` URL. If the builder manages the DNS, disconnect the domain in the builder at cutover so it doesn't rewrite the A records
+  - 2026-12-08: checked; the builder can unpublish and republish the site, so it stays available as the rollback
 - [x] Save the old URL list: `curl -s https://sohopittsburgh.com/sitemap.xml` → `old-site-urls.txt`
   - 2026-12-08: `sitemap.xml` is only an index (`docs/plans/old-site-sitemap.xml`); its `sitemap.website.xml` lists
     eight pages, saved in `docs/plans/old-site-urls.txt`.
@@ -115,35 +118,59 @@ to today's address, production behaves as now.
     old pages, with or without a trailing slash: `/home` → `/`, `/about-soho` → `/about/`, `/food` →
     `/menu/?type=food`, `/drinks-1` → `/menu/?type=drinks`, `/dessert` → `/menu/sweet-street/` (the food menu when
     Sweet Street isn't showing), `/gallery` → `/gallery/`, `/private-events` → `/` (the inquiry button is there),
-    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect.
+    `/jobs` → `/about/#contact`. A test fails if `old-site-urls.txt` gains a page with no redirect. `/dessert` is a
+    302 (`TEMPORARY_REDIRECTS`, 2026-12-08): its target changes with Sweet Street; the rest are 301s.
 
 ## Next task
 
-Phase 1 code is built on `cutover-phase-1` (2026-12-08). Next:
-1. James reviews and merges the PR.
-2. **Before** `scripts/release.sh`, James adds to the server's `/var/www/soho/.env`:
-   `SITE_URL=https://soho.tazcomputer.com` (required: the deploy stops at `check --deploy` without it) and
-   `UMAMI_WEBSITE_ID=f97138e1-30e9-4cea-a9f2-139dde925a53` (else visits stop being counted). Then release.
-3. Check after deploy: `/robots.txt` and `/sitemap.xml` (behind basic auth for now), a page's source for canonical,
-   OG and JSON-LD on `https://soho.tazcomputer.com`, and the Umami dashboard still counting.
-4. The rest of Phase 0 (screenshots, forwarding check, archive, TTL), then Phase 2.
+Phase 1 is deployed (`c5a4d90`, 2026-12-08) and the Phase 2 rehearsal is done (Phase 2a). On branch
+`cutover-plan-update`:
+1. ~~Plan fixes~~ (done 2026-12-08).
+2. ~~Version-controlled copies of the server's nginx files~~ (done 2026-12-08: `deploy/nginx/`, `deploy/README.md`).
+3. ~~`scripts/deploy.sh` health-check host~~ (done 2026-12-08: follows `SITE_URL` in `.env`; the basic-auth login is
+   optional and sent only to its own host).
+4. ~~`/dessert` becomes a 302~~ (done 2026-12-08).
+
+Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
-- [ ] Deploy Phase 1 code to prod (`main`); at cutover change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
-- [ ] Nginx: add `sohopittsburgh.com` to the prod server block (keep `soho.tazcomputer.com` on it for now). Add a `www.sohopittsburgh.com` server block that does `return 301 https://sohopittsburgh.com$request_uri;`
-- [ ] `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` include both the new and old hostnames for the transition
-- [ ] **DNS:** delete both GoDaddy A records and add one A `@` → `209.46.125.163`
+- [x] Deploy Phase 1 code to prod (`main`): `c5a4d90`, 2026-12-08
+- [x] `ALLOWED_HOSTS` gets `sohopittsburgh.com` and `www.sohopittsburgh.com` early, next to `soho.tazcomputer.com`
+  (done in the rehearsal, Phase 2a). `CSRF_TRUSTED_ORIGINS` follows automatically: it defaults to `https://` + each
+  allowed host.
+- [x] Nginx: a separate file `/etc/nginx/sites-available/sohopittsburgh.com` (Phase 2a), so the
+  `soho.tazcomputer.com` block that becomes staging is never touched
+- [ ] At cutover: remove the two `auth_basic` lines from the `sohopittsburgh.com` nginx file; `sudo nginx -t` and
+  reload
+- [ ] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
 - [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
-- [ ] Cert: `sudo certbot --nginx -d sohopittsburgh.com -d www.sohopittsburgh.com`
+- [ ] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
+  (`soho.service`). Before then, canonical, sitemap and share links must keep the address that works. `deploy.sh`'s
+  health check follows `SITE_URL`'s host, so the next release checks `sohopittsburgh.com` with nothing else to change.
+- [ ] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
+  **must** be replaced before it expires, 90 days from 2026-12-08):
+  `sudo certbot certonly --webroot -w /var/www/soho -d sohopittsburgh.com -d www.sohopittsburgh.com --force-renewal`,
+  then `sudo certbot renew --dry-run`
 - [ ] Verify (see checklist below)
 - [ ] Google Search Console: add the domain property and submit the sitemap
 - [ ] Google Business Profile, Yelp, OpenTable/Resy, and social bios: confirm the website URL
 
+## Phase 2a — rehearsal (done 2026-12-08)
+
+- [x] Cert for `sohopittsburgh.com` and `www.sohopittsburgh.com` issued by manual DNS-01 (`_acme-challenge` TXT
+  records), before DNS moved
+- [x] Separate nginx file `/etc/nginx/sites-available/sohopittsburgh.com`: serves the apex, `www` → apex 301, port 80
+  → https; behind basic auth until the cutover. Copy in `deploy/nginx/sohopittsburgh.com`; port 80 serves
+  `/.well-known/acme-challenge/` from `/var/www/soho`, so the webroot reissue in Phase 2 works
+- [x] `ALLOWED_HOSTS` updated on the server
+- [x] Laptop hosts-file test passed (`sohopittsburgh.com` pointed at the VPS locally)
+- [ ] **Reminder:** remove the laptop's hosts entry and the `_acme-challenge` TXT records in GoDaddy
+
 ## Phase 3 — Build staging and swap `soho.tazcomputer.com`
 
 - [ ] `sudo -u postgres createuser soho_staging` + `createdb -O soho_staging soho_staging`
-- [ ] Clone the repo to `/var/www/soho-staging` on the `dev` branch; create `.venv`; install requirements
+- [ ] Clone the repo to `/var/www/soho-staging` on `main` (the `dev` branch is retired); create `.venv`; install requirements
 - [ ] `soho-staging.service` (own Gunicorn socket, `DJANGO_SETTINGS_MODULE=config.settings.staging`, runs as `www-data`)
 - [ ] `deploy.sh` takes the app directory, service, health-check address and host, and the branch as settings, so one
   script deploys both (`scripts/deploy_staging.sh [branch]` is a short wrapper); production's defaults stay
@@ -170,13 +197,12 @@ Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
 - [ ] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
 - [ ] Umami shows hits for the new domain
 - [ ] Raise the TTL back to 1 h once stable
-- [ ] - Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide on cancelling the builder plan — confirm M365 email isn't bundled with it
 
 ## Rollback
 
-1. Set the apex A record back to WebsiteBuilder Site (or reconnect the domain in the builder).
-2. Reconnect the domain in the GoDaddy builder if it was disconnected
-3. Takes effect within the lowered TTL (~10 min)
+1. Set the apex A record back to `WebsiteBuilder Site`, or reconnect the domain in the GoDaddy builder if it was
+   disconnected.
+2. Takes effect within the lowered TTL (~10 min).
 
 Email is unaffected either way (MX/TXT never change).
 
@@ -186,7 +212,8 @@ Email is unaffected either way (MX/TXT never change).
 
 - Add DMARC: start with `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:<address>` and tighten later
 - Review the apex SPF with Microsoft 365 in mind. smtp2go passes through its own return-path subdomain + DKIM, so it doesn't need to be in the apex SPF
-- Decide when the old GoDaddy builder plan can be cancelled (check it isn't bundled with M365)
+- Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide when the
+  builder plan can be cancelled (check it isn't bundled with M365)
 
 ---
 
@@ -196,6 +223,10 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-08 | `/dessert` redirects with a 302; the other old-site redirects stay 301 | James | current | Its target is Sweet Street only while that menu shows, else the food menu; a 301 is cached by browsers and search engines |
+| 2026-12-08 | `deploy.sh` health-checks `SITE_URL`'s host from `.env` (`SOHO_HEALTH_HOST` still overrides); the nginx check always runs, with the basic-auth login only when the netrc exists | James | current | One `.env` change at cutover moves the check too, with no release timed to cutover day; a missing login now fails loudly (401) instead of skipping |
+| 2026-12-08 | Cert for the new domain pre-issued by manual DNS-01, then reissued by webroot after cutover | James | current | The site has a valid cert the moment the A record changes; a manual DNS-01 cert can't renew itself, webroot can |
+| 2026-12-08 | `sohopittsburgh.com` gets its own nginx file instead of joining the existing server block | James | current | Production's domain is rehearsed and switched without touching the `soho.tazcomputer.com` block that becomes staging |
 | 2026-12-08 | Old-site redirects: `/private-events` → home page, `/jobs` → `/about/#contact`, `/dessert` → Sweet Street (food menu when off), the rest to their new pages | James | current | No private-events or jobs page on the new site; the inquiry button is on the home page; a redirect must never land on a 404 |
 | 2026-12-08 | Staging banner fixed along the bottom of the page, clicks pass through; shown in the staff portal too | James (approved step 6) | current | A top bar would cover the fixed nav; staff edit on staging during QA too |
 | 2026-12-08 | Staging refuses to start without `STAGING_EMAIL_REDIRECT_TO`; HSTS one hour, no preload | James (approved step 6) | current | Mail must never fall through to real recipients; a staging mistake shouldn't pin browsers to https for a year |

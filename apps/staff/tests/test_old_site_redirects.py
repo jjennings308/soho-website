@@ -1,4 +1,4 @@
-"""301s from the old GoDaddy site's addresses (production cutover plan, phase 1, step 7).
+"""Redirects from the old GoDaddy site's addresses (production cutover plan, phase 1, step 7): 301s, except /dessert.
 
 Here in staff, the top layer, because the targets are pages of core, menu and media."""
 
@@ -19,26 +19,30 @@ EXPECTED = {
     '/private-events': '/',
     '/jobs': '/about/#contact',
 }
+# /dessert's target changes with Sweet Street, so it must not be cached as permanent (James 2026-12-08).
+TEMPORARY = {'/dessert'}
 
 
 class OldSiteRedirectTests(TestCase):
     def setUp(self):
         self.sweet_street = Menu.objects.create(title='Sweet Street', slug='sweet-street', menu_type='promo')
 
-    def test_every_old_address_moves_permanently_to_a_page_that_loads(self):
+    def test_every_old_address_redirects_to_a_page_that_loads(self):
         for old, new in EXPECTED.items():
             # /gallery/ (with the slash) is the new gallery page itself; every other old path redirects either way.
             for path in (old,) if old == '/gallery' else (old, old + '/'):
                 with self.subTest(path=path):
                     response = self.client.get(path)
-                    self.assertEqual(response.status_code, 301)
+                    self.assertEqual(response.status_code, 302 if old in TEMPORARY else 301)
                     self.assertEqual(response['Location'], new)
                     self.assertEqual(self.client.get(new.split('#')[0]).status_code, 200)
 
     def test_dessert_falls_back_to_the_food_menu_when_sweet_street_is_off(self):
         self.sweet_street.is_active = False
         self.sweet_street.save()
-        self.assertEqual(self.client.get('/dessert')['Location'], '/menu/?type=food')
+        response = self.client.get('/dessert')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], '/menu/?type=food')
 
     def test_every_page_of_the_old_sitemap_is_covered(self):
         listed = Path(settings.BASE_DIR, 'docs/plans/old-site-urls.txt').read_text().splitlines()

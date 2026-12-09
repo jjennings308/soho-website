@@ -1,10 +1,11 @@
 """
-301 redirects from the old GoDaddy site's addresses (its sitemap.website.xml, saved in docs/plans/old-site-urls.txt)
+Redirects from the old GoDaddy site's addresses (its sitemap.website.xml, saved in docs/plans/old-site-urls.txt)
 to the new pages, so bookmarks and search results keep working after the cutover (production cutover plan, phase 1,
-step 7; targets chosen by James 2026-12-08). In config because the targets span apps.
+step 7; targets chosen by James 2026-12-08). All are 301s except those in TEMPORARY_REDIRECTS. In config because the
+targets span apps.
 """
 
-from django.http import HttpResponsePermanentRedirect
+from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.urls import re_path, reverse
 
 from apps.menu.models import Menu
@@ -31,8 +32,14 @@ OLD_SITE_REDIRECTS = {
 }
 
 
+# 302, not 301: the target changes with Sweet Street, and browsers and search engines remember a 301's answer
+# (James 2026-12-08).
+TEMPORARY_REDIRECTS = {'dessert'}
+
+
 def old_site_redirect(request, old_path):
-    return HttpResponsePermanentRedirect(OLD_SITE_REDIRECTS[old_path]())
+    response_class = HttpResponseRedirect if old_path in TEMPORARY_REDIRECTS else HttpResponsePermanentRedirect
+    return response_class(OLD_SITE_REDIRECTS[old_path]())
 
 
 # Added after every real route, so a new page always wins (e.g. /gallery/ is the gallery; /gallery redirects).

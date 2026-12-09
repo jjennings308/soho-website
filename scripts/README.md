@@ -20,8 +20,15 @@ The health check asks Gunicorn directly (home page, `/healthz/`) and then nginx 
 page links, `/healthz/`), and exits 1 if any of them doesn't answer 2xx/3xx. On a failure after the code moved it
 prints the exact rollback commands, and the pre-migration dump if it took one.
 
-**Set up once on the VPS (James, needs sudo):** the check through nginx needs the site's basic-auth login, in a file
-only root can read. Without it that half of the check is skipped with a warning.
+The host it checks is `SITE_URL`'s host from the app's `.env` (`soho.tazcomputer.com` if `.env` has none;
+`SOHO_HEALTH_HOST` overrides it when running `deploy.sh` by hand). Changing `SITE_URL` at the cutover moves the check
+to `sohopittsburgh.com` with nothing else to change. The check asks this server's nginx directly (`--resolve`), so it
+doesn't depend on DNS.
+
+**Set up once on the VPS (James, needs sudo):** while a site is behind basic auth, the check through nginx needs its
+login, in a file only root can read. curl sends a login only to the host it names, so the file can stay after the
+cutover (keep it: staging stays behind basic auth). Without it the check still runs, and a 401 means the login is
+missing.
 
 ```bash
 sudo install -d -m 700 /etc/soho

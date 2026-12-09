@@ -13,7 +13,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Server:** VPS `209.46.125.163` (Ionos). App root `/var/www/soho/`, runs as `www-data`, service `soho.service`.
   The whole site is behind nginx basic auth (still a preview, 2026-12-06). `deploy.sh` checks Gunicorn on
   `127.0.0.1:8000` and then nginx, with the login from `/etc/soho/healthcheck.netrc` (root only). Deploy log
-  `logs/deploy.log`; pre-migration dumps in `backups/pre-migrate/`. Details in `scripts/README.md`.
+  `logs/deploy.log`; pre-migration dumps in `backups/pre-migrate/`. Details in `scripts/README.md`. Reference copies
+  of the nginx site files are in `deploy/nginx/` (`deploy/README.md`); the server's files are the live ones.
 - **Mail:** errors through `apps.core.alerts.AlertEmailHandler`, script and job reports through
   `apps.core.job_mail.report` / `manage.py notify_admins`, both to `ADMIN_EMAIL` and from `SERVER_EMAIL` (production:
   the SMTP sender). No scheduled jobs yet.
