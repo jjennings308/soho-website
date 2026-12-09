@@ -77,6 +77,10 @@ main() {
         esac
     done
 
+    # Commands below run as the app user, which can't enter your home folder; find (and others) fail when started in
+    # a folder they can't return to. Every path here is absolute (2026-12-09: the first refresh stopped this way).
+    cd /
+
     exec 8>"$LOCK_FILE"
     flock -n 8 || die "Another staging refresh is already running."
     exec 9>"$DEPLOY_LOCK_FILE"
