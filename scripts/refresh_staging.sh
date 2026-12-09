@@ -6,6 +6,9 @@
 # Run on the VPS as your normal (sudo-capable) login user, or from your laptop through scripts/stage.sh --refresh:
 #     /var/www/soho/scripts/refresh_staging.sh          # asks before replacing anything
 #     /var/www/soho/scripts/refresh_staging.sh --yes    # no question (stage.sh asks first)
+#     ... --no-start   restore data and media only; leave staging stopped and unmigrated for deploy_staging.sh
+#                      --force to migrate with the branch it deploys (what stage.sh --refresh does, so a branch's
+#                      migrations never land on the old branch's schema)
 #
 # Steps: lock (and staging's deploy lock) → safety checks → pg_dump production → stop soho-staging → drop, create and
 # restore staging's database → rsync media → migrate → start soho-staging → health check. One line per run in
@@ -65,11 +68,12 @@ on_failure() {
 }
 
 main() {
-    local assume_yes=false
+    local assume_yes=false start=true
     for arg in "$@"; do
         case "$arg" in
             --yes) assume_yes=true ;;
-            *) die "Unknown option: $arg (usage: refresh_staging.sh [--yes])" ;;
+            --no-start) start=false ;;
+            *) die "Unknown option: $arg (usage: refresh_staging.sh [--yes] [--no-start])" ;;
         esac
     done
 
@@ -142,6 +146,16 @@ RESTORE
     step "Copying media"
     sudo rsync -a --delete "$PROD_DIR/media/" "$STAGING_DIR/media/"
     echo "Staging media: $(sudo du -sh "$STAGING_DIR/media" | cut -f1)"
+
+    if ! $start; then
+        trap - ERR
+        as_app find "$DUMP_DIR" -maxdepth 1 -name 'prod-*.dump' ! -path "$dump" -delete
+        log_line OK "$(basename "$dump") (not started)"
+        printf '\n\033[32m✓ Staging data refreshed from production\033[0m (%s). Staging is stopped until\n' \
+            "$(basename "$dump")"
+        echo "  deploy_staging.sh <branch> --force migrates and starts it."
+        return 0
+    fi
 
     step "Applying staging's migrations"
     (cd "$STAGING_DIR" && as_app env DJANGO_SETTINGS_MODULE=config.settings.staging \
