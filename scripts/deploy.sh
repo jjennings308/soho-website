@@ -69,6 +69,7 @@ LOCK_FILE="/tmp/$(basename "$APP_DIR")-deploy.lock"  # one per install: /tmp/soh
 
 PREV_COMMIT=""
 NEW_COMMIT=""
+RESTARTED=false  # set once the service has been restarted, for the failure message
 
 as_app() { sudo -u "$APP_USER" "$@"; }
 manage() { as_app env DJANGO_SETTINGS_MODULE="$SETTINGS" "$PYTHON" manage.py "$@"; }  # named, never assumed
@@ -148,11 +149,12 @@ on_failure() {
     local head
     head=$(as_app git rev-parse HEAD 2>/dev/null || true)
     if [[ -n $PREV_COMMIT && $head == "$PREV_COMMIT" ]]; then
+        local service_note="and the service was not restarted"
+        $RESTARTED && service_note="(the service was restarted on that same code)"
         cat >&2 <<EOF
 
-Deploy FAILED before the code changed — the server is still on ${PREV_COMMIT:0:7}
-and the service was not restarted. Nothing to roll back; fix the error above
-and re-run.
+Deploy FAILED without changing the code — the server is still on ${PREV_COMMIT:0:7}
+$service_note. Nothing to roll back; fix the error above and re-run.
 EOF
     elif [[ -n $PREV_COMMIT && $PREV_COMMIT != "$NEW_COMMIT" ]]; then
         cat >&2 <<EOF
@@ -281,6 +283,7 @@ $dirty"
 
     step "Restarting $SERVICE"
     sudo systemctl restart "$SERVICE"
+    RESTARTED=true
     sleep 3
     systemctl is-active --quiet "$SERVICE" \
         || { sudo systemctl status "$SERVICE" --no-pager -n 20 || true; false; }
