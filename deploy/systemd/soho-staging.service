@@ -1,0 +1,23 @@
+# Staging's Gunicorn (soho.tazcomputer.com): /etc/systemd/system/soho-staging.service on the VPS, installed in the
+# cutover plan's Phase 3. Like production's soho.service, with its own install, settings and port; two workers is
+# plenty for review. The error log is in the install's own logs/ (www-data can write there; /var/log needs root).
+
+[Unit]
+Description=SoHo Pittsburgh Gunicorn (staging)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/soho-staging
+Environment="DJANGO_SETTINGS_MODULE=config.settings.staging"
+ExecStart=/var/www/soho-staging/.venv/bin/gunicorn \
+    config.wsgi:application \
+    --bind 127.0.0.1:8001 \
+    --workers 2 \
+    --error-logfile /var/www/soho-staging/logs/gunicorn-error.log \
+    --log-level info
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

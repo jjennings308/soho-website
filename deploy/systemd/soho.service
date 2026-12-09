@@ -1,0 +1,23 @@
+# Reference copy of /etc/systemd/system/soho.service on the VPS (production), taken 2026-12-09.
+# The server's file is the live one; see deploy/README.md for how changes go up.
+# Suggestion (not applied): --log-level info instead of debug, which is noisy for a live site.
+
+[Unit]
+Description=SoHo Pittsburgh Gunicorn
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/soho
+Environment="DJANGO_SETTINGS_MODULE=config.settings.prod"
+ExecStart=/var/www/soho/.venv/bin/gunicorn \
+    config.wsgi:application \
+    --bind 127.0.0.1:8000 \
+    --workers 3 \
+    --error-logfile /var/log/gunicorn-soho.log \
+    --log-level debug
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
