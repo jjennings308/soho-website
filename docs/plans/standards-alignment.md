@@ -168,7 +168,7 @@ Built: the layer table (six layers, from what the apps really import and point a
 reason; a CI step and `apps/core/tests/test_layers.py` (the suite checks foreign keys too). Two plans:
 `docs/plans/layers.md` removes the exceptions in three steps (the CSV importer framework to `core`; `core`'s site
 pages, banners and popups to a new top-layer app, which moves models and so waits for James; the staff group name to
-`core`), and `docs/plans/production-cutover.md` (formerly `staging.md`) sets up staging on the same VPS.
+`core`), and `docs/plans/done/production-cutover.md` (formerly `staging.md`) sets up staging on the same VPS.
 
 ## S9 — Small code tidy-ups
 

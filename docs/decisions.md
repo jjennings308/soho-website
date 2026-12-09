@@ -3,11 +3,17 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-09 — Production and staging are live (James)
+
+- Production is https://sohopittsburgh.com (cutover 2026-12-09); staging is https://soho.tazcomputer.com, behind
+  basic auth, deployed from any pushed branch with `scripts/stage.sh` and refreshed from production on demand.
+  The plan is in `docs/plans/done/production-cutover.md`.
+
 ## 2026-12-08 — Production cutover and staging (James)
 
 - Production moves to https://sohopittsburgh.com **in today's install** (`/var/www/soho`, its database and media);
   staging is a new clone at soho.tazcomputer.com on the same VPS. This replaces the 2026-12-06 entry below, which had
-  today's install becoming staging. `docs/plans/production-cutover.md` is the one plan; `docs/plans/staging.md` is
+  today's install becoming staging. `docs/plans/done/production-cutover.md` is the one plan; `docs/plans/staging.md` is
   folded into it and removed.
 - The `dev` branch stays retired: work goes on feature branches merged into `main` by PR; staging deploys any branch.
 - Staging gets a plain copy of production's data and sends real mail redirected to James (two Deviations in

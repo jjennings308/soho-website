@@ -45,7 +45,7 @@ dump. `backups/` is git-ignored.
 Staging is `soho.tazcomputer.com`: its own install in `/var/www/soho-staging`, database `soho_staging` and
 `soho-staging.service` on `127.0.0.1:8001`, with `config.settings.staging` (mail redirected to one address, a STAGING
 banner, `noindex`, no analytics) and nginx basic auth. Production is only ever read. Setup steps are in
-`docs/plans/production-cutover.md`, Phase 3 Part B; the service and nginx files are in `deploy/`.
+`docs/plans/done/production-cutover.md`, Phase 3 Part B; the service and nginx files are in `deploy/`.
 
 From the laptop (needs `SOHO_SSH`, like `release.sh`):
 
