@@ -123,12 +123,11 @@ to today's address, production behaves as now.
 
 ## Next task
 
-The cutover happened 2026-12-09: `sohopittsburgh.com` is live and public; `soho.tazcomputer.com` still serves the same
-production install, behind basic auth, until Phase 3. Next:
-1. James: raise the TTL back to 1 h once stable (all cutover-day checks passed 2026-12-09).
-2. James: Search Console (domain property, submit `https://sohopittsburgh.com/sitemap.xml`) and the website URL in
-   Google Business Profile, Yelp, OpenTable/Resy and social bios.
-3. Phase 3 (staging) once the cutover has settled.
+The cutover happened 2026-12-09: `sohopittsburgh.com` is live and public, and every cutover-day check passed.
+`soho.tazcomputer.com` still serves the same production install, behind basic auth, until Phase 3.
+
+Next: Phase 3 (staging). Optional, whenever convenient (James decided 2026-12-09 they aren't required, since the domain
+didn't change): submit the sitemap in Search Console, check the Google Business Profile menu link, raise the TTL.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -151,8 +150,10 @@ production install, behind basic auth, until Phase 3. Next:
   then `sudo certbot renew --dry-run`
   - 2026-12-09: reissued (valid to 2027-03-09, apex and `www`); `certbot.timer` active.
 - [ ] Verify (see checklist below)
-- [ ] Google Search Console: add the domain property and submit the sitemap
-- [ ] Google Business Profile, Yelp, OpenTable/Resy, and social bios: confirm the website URL
+- [ ] *Optional, recommended:* Google Search Console: submit `sitemap.xml` (add the domain property first if the
+  builder didn't already verify it). Speeds up re-indexing and reports pages Google can't load
+- [ ] *Optional:* website URL on listings. The domain didn't change and every old address redirects, so they keep
+  working; worth checking only the Google Business Profile menu link (→ `https://sohopittsburgh.com/menu/`)
 
 ## Phase 2a — rehearsal (done 2026-12-08)
 
@@ -199,7 +200,7 @@ mail to an `@sohopittsburgh.com` mailbox and Umami the same day.
 - [x] Old URLs from `old-site-urls.txt` redirect to sensible pages
 - [x] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
 - [x] Umami shows hits for the new domain
-- [ ] Raise the TTL back to 1 h once stable
+- [ ] *Optional:* raise the TTL back to 1 h once stable (a short TTL costs nothing noticeable and keeps rollback fast)
 
 ## Rollback
 
@@ -226,6 +227,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-09 | Search Console, listings and raising the TTL are optional after the cutover | James | current | Same domain as the old site and every old address redirects, so nothing breaks without them |
 | 2026-12-08 | `/dessert` redirects with a 302; the other old-site redirects stay 301 | James | current | Its target is Sweet Street only while that menu shows, else the food menu; a 301 is cached by browsers and search engines |
 | 2026-12-08 | `deploy.sh` health-checks `SITE_URL`'s host from `.env` (`SOHO_HEALTH_HOST` still overrides); the nginx check always runs, with the basic-auth login only when the netrc exists | James | current | One `.env` change at cutover moves the check too, with no release timed to cutover day; a missing login now fails loudly (401) instead of skipping |
 | 2026-12-08 | Cert for the new domain pre-issued by manual DNS-01, then reissued by webroot after cutover | James | current | The site has a valid cert the moment the A record changes; a manual DNS-01 cert can't renew itself, webroot can |
