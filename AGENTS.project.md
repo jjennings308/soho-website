@@ -17,8 +17,11 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   only, is used for hosts that need it). Deploy log
   `logs/deploy.log`; pre-migration dumps in `backups/pre-migrate/`. Details in `scripts/README.md`. Reference copies
   of the nginx site files and systemd units are in `deploy/` (`deploy/README.md`); the server's files are the live
-  ones. Staging (being set up, `docs/plans/production-cutover.md` Phase 3): `/var/www/soho-staging`,
-  `soho-staging.service` on `127.0.0.1:8001`, database `soho_staging`.
+  ones.
+- **Staging:** https://soho.tazcomputer.com, behind nginx basic auth (since 2026-12-09): `/var/www/soho-staging`,
+  `soho-staging.service` on `127.0.0.1:8001`, database `soho_staging`, `config.settings.staging` (mail redirected
+  to James and marked `[STAGING]`, banner, `noindex`, no analytics). Refreshed from production on demand. Setup
+  and scripts: `scripts/README.md` (Staging), `deploy/`, `docs/plans/done/production-cutover.md`.
 - **Mail:** errors through `apps.core.alerts.AlertEmailHandler`, script and job reports through
   `apps.core.job_mail.report` / `manage.py notify_admins`, both to `ADMIN_EMAIL` and from `SERVER_EMAIL` (production:
   the SMTP sender). No scheduled jobs yet.
@@ -131,7 +134,7 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
-- **No staging site** (decided by James 2026-12-05 to close): production moved to sohopittsburgh.com on 2026-12-09;
-  staging becomes a new clone at soho.tazcomputer.com on the same VPS (`docs/plans/production-cutover.md`, Phase 3).
+- **Production's `.env` can be read by every account on the VPS** (`664`). Tighten it without breaking the nightly
+  backup, which reads it as `james` over SSH (so not plain `600`).
 - **20 known layer exceptions** (see Dependency layers): removed by `docs/plans/layers.md`.
 - `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); it splits in layers plan step 2.

@@ -1,6 +1,6 @@
 # Production cutover + staging environment
 
-Status: in progress (phase 2: cutover done 2026-12-09, follow-ups open)
+Status: done 2026-12-09
 
 **Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
 
@@ -123,12 +123,8 @@ to today's address, production behaves as now.
 
 ## Next task
 
-The cutover happened 2026-12-09: `sohopittsburgh.com` is live and public, and every cutover-day check passed.
-`soho.tazcomputer.com` still serves the same production install, behind basic auth, until Phase 3.
-
-Next: Phase 3 (staging). Part A (code) is built on `staging-phase-3`; after it merges and is released, James runs
-Part B on the VPS, B1–B10 in order. Optional, whenever convenient (James decided 2026-12-09 they aren't required, since the domain
-didn't change): submit the sitemap in Search Console, check the Google Business Profile menu link, raise the TTL.
+None: the plan is done (2026-12-09). Production is https://sohopittsburgh.com; staging is https://soho.tazcomputer.com
+(`scripts/stage.sh <branch> [--refresh]`). What's left is optional or separate work, listed under Follow-ups.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -192,14 +188,20 @@ auth. Production is untouched until step B7.
 
 ### Part B — on the VPS (James, with sudo; after the Part A PR is merged and released)
 
+Done 2026-12-09. Checked: `https://soho.tazcomputer.com` asks for the login (realm "SoHo Staging"), media included,
+sends `X-Robots-Tag: noindex, nofollow`, shows the STAGING banner, has no Umami script and a `Disallow: /`
+`robots.txt`; production no longer answers to `soho.tazcomputer.com` (400); a test email from staging arrived at
+James marked `[STAGING]`. Two script fixes came out of B6 (#50): `refresh_staging.sh` starts from `/`, and
+`deploy.sh`'s failure message says whether the service restarted.
+
 Production's release puts the new scripts and copies in `/var/www/soho`. Run these as your login user.
 
-- [ ] **B1. Database:**
+- [x] **B1. Database:**
   ```bash
   sudo -u postgres createuser --pwprompt soho_staging     # make up a password; it goes in staging's .env (B3)
   sudo -u postgres createdb -O soho_staging soho_staging
   ```
-- [ ] **B2. Clone and Python:**
+- [x] **B2. Clone and Python:**
   ```bash
   sudo install -d -o www-data -g www-data /var/www/soho-staging
   sudo -u www-data git clone https://github.com/jjennings308/soho-website.git /var/www/soho-staging
@@ -208,8 +210,8 @@ Production's release puts the new scripts and copies in `/var/www/soho`. Run the
   sudo -u www-data .venv/bin/pip install --no-cache-dir -r requirements/production.txt
   sudo -u www-data mkdir -p logs media
   ```
-- [ ] **B3. SMTP2GO:** create a separate SMTP user for staging (production's login never goes on staging).
-- [ ] **B4. Staging's `.env`** (private from the start):
+- [x] **B3. SMTP2GO:** create a separate SMTP user for staging (production's login never goes on staging).
+- [x] **B4. Staging's `.env`** (private from the start):
   ```bash
   sudo -u www-data install -m 600 /dev/null /var/www/soho-staging/.env
   sudo -u www-data nano /var/www/soho-staging/.env
@@ -232,28 +234,28 @@ Production's release puts the new scripts and copies in `/var/www/soho`. Run the
   STAGING_EMAIL_REDIRECT_TO=<James>
   ```
   Never copy production's `SECRET_KEY`, SMTP login or `UMAMI_WEBSITE_ID`.
-- [ ] **B5. Service** (installed, not started yet):
+- [x] **B5. Service** (installed, not started yet):
   ```bash
   sudo cp /var/www/soho/deploy/systemd/soho-staging.service /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable soho-staging
   ```
-- [ ] **B6. First refresh and deploy**, from the laptop: `scripts/stage.sh main --refresh`. Then on the VPS:
+- [x] **B6. First refresh and deploy**, from the laptop: `scripts/stage.sh main --refresh`. Then on the VPS:
   `curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: soho.tazcomputer.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/healthz/`
   should print `200`. Until B7, the deploy's "through nginx" check still reaches production, so only the direct check
   proves staging.
-- [ ] **B7. nginx:** switch `soho.tazcomputer.com` to staging:
+- [x] **B7. nginx:** switch `soho.tazcomputer.com` to staging:
   ```bash
   sudo cp /var/www/soho/deploy/nginx/soho.tazcomputer.com /etc/nginx/sites-available/soho.tazcomputer.com
   sudo nginx -t && sudo systemctl reload nginx
   ```
   Check: `https://soho.tazcomputer.com` asks for the login, shows the STAGING banner, and its responses carry
   `X-Robots-Tag: noindex, nofollow`.
-- [ ] **B8. Production:** remove `soho.tazcomputer.com` from `ALLOWED_HOSTS` in `/var/www/soho/.env`, then
+- [x] **B8. Production:** remove `soho.tazcomputer.com` from `ALLOWED_HOSTS` in `/var/www/soho/.env`, then
   `sudo systemctl restart soho.service`. Check `https://sohopittsburgh.com` still loads.
-- [ ] **B9. Client login:** `sudo htpasswd /etc/nginx/.htpasswd <name>` (production no longer uses this file). Send
+- [x] **B9. Client login:** `sudo htpasswd /etc/nginx/.htpasswd <name>` (production no longer uses this file). Send
   the client the login and explain staging is for review only; content edits happen on the live site.
-- [ ] **B10.** Update `AGENTS.project.md` (staging known gap closed) and the decision log; then this plan is done.
+- [x] **B10.** Update `AGENTS.project.md` (staging known gap closed) and the decision log; then this plan is done.
 
 ### Using staging
 
@@ -297,6 +299,12 @@ Email is unaffected either way (MX/TXT never change).
 
 ## Follow-ups (after cutover, separate change)
 
+Not part of this plan; each is its own change if James wants it.
+
+- Optional (James 2026-12-09): submit `sitemap.xml` in Search Console, check the Google Business Profile menu link,
+  raise the apex TTL back to 1 h
+- Tighten production's `.env` permissions (now `664`); the nightly backup reads it as `james`, so not plain `600`
+  (also a Known gap in `AGENTS.project.md`)
 - Add DMARC: start with `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:<address>` and tighten later
 - Review the apex SPF with Microsoft 365 in mind. smtp2go passes through its own return-path subdomain + DKIM, so it doesn't need to be in the apex SPF
 - Unpublish the GoDaddy builder site once stable (republish is available if ever needed), then decide when the
@@ -310,6 +318,7 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-09 | Plan done: staging live at `soho.tazcomputer.com`; optional items and the `.env` permissions become follow-ups | James | current | Every required step and check is done |
 | 2026-12-09 | Staging's Gunicorn error log is in its own `logs/`, not `/var/log` | James (approved step 5) | current | `www-data` can write there without a root-made file; the log goes with the install |
 | 2026-12-09 | Staging's media is behind basic auth too (production's old block had `auth_basic off` for `/media/`) | James (approved step 5) | current | Staging is review-only; nothing on it should be public |
 | 2026-12-09 | `stage.sh --refresh` restores without migrating (`refresh_staging.sh --no-start`), then deploys with `--force` | James (approved step 4) | current | A branch's migrations must run on production's schema, never on the previous branch's |
