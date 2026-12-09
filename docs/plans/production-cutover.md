@@ -125,9 +125,7 @@ to today's address, production behaves as now.
 Phase 1 is deployed (`c5a4d90`, 2026-12-08) and the Phase 2 rehearsal is done (Phase 2a). On branch
 `cutover-plan-update`:
 1. ~~Plan fixes~~ (done 2026-12-08).
-2. Version-controlled copies of the server's nginx files in `deploy/nginx/` (James pastes them); check the
-   `sohopittsburgh.com` file serves `/.well-known/acme-challenge/` from `/var/www/soho` on port 80 (needed for the
-   webroot renewal in Phase 2).
+2. ~~Version-controlled copies of the server's nginx files~~ (done 2026-12-08: `deploy/nginx/`, `deploy/README.md`).
 3. `scripts/deploy.sh`: production's health-check host becomes `sohopittsburgh.com` at cutover, and the basic-auth
    login stops being needed; proposal first.
 4. `/dessert` becomes a 302 (its target changes with Sweet Street); the other old-site redirects stay 301.
@@ -161,7 +159,8 @@ Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
 - [x] Cert for `sohopittsburgh.com` and `www.sohopittsburgh.com` issued by manual DNS-01 (`_acme-challenge` TXT
   records), before DNS moved
 - [x] Separate nginx file `/etc/nginx/sites-available/sohopittsburgh.com`: serves the apex, `www` → apex 301, port 80
-  → https; behind basic auth until the cutover
+  → https; behind basic auth until the cutover. Copy in `deploy/nginx/sohopittsburgh.com`; port 80 serves
+  `/.well-known/acme-challenge/` from `/var/www/soho`, so the webroot reissue in Phase 2 works
 - [x] `ALLOWED_HOSTS` updated on the server
 - [x] Laptop hosts-file test passed (`sohopittsburgh.com` pointed at the VPS locally)
 - [ ] **Reminder:** remove the laptop's hosts entry and the `_acme-challenge` TXT records in GoDaddy
