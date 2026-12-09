@@ -57,9 +57,9 @@ Disconnect the domain in the GoDaddy builder first so it doesn't rewrite the rec
 - [x] Save the old URL list: `curl -s https://sohopittsburgh.com/sitemap.xml` → `old-site-urls.txt`
   - 2026-12-08: `sitemap.xml` is only an index (`docs/plans/old-site-sitemap.xml`); its `sitemap.website.xml` lists
     eight pages, saved in `docs/plans/old-site-urls.txt`.
-- [ ] Archive the old site (no export available from the builder): `wget --mirror --convert-links --page-requisites --adjust-extension https://sohopittsburgh.com` into the homelab, plus full-page screenshots of key pages
-- [ ] Do **not** cancel any GoDaddy subscription — M365 email is billed through GoDaddy
-- [ ] **24–48 h before cutover:** lower the TTL on the apex A records to GoDaddy's minimum (usually 600 s)
+- [x] Archive the old site (no export available from the builder): `wget --mirror --convert-links --page-requisites --adjust-extension https://sohopittsburgh.com` into the homelab, plus full-page screenshots of key pages (done 2026-12-08)
+- [x] Do **not** cancel any GoDaddy subscription — M365 email is billed through GoDaddy (standing rule; nothing cancelled)
+- [x] **24–48 h before cutover:** lower the TTL on the apex A records to GoDaddy's minimum (usually 600 s) (lowered 2026-12-08)
 
 ## Phase 1 — Code on a feature branch (env-aware settings)
 
@@ -123,15 +123,9 @@ to today's address, production behaves as now.
 
 ## Next task
 
-Phase 1 is deployed (`c5a4d90`, 2026-12-08) and the Phase 2 rehearsal is done (Phase 2a). On branch
-`cutover-plan-update`:
-1. ~~Plan fixes~~ (done 2026-12-08).
-2. ~~Version-controlled copies of the server's nginx files~~ (done 2026-12-08: `deploy/nginx/`, `deploy/README.md`).
-3. ~~`scripts/deploy.sh` health-check host~~ (done 2026-12-08: follows `SITE_URL` in `.env`; the basic-auth login is
-   optional and sent only to its own host).
-4. ~~`/dessert` becomes a 302~~ (done 2026-12-08).
-
-Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
+Phases 0, 1 and 2a are done (2026-12-08); the apex TTL is lowered. Next is the cutover itself: Phase 2 from "remove the
+two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-day checklist. After it, update
+`deploy/nginx/sohopittsburgh.com` to match the server (auth lines gone) in a PR, and do the webroot cert reissue.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -165,7 +159,8 @@ Then the rest of Phase 0 (archive, TTL) and the cutover itself (Phase 2).
   `/.well-known/acme-challenge/` from `/var/www/soho`, so the webroot reissue in Phase 2 works
 - [x] `ALLOWED_HOSTS` updated on the server
 - [x] Laptop hosts-file test passed (`sohopittsburgh.com` pointed at the VPS locally)
-- [ ] **Reminder:** remove the laptop's hosts entry and the `_acme-challenge` TXT records in GoDaddy
+- [x] Cleanup: the laptop's hosts entry commented out and the `_acme-challenge` TXT records deleted in GoDaddy
+  (2026-12-08)
 
 ## Phase 3 — Build staging and swap `soho.tazcomputer.com`
 
