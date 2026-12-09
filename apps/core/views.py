@@ -177,6 +177,10 @@ class HomeView(TemplateView):
         context['catering_left'] = get_panel_side('home-events-image')
         context['catering_right'] = get_panel_side('home-events-text')
 
+        # ── Game Days 50/50 ───────────────────────────────────────────────────
+        context['gameday_left'] = get_panel_side('home-gameday-text')
+        context['gameday_right'] = get_panel_side('home-gameday-image')
+
         # ── Middle Banner ───────────────────────────────────────────────────
         context['middle_banner'] = get_banner('homeMiddleBanner')
 
