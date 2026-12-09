@@ -40,6 +40,35 @@ sudo nano /etc/soho/healthcheck.netrc      # one line, with the real login:
 `pg_dump` runs as `www-data` with the database settings from `.env`, so nothing else is needed for the pre-migration
 dump. `backups/` is git-ignored.
 
+## Staging (stage.sh, deploy_staging.sh, refresh_staging.sh)
+
+Staging is `soho.tazcomputer.com`: its own install in `/var/www/soho-staging`, database `soho_staging` and
+`soho-staging.service` on `127.0.0.1:8001`, with `config.settings.staging` (mail redirected to one address, a STAGING
+banner, `noindex`, no analytics) and nginx basic auth. Production is only ever read. Setup steps are in
+`docs/plans/production-cutover.md`, Phase 3 Part B; the service and nginx files are in `deploy/`.
+
+From the laptop (needs `SOHO_SSH`, like `release.sh`):
+
+```bash
+scripts/stage.sh my-branch              # put a pushed branch on staging (must match GitHub)
+scripts/stage.sh my-branch --refresh    # fresh copy of production's data and media first
+scripts/stage.sh main                   # back to main
+```
+
+- **`stage.sh`** checks the branch is on GitHub and matches your local copy, asks, then runs the two scripts below on
+  the VPS over SSH.
+- **`deploy_staging.sh [branch] [--force]`** (VPS) runs production's `deploy.sh` with staging's settings
+  (`SOHO_APP_DIR`, `SOHO_SERVICE`, `SOHO_HEALTH_URL`, `SOHO_BRANCH`, `SOHO_ANY_BRANCH=1`): the same steps as a
+  production deploy, but it may switch to any branch. Its log is `/var/www/soho-staging/logs/deploy.log`.
+- **`refresh_staging.sh [--yes] [--no-start]`** (VPS) replaces staging's database and media with production's: dump,
+  drop and restore `soho_staging`, `rsync` media, migrate, start, health check. It refuses if staging's `.env` names
+  production's database or `SITE_URL`. One line per run in `/var/www/soho-staging/logs/refresh.log`; a failure
+  emails ADMINS. `--no-start` (what `stage.sh --refresh` uses) stops after the media so the deploy migrates with the
+  branch's own code.
+
+Use `--refresh` when moving staging off a branch that added migrations, or to see production's latest content.
+Staging's copy includes users and passwords (AGENTS.project.md, Deviations); sessions don't carry over.
+
 ## Error emails and job reports
 
 - **Server errors** email `ADMIN_EMAIL` (from `.env`) through `apps.core.alerts.AlertEmailHandler`: the error, the

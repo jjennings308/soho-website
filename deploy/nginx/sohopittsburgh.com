@@ -1,8 +1,8 @@
-# Reference copy of /etc/nginx/sites-available/sohopittsburgh.com on the VPS, taken 2026-12-08.
+# Reference copy of /etc/nginx/sites-available/sohopittsburgh.com on the VPS, taken 2026-12-08; basic auth removed
+# at the cutover, 2026-12-09.
 # The server's file is the live one; see deploy/README.md for how changes go up.
 
-# Production: sohopittsburgh.com
-# Basic auth stays on until cutover day; remove the two auth_basic lines then.
+# Production: sohopittsburgh.com (public since the cutover, 2026-12-09)
 
 server {
     listen 443 ssl;
@@ -13,9 +13,6 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/sohopittsburgh.com/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
-
-    auth_basic "SoHo Staff Preview";            # REMOVE at cutover
-    auth_basic_user_file /etc/nginx/.htpasswd;  # REMOVE at cutover
 
     location /.well-known/acme-challenge/ {
         root /var/www/soho;

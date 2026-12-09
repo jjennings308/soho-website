@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
-# Deploy the latest `main` on the production VPS.
+# Deploy the latest `main` on the production VPS, or (with the SOHO_* settings
+# below, as scripts/deploy_staging.sh sets them) any branch on staging.
 #
 # Run on the VPS as your normal (sudo-capable) login user:
 #     /var/www/soho/scripts/deploy.sh            # deploy if origin/main has new commits
 #     /var/www/soho/scripts/deploy.sh --force    # re-run every step even if up to date
 #
-# Steps: lock → refuse a dirty checkout → pull (fast-forward only) → pip install
+# Steps: lock → refuse a dirty checkout → pull (fast-forward only; staging may
+# switch to any branch) → pip install
 # if requirements changed → Django deploy checks → pg_dump + migrate when
 # migrations are pending → createcachetable → collectstatic → restart
 # soho.service → health check (Gunicorn directly, then through nginx) → prune
@@ -17,9 +19,17 @@
 # commands), because migrations that already ran may need reversing by hand.
 # The pre-migration dumps are in backups/pre-migrate/ (newest 10 kept).
 #
-# Environment overrides:
+# Environment overrides (production needs none; the defaults are production's):
+#     SOHO_APP_DIR       The install to deploy (default /var/www/soho).
+#     SOHO_SERVICE       Its systemd service (default soho.service).
+#     SOHO_BRANCH        The branch to deploy (default main).
+#     SOHO_ANY_BRANCH    1 = staging mode: switch the checkout to SOHO_BRANCH
+#                        even when that isn't a fast-forward (a different or
+#                        rebased branch). Refused for /var/www/soho.
+#     SOHO_SETTINGS      The Django settings for manage.py commands (default
+#                        config.settings.prod; staging's is config.settings.staging).
 #     SOHO_HEALTH_URL    Gunicorn's address for the direct check (default
-#                        http://127.0.0.1:8000).
+#                        http://127.0.0.1:8000; staging's is :8001).
 #     SOHO_HEALTH_HOST   The site's host name: the Host header for the direct
 #                        check and the name nginx is asked for (default: the
 #                        host of SITE_URL in the app's .env, so the cutover's
@@ -36,10 +46,14 @@
 
 set -Eeuo pipefail  # -E: the ERR trap also fires inside helper functions
 
-APP_DIR=/var/www/soho
+PROD_APP_DIR=/var/www/soho
+APP_DIR="${SOHO_APP_DIR:-$PROD_APP_DIR}"
+APP_DIR="${APP_DIR%/}"
 APP_USER=www-data
-SERVICE=soho.service
-BRANCH=main
+SERVICE="${SOHO_SERVICE:-soho.service}"
+SETTINGS="${SOHO_SETTINGS:-config.settings.prod}"
+BRANCH="${SOHO_BRANCH:-main}"
+ANY_BRANCH="${SOHO_ANY_BRANCH:-0}"
 PYTHON="$APP_DIR/.venv/bin/python"
 PIP="$APP_DIR/.venv/bin/pip"
 REQUIREMENTS=requirements/production.txt
@@ -51,13 +65,13 @@ DB_BACKUP_DIR="$APP_DIR/backups/pre-migrate"
 DB_BACKUPS_KEPT=10
 DB_BACKUP=""
 LOG_FILE="$APP_DIR/logs/deploy.log"
-LOCK_FILE=/tmp/soho-deploy.lock
+LOCK_FILE="/tmp/$(basename "$APP_DIR")-deploy.lock"  # one per install: /tmp/soho-deploy.lock for production
 
 PREV_COMMIT=""
 NEW_COMMIT=""
 
 as_app() { sudo -u "$APP_USER" "$@"; }
-manage() { as_app "$PYTHON" manage.py "$@"; }
+manage() { as_app env DJANGO_SETTINGS_MODULE="$SETTINGS" "$PYTHON" manage.py "$@"; }  # named, never assumed
 step()   { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die()    { printf '\n\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 warn()   { printf '\033[33m! %s\033[0m\n' "$*" >&2; }
@@ -153,6 +167,9 @@ To roll back the code:
 If migrations ran in this deploy, reverse them first (while still on the new
 code) with:  sudo -u $APP_USER $PYTHON manage.py migrate <app> <previous_migration>
 EOF
+        if [[ $ANY_BRANCH == 1 ]]; then
+            echo "On staging it's usually simpler to refresh from production: scripts/refresh_staging.sh" >&2
+        fi
         if [[ -n $DB_BACKUP ]]; then
             cat >&2 <<EOF
 
@@ -176,15 +193,20 @@ main() {
         *) die "Unknown option: $1 (usage: deploy.sh [--force])" ;;
     esac
 
-    cd "$APP_DIR"
+    if [[ $ANY_BRANCH == 1 && $APP_DIR == "$PROD_APP_DIR" ]]; then
+        die "SOHO_ANY_BRANCH is for staging only; production deploys main by fast-forward."
+    fi
+    cd "$APP_DIR" || die "No install at $APP_DIR."
 
     exec 9>"$LOCK_FILE"
     flock -n 9 || die "Another deploy is already running."
 
-    step "Checking server checkout"
+    step "Checking server checkout ($APP_DIR)"
     local branch
     branch=$(as_app git rev-parse --abbrev-ref HEAD)
-    [[ $branch == "$BRANCH" ]] || die "Server is on branch '$branch', expected '$BRANCH'."
+    if [[ $ANY_BRANCH != 1 ]]; then
+        [[ $branch == "$BRANCH" ]] || die "Server is on branch '$branch', expected '$BRANCH'."
+    fi
 
     # staticfiles/ is still tracked in git but rewritten by collectstatic, so ignore it.
     local dirty
@@ -197,17 +219,20 @@ $dirty"
     PREV_COMMIT=$(as_app git rev-parse HEAD)
     NEW_COMMIT=$(as_app git rev-parse "origin/$BRANCH")
 
-    if [[ $PREV_COMMIT == "$NEW_COMMIT" ]]; then
+    if [[ $PREV_COMMIT == "$NEW_COMMIT" && $branch == "$BRANCH" ]]; then
         if ! $force; then
             echo "Already up to date at ${PREV_COMMIT:0:7}. Use --force to re-run all steps."
             exit 0
         fi
         echo "Already at ${PREV_COMMIT:0:7} — re-running steps (--force)."
-    else
-        as_app git merge-base --is-ancestor HEAD "origin/$BRANCH" \
-            || die "origin/$BRANCH is not a fast-forward of the server checkout. Investigate manually."
+    elif as_app git merge-base --is-ancestor HEAD "origin/$BRANCH"; then
         echo "Incoming commits:"
         as_app git --no-pager log --oneline --no-decorate "HEAD..origin/$BRANCH"
+    elif [[ $ANY_BRANCH == 1 ]]; then
+        echo "Switching from $branch (${PREV_COMMIT:0:7}) to $BRANCH (${NEW_COMMIT:0:7}). Latest on $BRANCH:"
+        as_app git --no-pager log --oneline --no-decorate -5 "origin/$BRANCH"
+    else
+        die "origin/$BRANCH is not a fast-forward of the server checkout. Investigate manually."
     fi
 
     trap on_failure ERR
@@ -217,7 +242,13 @@ $dirty"
     # any such edits so the merge can't be blocked; collectstatic regenerates
     # them below. (No-op once staticfiles/ is untracked.)
     as_app git checkout -- staticfiles 2>/dev/null || true
-    as_app git merge --ff-only --quiet "origin/$BRANCH"
+    if [[ $ANY_BRANCH == 1 ]]; then
+        # Staging: the checkout becomes exactly origin/$BRANCH, whatever it was on before (the dirty check above
+        # has already refused local changes).
+        as_app git checkout --quiet -B "$BRANCH" "origin/$BRANCH"
+    else
+        as_app git merge --ff-only --quiet "origin/$BRANCH"
+    fi
 
     if $force || ! as_app git diff --quiet "$PREV_COMMIT" "$NEW_COMMIT" -- requirements/; then
         step "Installing requirements ($REQUIREMENTS)"

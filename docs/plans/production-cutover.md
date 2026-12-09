@@ -1,6 +1,6 @@
 # Production cutover + staging environment
 
-Status: in progress (phase 2)
+Status: in progress (phase 2: cutover done 2026-12-09, follow-ups open)
 
 **Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
 
@@ -123,9 +123,12 @@ to today's address, production behaves as now.
 
 ## Next task
 
-Phases 0, 1 and 2a are done (2026-12-08); the apex TTL is lowered. Next is the cutover itself: Phase 2 from "remove the
-two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-day checklist. After it, update
-`deploy/nginx/sohopittsburgh.com` to match the server (auth lines gone) in a PR, and do the webroot cert reissue.
+The cutover happened 2026-12-09: `sohopittsburgh.com` is live and public, and every cutover-day check passed.
+`soho.tazcomputer.com` still serves the same production install, behind basic auth, until Phase 3.
+
+Next: Phase 3 (staging). Part A (code) is built on `staging-phase-3`; after it merges and is released, James runs
+Part B on the VPS, B1–B10 in order. Optional, whenever convenient (James decided 2026-12-09 they aren't required, since the domain
+didn't change): submit the sitemap in Search Console, check the Google Business Profile menu link, raise the TTL.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -135,20 +138,23 @@ two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-da
   allowed host.
 - [x] Nginx: a separate file `/etc/nginx/sites-available/sohopittsburgh.com` (Phase 2a), so the
   `soho.tazcomputer.com` block that becomes staging is never touched
-- [ ] At cutover: remove the two `auth_basic` lines from the `sohopittsburgh.com` nginx file; `sudo nginx -t` and
+- [x] At cutover: remove the two `auth_basic` lines from the `sohopittsburgh.com` nginx file; `sudo nginx -t` and
   reload
-- [ ] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
-- [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
-- [ ] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
+- [x] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
+- [x] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
+- [x] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
   (`soho.service`). Before then, canonical, sitemap and share links must keep the address that works. `deploy.sh`'s
   health check follows `SITE_URL`'s host, so the next release checks `sohopittsburgh.com` with nothing else to change.
-- [ ] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
+- [x] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
   **must** be replaced before it expires, 90 days from 2026-12-08):
   `sudo certbot certonly --webroot -w /var/www/soho -d sohopittsburgh.com -d www.sohopittsburgh.com --force-renewal`,
   then `sudo certbot renew --dry-run`
+  - 2026-12-09: reissued (valid to 2027-03-09, apex and `www`); `certbot.timer` active.
 - [ ] Verify (see checklist below)
-- [ ] Google Search Console: add the domain property and submit the sitemap
-- [ ] Google Business Profile, Yelp, OpenTable/Resy, and social bios: confirm the website URL
+- [ ] *Optional, recommended:* Google Search Console: submit `sitemap.xml` (add the domain property first if the
+  builder didn't already verify it). Speeds up re-indexing and reports pages Google can't load
+- [ ] *Optional:* website URL on listings. The domain didn't change and every old address redirects, so they keep
+  working; worth checking only the Google Business Profile menu link (→ `https://sohopittsburgh.com/menu/`)
 
 ## Phase 2a — rehearsal (done 2026-12-08)
 
@@ -164,16 +170,98 @@ two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-da
 
 ## Phase 3 — Build staging and swap `soho.tazcomputer.com`
 
-- [ ] `sudo -u postgres createuser soho_staging` + `createdb -O soho_staging soho_staging`
-- [ ] Clone the repo to `/var/www/soho-staging` on `main` (the `dev` branch is retired); create `.venv`; install requirements
-- [ ] `soho-staging.service` (own Gunicorn socket, `DJANGO_SETTINGS_MODULE=config.settings.staging`, runs as `www-data`)
-- [ ] `deploy.sh` takes the app directory, service, health-check address and host, and the branch as settings, so one
-  script deploys both (`scripts/deploy_staging.sh [branch]` is a short wrapper); production's defaults stay
-- [ ] `scripts/refresh-staging.sh`: lock → `pg_dump` prod → drop/restore `soho_staging` → rsync media → `migrate` → `collectstatic` → restart `soho-staging`; failures email ADMINS through production's `notify_admins`
-- [ ] Run the first refresh
-- [ ] Nginx: point the `soho.tazcomputer.com` server block at the staging socket; add `auth_basic` and `add_header X-Robots-Tag "noindex, nofollow" always;`
-- [ ] Remove `soho.tazcomputer.com` from prod's `ALLOWED_HOSTS`
-- [ ] Send the client the staging login and explain that staging is for review only and content edits happen on the live site
+Staging: `/var/www/soho-staging` (its own clone, `.venv`, `.env`, `media/`, `logs/`), database `soho_staging`,
+`soho-staging.service` on `127.0.0.1:8001`, `config.settings.staging`, served at `soho.tazcomputer.com` behind basic
+auth. Production is untouched until step B7.
+
+### Part A — code (branch `staging-phase-3`, built 2026-12-09)
+
+- [x] `scripts/deploy.sh` takes `SOHO_APP_DIR`, `SOHO_SERVICE`, `SOHO_BRANCH`, `SOHO_HEALTH_URL` and
+  `SOHO_ANY_BRANCH=1` (staging may switch to any branch, rebased ones included; refused for `/var/www/soho`). One lock
+  per install. Production's defaults are unchanged.
+- [x] `scripts/deploy_staging.sh [branch] [--force]` (on the VPS): staging's settings, then production's
+  `deploy.sh`, so a feature branch never changes the script that deploys it.
+- [x] `scripts/refresh_staging.sh [--yes] [--no-start]` (on the VPS): locks, safety checks (refuses production's
+  database or `SITE_URL`), `pg_dump` production → drop, create and restore `soho_staging` as its own user → `rsync`
+  media → `migrate` → start → health check. `--no-start` stops after the media, for the deploy to migrate with the
+  branch's own code. Failures are logged (`logs/refresh.log`) and emailed through production's `notify_admins`.
+- [x] `scripts/stage.sh <branch> [--refresh] [--force]` (on the laptop, like `release.sh`): checks the branch is on
+  GitHub and matches the local copy, asks, then runs the scripts above over SSH.
+- [x] Reference copies: `deploy/systemd/soho.service` (production, as on the VPS), `deploy/systemd/soho-staging.service`,
+  `deploy/nginx/soho.tazcomputer.com` (as staging), listed in `deploy/README.md`.
+
+### Part B — on the VPS (James, with sudo; after the Part A PR is merged and released)
+
+Production's release puts the new scripts and copies in `/var/www/soho`. Run these as your login user.
+
+- [ ] **B1. Database:**
+  ```bash
+  sudo -u postgres createuser --pwprompt soho_staging     # make up a password; it goes in staging's .env (B3)
+  sudo -u postgres createdb -O soho_staging soho_staging
+  ```
+- [ ] **B2. Clone and Python:**
+  ```bash
+  sudo install -d -o www-data -g www-data /var/www/soho-staging
+  sudo -u www-data git clone https://github.com/jjennings308/soho-website.git /var/www/soho-staging
+  cd /var/www/soho-staging
+  sudo -u www-data python3 -m venv .venv
+  sudo -u www-data .venv/bin/pip install --no-cache-dir -r requirements/production.txt
+  sudo -u www-data mkdir -p logs media
+  ```
+- [ ] **B3. SMTP2GO:** create a separate SMTP user for staging (production's login never goes on staging).
+- [ ] **B4. Staging's `.env`** (private from the start):
+  ```bash
+  sudo -u www-data install -m 600 /dev/null /var/www/soho-staging/.env
+  sudo -u www-data nano /var/www/soho-staging/.env
+  ```
+  Contents (see `.env.example` for what each does):
+  ```
+  SECRET_KEY=<new: python3 -c "import secrets; print(secrets.token_urlsafe(64))">
+  ALLOWED_HOSTS=soho.tazcomputer.com
+  SITE_URL=https://soho.tazcomputer.com
+  DB_NAME=soho_staging
+  DB_USER=soho_staging
+  DB_PASSWORD=<from B1>
+  DB_HOST=localhost
+  DB_PORT=5432
+  EMAIL_HOST=mail.smtp2go.com
+  EMAIL_PORT=587
+  EMAIL_HOST_USER=<staging's SMTP2GO user, from B3>
+  EMAIL_HOST_PASSWORD=<its password>
+  ADMIN_EMAIL=<James>
+  STAGING_EMAIL_REDIRECT_TO=<James>
+  ```
+  Never copy production's `SECRET_KEY`, SMTP login or `UMAMI_WEBSITE_ID`.
+- [ ] **B5. Service** (installed, not started yet):
+  ```bash
+  sudo cp /var/www/soho/deploy/systemd/soho-staging.service /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable soho-staging
+  ```
+- [ ] **B6. First refresh and deploy**, from the laptop: `scripts/stage.sh main --refresh`. Then on the VPS:
+  `curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: soho.tazcomputer.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/healthz/`
+  should print `200`. Until B7, the deploy's "through nginx" check still reaches production, so only the direct check
+  proves staging.
+- [ ] **B7. nginx:** switch `soho.tazcomputer.com` to staging:
+  ```bash
+  sudo cp /var/www/soho/deploy/nginx/soho.tazcomputer.com /etc/nginx/sites-available/soho.tazcomputer.com
+  sudo nginx -t && sudo systemctl reload nginx
+  ```
+  Check: `https://soho.tazcomputer.com` asks for the login, shows the STAGING banner, and its responses carry
+  `X-Robots-Tag: noindex, nofollow`.
+- [ ] **B8. Production:** remove `soho.tazcomputer.com` from `ALLOWED_HOSTS` in `/var/www/soho/.env`, then
+  `sudo systemctl restart soho.service`. Check `https://sohopittsburgh.com` still loads.
+- [ ] **B9. Client login:** `sudo htpasswd /etc/nginx/.htpasswd <name>` (production no longer uses this file). Send
+  the client the login and explain staging is for review only; content edits happen on the live site.
+- [ ] **B10.** Update `AGENTS.project.md` (staging known gap closed) and the decision log; then this plan is done.
+
+### Using staging
+
+- `scripts/stage.sh my-branch` puts a pushed branch on staging; `scripts/stage.sh main` puts it back.
+- Add `--refresh` for a fresh copy of production's data and media first, and always when moving staging off a branch
+  that added migrations (the refresh restores production's database without migrating, then the deploy migrates
+  with the new branch's code).
+- Staging mail goes only to `STAGING_EMAIL_REDIRECT_TO`, marked `[STAGING]`; no analytics; `noindex`.
 
 ---
 
@@ -181,17 +269,21 @@ two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-da
 
 Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
 
-- [ ] `https://sohopittsburgh.com` loads the new site with a valid cert
-- [ ] `http://sohopittsburgh.com` → 301 → https apex
-- [ ] `https://www.sohopittsburgh.com` → 301 → apex
-- [ ] `dig +short sohopittsburgh.com @1.1.1.1` and `@8.8.8.8` show only the VPS IP
-- [ ] Admin login works over the new domain (CSRF OK)
-- [ ] Website form sends via smtp2go and arrives
-- [ ] Restaurant email still works: send a test **to** an `@sohopittsburgh.com` mailbox from an outside account
-- [ ] Old URLs from `old-site-urls.txt` redirect to sensible pages
-- [ ] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
-- [ ] Umami shows hits for the new domain
-- [ ] Raise the TTL back to 1 h once stable
+Checked 2026-12-09 from the dev machine: DNS, redirects, the cert, canonical / OG / JSON-LD / Umami domain,
+`robots.txt`, `sitemap.xml` and all eight old addresses. James checked the admin and staff login, the form email,
+mail to an `@sohopittsburgh.com` mailbox and Umami the same day.
+
+- [x] `https://sohopittsburgh.com` loads the new site with a valid cert
+- [x] `http://sohopittsburgh.com` → 301 → https apex
+- [x] `https://www.sohopittsburgh.com` → 301 → apex
+- [x] `dig +short sohopittsburgh.com @1.1.1.1` and `@8.8.8.8` show only the VPS IP
+- [x] Admin login works over the new domain (CSRF OK)
+- [x] Website form sends via smtp2go and arrives
+- [x] Restaurant email still works: send a test **to** an `@sohopittsburgh.com` mailbox from an outside account
+- [x] Old URLs from `old-site-urls.txt` redirect to sensible pages
+- [x] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
+- [x] Umami shows hits for the new domain
+- [ ] *Optional:* raise the TTL back to 1 h once stable (a short TTL costs nothing noticeable and keeps rollback fast)
 
 ## Rollback
 
@@ -218,6 +310,12 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-09 | Staging's Gunicorn error log is in its own `logs/`, not `/var/log` | James (approved step 5) | current | `www-data` can write there without a root-made file; the log goes with the install |
+| 2026-12-09 | Staging's media is behind basic auth too (production's old block had `auth_basic off` for `/media/`) | James (approved step 5) | current | Staging is review-only; nothing on it should be public |
+| 2026-12-09 | `stage.sh --refresh` restores without migrating (`refresh_staging.sh --no-start`), then deploys with `--force` | James (approved step 4) | current | A branch's migrations must run on production's schema, never on the previous branch's |
+| 2026-12-09 | Staging deploys and refreshes always run production's copies of the scripts (`/var/www/soho/scripts/`) | James (approved step 2) | current | The reviewed scripts on `main` deploy every branch; a feature branch can't change its own deploy |
+| 2026-12-09 | Staging: `/var/www/soho-staging`, `soho-staging.service` on `127.0.0.1:8001`, database `soho_staging` | James (approved Phase 3) | current | Same shape as production on its own port, folder, database and service |
+| 2026-12-09 | Search Console, listings and raising the TTL are optional after the cutover | James | current | Same domain as the old site and every old address redirects, so nothing breaks without them |
 | 2026-12-08 | `/dessert` redirects with a 302; the other old-site redirects stay 301 | James | current | Its target is Sweet Street only while that menu shows, else the food menu; a 301 is cached by browsers and search engines |
 | 2026-12-08 | `deploy.sh` health-checks `SITE_URL`'s host from `.env` (`SOHO_HEALTH_HOST` still overrides); the nginx check always runs, with the basic-auth login only when the netrc exists | James | current | One `.env` change at cutover moves the check too, with no release timed to cutover day; a missing login now fails loudly (401) instead of skipping |
 | 2026-12-08 | Cert for the new domain pre-issued by manual DNS-01, then reissued by webroot after cutover | James | current | The site has a valid cert the moment the A record changes; a manual DNS-01 cert can't renew itself, webroot can |
