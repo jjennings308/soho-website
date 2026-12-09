@@ -7,12 +7,14 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 ## Project facts
 
 - **Site:** SoHo restaurant website — menus (full / game-day / promo), events, content pages, gallery, members and
-  newsletter. Production https://soho.tazcomputer.com.
+  newsletter. Production https://sohopittsburgh.com (live since 2026-12-09); `soho.tazcomputer.com` serves the same
+  install behind basic auth until it becomes staging.
 - **Apps:** `core`, `content`, `media`, `menu`, `events`, `members`, `social`, `staff`.
   `apps/gallery/` is **deprecated — do not extend**.
 - **Server:** VPS `209.46.125.163` (Ionos). App root `/var/www/soho/`, runs as `www-data`, service `soho.service`.
-  The whole site is behind nginx basic auth (still a preview, 2026-12-06). `deploy.sh` checks Gunicorn on
-  `127.0.0.1:8000` and then nginx, with the login from `/etc/soho/healthcheck.netrc` (root only). Deploy log
+  `sohopittsburgh.com` is public; `soho.tazcomputer.com` is behind nginx basic auth. `deploy.sh` checks Gunicorn on
+  `127.0.0.1:8000` and then nginx, as `SITE_URL`'s host (the basic-auth login in `/etc/soho/healthcheck.netrc`, root
+  only, is used for hosts that need it). Deploy log
   `logs/deploy.log`; pre-migration dumps in `backups/pre-migrate/`. Details in `scripts/README.md`. Reference copies
   of the nginx site files are in `deploy/nginx/` (`deploy/README.md`); the server's files are the live ones.
 - **Mail:** errors through `apps.core.alerts.AlertEmailHandler`, script and job reports through
@@ -126,7 +128,7 @@ patterns into new code.
 - **The staff inquiries table is about 60 px wider than a 1280 px desktop** (it stacks on phones; on desktop the page
   scrolls sideways a little).
 - **No restore drill recorded yet:** the first one is due once the backup machine has a backup (`scripts/README.md`).
-- **No staging site** (decided by James 2026-12-05 to close): production moves to sohopittsburgh.com in today's
-  install, and staging is a new clone at soho.tazcomputer.com on the same VPS (`docs/plans/production-cutover.md`).
+- **No staging site** (decided by James 2026-12-05 to close): production moved to sohopittsburgh.com on 2026-12-09;
+  staging becomes a new clone at soho.tazcomputer.com on the same VPS (`docs/plans/production-cutover.md`, Phase 3).
 - **20 known layer exceptions** (see Dependency layers): removed by `docs/plans/layers.md`.
 - `apps/core/utils.py` is a catch-all helper module (`get_banner()`, `get_panel_side()`); it splits in layers plan step 2.

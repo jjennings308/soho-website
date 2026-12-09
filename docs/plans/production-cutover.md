@@ -1,6 +1,6 @@
 # Production cutover + staging environment
 
-Status: in progress (phase 2)
+Status: in progress (phase 2: cutover done 2026-12-09, follow-ups open)
 
 **Goal:** Serve the Django site at `sohopittsburgh.com` (prod) and turn `soho.tazcomputer.com` into a password-protected staging/client-QA environment.
 
@@ -123,9 +123,12 @@ to today's address, production behaves as now.
 
 ## Next task
 
-Phases 0, 1 and 2a are done (2026-12-08); the apex TTL is lowered. Next is the cutover itself: Phase 2 from "remove the
-two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-day checklist. After it, update
-`deploy/nginx/sohopittsburgh.com` to match the server (auth lines gone) in a PR, and do the webroot cert reissue.
+The cutover happened 2026-12-09: `sohopittsburgh.com` is live and public; `soho.tazcomputer.com` still serves the same
+production install, behind basic auth, until Phase 3. Next:
+1. James: raise the TTL back to 1 h once stable (all cutover-day checks passed 2026-12-09).
+2. James: Search Console (domain property, submit `https://sohopittsburgh.com/sitemap.xml`) and the website URL in
+   Google Business Profile, Yelp, OpenTable/Resy and social bios.
+3. Phase 3 (staging) once the cutover has settled.
 
 ## Phase 2 — Prod takes `sohopittsburgh.com`
 
@@ -135,17 +138,18 @@ two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-da
   allowed host.
 - [x] Nginx: a separate file `/etc/nginx/sites-available/sohopittsburgh.com` (Phase 2a), so the
   `soho.tazcomputer.com` block that becomes staging is never touched
-- [ ] At cutover: remove the two `auth_basic` lines from the `sohopittsburgh.com` nginx file; `sudo nginx -t` and
+- [x] At cutover: remove the two `auth_basic` lines from the `sohopittsburgh.com` nginx file; `sudo nginx -t` and
   reload
-- [ ] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
-- [ ] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
-- [ ] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
+- [x] **DNS:** edit the single `WebsiteBuilder Site` A row (`@`) to `209.46.125.163`; don't delete it and add a new one
+- [x] Wait for propagation: `dig +short sohopittsburgh.com @8.8.8.8` returns **only** the VPS IP
+- [x] Only once DNS and the cert are live: change `.env` to `SITE_URL=https://sohopittsburgh.com` and restart
   (`soho.service`). Before then, canonical, sitemap and share links must keep the address that works. `deploy.sh`'s
   health check follows `SITE_URL`'s host, so the next release checks `sohopittsburgh.com` with nothing else to change.
-- [ ] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
+- [x] After cutover, reissue the cert by webroot so it renews on its own (the DNS-01 cert from Phase 2a can't; it
   **must** be replaced before it expires, 90 days from 2026-12-08):
   `sudo certbot certonly --webroot -w /var/www/soho -d sohopittsburgh.com -d www.sohopittsburgh.com --force-renewal`,
   then `sudo certbot renew --dry-run`
+  - 2026-12-09: reissued (valid to 2027-03-09, apex and `www`); `certbot.timer` active.
 - [ ] Verify (see checklist below)
 - [ ] Google Search Console: add the domain property and submit the sitemap
 - [ ] Google Business Profile, Yelp, OpenTable/Resy, and social bios: confirm the website URL
@@ -181,16 +185,20 @@ two `auth_basic` lines" onwards, on a quiet weekday morning, then the cutover-da
 
 Pick a quiet weekday morning. Avoid Friday/Saturday and holiday-event weeks.
 
-- [ ] `https://sohopittsburgh.com` loads the new site with a valid cert
-- [ ] `http://sohopittsburgh.com` → 301 → https apex
-- [ ] `https://www.sohopittsburgh.com` → 301 → apex
-- [ ] `dig +short sohopittsburgh.com @1.1.1.1` and `@8.8.8.8` show only the VPS IP
-- [ ] Admin login works over the new domain (CSRF OK)
-- [ ] Website form sends via smtp2go and arrives
-- [ ] Restaurant email still works: send a test **to** an `@sohopittsburgh.com` mailbox from an outside account
-- [ ] Old URLs from `old-site-urls.txt` redirect to sensible pages
-- [ ] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
-- [ ] Umami shows hits for the new domain
+Checked 2026-12-09 from the dev machine: DNS, redirects, the cert, canonical / OG / JSON-LD / Umami domain,
+`robots.txt`, `sitemap.xml` and all eight old addresses. James checked the admin and staff login, the form email,
+mail to an `@sohopittsburgh.com` mailbox and Umami the same day.
+
+- [x] `https://sohopittsburgh.com` loads the new site with a valid cert
+- [x] `http://sohopittsburgh.com` → 301 → https apex
+- [x] `https://www.sohopittsburgh.com` → 301 → apex
+- [x] `dig +short sohopittsburgh.com @1.1.1.1` and `@8.8.8.8` show only the VPS IP
+- [x] Admin login works over the new domain (CSRF OK)
+- [x] Website form sends via smtp2go and arrives
+- [x] Restaurant email still works: send a test **to** an `@sohopittsburgh.com` mailbox from an outside account
+- [x] Old URLs from `old-site-urls.txt` redirect to sensible pages
+- [x] View source: canonical, JSON-LD, and OG URLs use `https://sohopittsburgh.com`
+- [x] Umami shows hits for the new domain
 - [ ] Raise the TTL back to 1 h once stable
 
 ## Rollback
