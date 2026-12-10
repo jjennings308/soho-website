@@ -90,7 +90,8 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
 - **Media:** `apps/media` is the single library. Deleted files move to `media/gallery/deleted/`;
   `import_media_files` skips that folder. Future S3: Ionos, settings-only change.
 - **Mailing list:** double opt-in; separate unsubscribe token. Production `DEFAULT_FROM_EMAIL` matches the SMTP
-  user; Brevo through django-anymail is the planned later swap.
+  user. The restaurant owner sends newsletters through a third party for now; if they later want to send from the
+  site, Brevo through django-anymail is the planned swap (James, 2026-12-10).
 - **Newsletter interests:** staff edit the list (`Interest`, hide rather than delete). A newsletter with interests goes
   to members who ticked one of them plus members who ticked nothing; a newsletter with none goes to everyone. Ticking
   nothing means every newsletter, and ticks for hidden interests are kept. Always get the audience from
