@@ -1413,6 +1413,74 @@
   color: var(--color-text-primary);
   outline: none;
 }
+/* Newsletter interests: the tick boxes on the confirmation and preferences pages (members/partials/interest_form). */
+.interest-panel {
+  max-width: 28rem;
+  margin: 2.5rem auto 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-footer-divider);
+}
+.interest-form {
+  text-align: left;
+}
+.interest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.interest-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-footer-divider);
+  border-radius: 4px;
+  background: var(--color-bg-primary);
+  cursor: pointer;
+}
+.interest-option:hover,
+.interest-option:focus-within {
+  border-color: var(--color-gold-deep);
+}
+.interest-option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-gold-deep);
+}
+.interest-name {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.interest-note {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+.interest-hint {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.interest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.interest-skip {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  padding: 0.75rem 0.25rem;
+}
 .event-day-notice {
   background-color: var(--color-bg-accent);
   color: var(--color-text-accent);

@@ -263,6 +263,7 @@ Signup flow:
 2. Verification email sent immediately: *"It looks like you signed up for our email list — please confirm."* Contains a confirm link only (no reject link — anyone who didn't sign up simply ignores the email; a reject link would be a harassment vector).
 3. Customer clicks confirm → `is_active=True`, `confirmed_at` set
 4. Unconfirmed records older than 7 days are excluded from all sends; a management command can purge them periodically.
+5. The confirmation page shows the newsletter interest tick boxes (when active interests exist). Choices save to `members:preferences` (`subscribe/preferences/<unsubscribe_token>/`), the same page every newsletter links to as "Choose what you hear about". Ticking nothing means every newsletter; ticks for hidden interests are kept on save. See `docs/plans/newsletter-interests.md`.
 
 ### Models
 

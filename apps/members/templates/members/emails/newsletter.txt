@@ -7,5 +7,6 @@ SoHo Pittsburgh
 {{ site_url }}
 
 You're receiving this because you subscribed to SoHo Pittsburgh emails.
-Unsubscribe: {{ unsubscribe_url }}
+{% if preferences_url %}Choose what you hear about: {{ preferences_url }}
+{% endif %}Unsubscribe: {{ unsubscribe_url }}
 {% endautoescape %}

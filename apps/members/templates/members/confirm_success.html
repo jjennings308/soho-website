@@ -11,8 +11,17 @@
   <p class="text-text-secondary text-lg">
     Thanks, {{ member.first_name }}. Your email address has been confirmed and you're now subscribed to the SoHo Pittsburgh mailing list.
   </p>
-  <a href="{% url 'core:home' %}" class="mt-8 inline-block px-8 py-3 bg-brand-primary text-white font-semibold rounded-sm hover:opacity-90 transition">
-    Back to Home
-  </a>
+  {% if interest_choices %}
+    <div class="interest-panel">
+      <h2 class="text-2xl font-bold text-brand-primary mb-2">What would you like to hear about?</h2>
+      <p class="text-text-secondary mb-6">Tick what interests you. You can change this any time from a link in our emails.</p>
+      {% url 'core:home' as home_url %}
+      {% include "members/partials/interest_form.html" with skip_url=home_url %}
+    </div>
+  {% else %}
+    <a href="{% url 'core:home' %}" class="mt-8 inline-block px-8 py-3 bg-brand-primary text-white font-semibold rounded-sm hover:opacity-90 transition">
+      Back to Home
+    </a>
+  {% endif %}
 </section>
 {% endblock %}
