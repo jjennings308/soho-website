@@ -67,7 +67,7 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   (`sp-shell`, `sp-topbar`, `sp-content`), `sp-card`, `sp-btn` + `--primary` / `--gold` / `--outline` /
   `--danger` / `--sm`, `sp-pill--*`, `sp-table`, `sp-input` / `sp-select` / `sp-textarea` / `sp-label` /
   `sp-help`, `sp-alert--*`, `sp-tag--*`, `sp-grid-2` / `-3` / `-aside` (stack on phones), and text helpers (`sp-muted`, `sp-note`, `sp-meta`, `sp-empty`,
-  `sp-eyebrow`, `sp-link`, `sp-card-link`). A colour that comes from a record is drawn by a template in
+  `sp-eyebrow`, `sp-link`, `sp-card-link`), `sp-popover` (a `<details>` Details popup on a dashboard card). A colour that comes from a record is drawn by a template in
   `apps/staff/templates/staff/components/` (`color_swatch.html`, `color_token_sample.html`,
   `scheme_preset_button.html`). `apps/staff/tests/test_template_colours.py` fails on a `<style>` block or a
   colour in a `style` attribute anywhere else under `apps/staff/templates`.

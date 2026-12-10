@@ -17,16 +17,7 @@ class GalleryView(ListView):
     paginate_by = 8
 
     def get_queryset(self):
-        qs = (
-            MediaItem.objects.filter(
-                owner_type='staff',
-                is_published=True,
-                is_approved=True,
-                media_type='image',
-            )
-            .select_related('category')
-            .exclude(file='')
-        )
+        qs = MediaItem.objects.in_public_gallery().select_related('category')
         slug = self.request.GET.get('category', '').strip()
         if slug:
             qs = qs.filter(category__slug=slug)

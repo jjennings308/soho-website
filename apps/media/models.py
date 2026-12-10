@@ -73,6 +73,14 @@ class MediaCategory(TimeStampedModel):
 # =============================================================================
 
 
+class MediaItemQuerySet(models.QuerySet):
+    def in_public_gallery(self):
+        """What the public /gallery/ page shows. The page and the staff dashboard count both use this."""
+        return self.filter(owner_type='staff', is_published=True, is_approved=True, media_type='image').exclude(
+            file=''
+        )
+
+
 class MediaItem(TimeStampedModel):
     """
     The single source of truth for every image and video on the site.
@@ -215,6 +223,8 @@ class MediaItem(TimeStampedModel):
         help_text='Moderation flag — set True to queue for staff review.',
     )
     flagged_reason = models.TextField(blank=True)
+
+    objects = MediaItemQuerySet.as_manager()
 
     class Meta:
         ordering = ['category__display_order', 'display_order', 'name']

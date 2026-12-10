@@ -2856,6 +2856,27 @@
 .sp-row     { padding: 0.6rem 0; border-bottom: 1px solid var(--color-bg-tertiary); }
 .sp-divider { border-top: 1px solid var(--color-bg-tertiary); margin: 1.5rem 0; }
 .sp-callout { border-left: 3px solid var(--color-gold-primary); }
+
+/* Details popup on a dashboard card: a <details> that opens without JavaScript. Alpine only closes it on Escape or an
+   outside click. On phones the panel is a sheet at the bottom of the screen, so it never runs off the edge. */
+.sp-popover { position: relative; display: inline-block; }
+.sp-popover > summary { list-style: none; cursor: pointer; }
+.sp-popover > summary::-webkit-details-marker { display: none; }
+.sp-popover__panel {
+  position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 50;
+  background: var(--color-white); border: 1px solid var(--color-footer-divider); border-radius: 6px;
+  box-shadow: var(--shadow-md); padding: 1rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .sp-popover__panel { position: absolute; left: 0; right: auto; bottom: auto; top: calc(100% + 0.4rem); width: 20rem; }
+}
+.sp-popover__title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+.sp-popover__list { list-style: none; margin: 0; padding: 0; }
+.sp-popover__list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--color-footer-divider); font-size: 0.9rem; }
+.sp-popover__list li:last-child { border-bottom: 0; }
+.sp-popover__list strong { color: var(--color-text-primary); }
+.sp-popover__note { font-size: 0.78rem; color: var(--color-mid-gray); margin: 0.6rem 0; }
+.sp-popover__actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .sp-well    { background: var(--color-bg-tertiary); border-radius: 6px; }
 
 /* Small tags next to a name (Featured, New …) */

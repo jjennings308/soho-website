@@ -65,6 +65,7 @@ from .forms import (
     VariationFormSet,
 )
 from .help import TOPICS
+from .media_stats import media_library_stats
 from .permissions import MANAGER, STAFF, SUPERUSER, has_access, is_manager
 
 
@@ -139,7 +140,7 @@ class DashboardView(StaffRequiredMixin, View):
         site = SiteSettings.load()
         subscriber_count = SoHoMember.objects.filter(is_active=True, is_email_subscribed=True).count()
         draft_count = Newsletter.objects.filter(sent_at__isnull=True).count()
-        unpublished_count = MediaItem.objects.filter(owner_type='staff', is_published=False).count()
+        media = media_library_stats()
         new_inquiry_count = EventInquiry.objects.filter(status='new').count()
         active_popup = SitePopup.get_active()
         promo_menus = [
@@ -160,7 +161,7 @@ class DashboardView(StaffRequiredMixin, View):
                 'site': site,
                 'subscriber_count': subscriber_count,
                 'draft_count': draft_count,
-                'unpublished_count': unpublished_count,
+                'media': media,
                 'new_inquiry_count': new_inquiry_count,
                 'active_popup': active_popup,
                 'promo_menus': promo_menus,
