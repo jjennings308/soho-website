@@ -185,7 +185,7 @@ Items (`MenuItem`) are a shared library — not owned by any menu. Placement is 
 
 The same item can appear in multiple categories at different prices.
 
-`MenuCategory` has a `display_name` field (see Menu enhancements section) — use it in templates instead of `category.name` for public-facing display. `Weekly specials` is a first-class `menu_type` with date bounds — see Menu enhancements section.
+`MenuCategory` has a `display_name` field (see Menu enhancements section) — use it in templates instead of `category.name` for public-facing display. `Weekly features` (the `weekly_specials` type; renamed from Weekly specials 2026-12-10) is a first-class `menu_type` with date bounds — see Menu enhancements section.
 
 ### Page components
 
@@ -1930,7 +1930,7 @@ Requires a migration. Safe addition — all existing records get `display_name='
 Add to `menu_type` choices:
 
 ```python
-('weekly_specials', 'Weekly Specials'),
+('weekly_specials', 'Weekly Features'),
 ```
 
 Add fields (nullable — no behaviour change for existing menus):

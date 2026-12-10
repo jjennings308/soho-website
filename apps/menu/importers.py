@@ -622,7 +622,7 @@ KIND_DESCRIPTIONS = {
     'items': 'Dishes and drinks: names, descriptions, prices, dietary flags.',
     'variations': 'Sizes or versions of an item with their own price (Pint, Pitcher).',
     'addons': 'Extras that can be added to an item (Add bacon).',
-    'menus': 'The menus themselves: food, drinks, promotions, weekly specials.',
+    'menus': 'The menus themselves: food, drinks, promotions, weekly features.',
     'menu_categories': 'Which categories each menu shows, and in what order.',
     'placements': 'Which items appear in each category, with optional special price.',
     'option_groups': 'Choice lists shown under a category, such as Dressings or Add to Any Salad.',

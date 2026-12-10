@@ -704,7 +704,7 @@ class Menu(RecurrenceMixin, ScheduledModel):
         ('food', 'Food'),
         ('drinks', 'Drinks'),
         ('promo', 'Promotion'),
-        ('weekly_specials', 'Weekly Specials'),
+        ('weekly_specials', 'Weekly Features'),
     ]
 
     # ── Identity ──────────────────────────────────────────────────────────────

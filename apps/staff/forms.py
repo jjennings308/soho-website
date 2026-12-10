@@ -240,7 +240,7 @@ class PlacementAddForm(PlacementForm):
 MENU_GROUPS = [
     ('Basics', ['title', 'display_name', 'description', 'menu_type'], None),
     ('Where it shows', ['role', 'is_active', 'active_from', 'active_until', 'days_of_week'], None),
-    ('Weekly specials', ['valid_from', 'valid_until'], 'weekly_specials'),
+    ('Weekly features', ['valid_from', 'valid_until'], 'weekly_specials'),
     ('Promotion', ['color_scheme', 'homepage_slot', 'homepage_card_image', 'homepage_grid_images'], 'promo'),
 ]
 
@@ -289,7 +289,7 @@ class MenuForm(forms.ModelForm):
             'A menu holding a live role still shows: change its role first.',
             'active_from': "Applies to promotions and the menu's own page, not to a live role or homepage slot.",
             'active_until': "Applies to promotions and the menu's own page, not to a live role or homepage slot.",
-            'valid_from': "The menu shows as this week's specials from this day.",
+            'valid_from': "The menu shows as this week's features from this day.",
             'valid_until': 'Last day it shows.',
             'color_scheme': 'Blank uses the default scheme.',
             'homepage_slot': 'Only one menu can be in each slot. Shows while the menu is Active.',
