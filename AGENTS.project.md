@@ -91,6 +91,10 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   `import_media_files` skips that folder. Future S3: Ionos, settings-only change.
 - **Mailing list:** double opt-in; separate unsubscribe token. Production `DEFAULT_FROM_EMAIL` matches the SMTP
   user; Brevo through django-anymail is the planned later swap.
+- **Newsletter interests:** staff edit the list (`Interest`, hide rather than delete). A newsletter with interests goes
+  to members who ticked one of them plus members who ticked nothing; a newsletter with none goes to everyone. Ticking
+  nothing means every newsletter, and ticks for hidden interests are kept. Always get the audience from
+  `apps.members.newsletter.audience()` (James, 2026-12-10).
 - **After a Django upgrade**, if admin CSS looks wrong, run `collectstatic --clear` once and restart
   (an exception to "no `--clear`", run by James).
 - **Availability markers on cards** are overlays and never change a card's size (James 2026-12-06). Exception:

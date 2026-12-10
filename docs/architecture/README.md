@@ -263,7 +263,7 @@ Signup flow:
 2. Verification email sent immediately: *"It looks like you signed up for our email list — please confirm."* Contains a confirm link only (no reject link — anyone who didn't sign up simply ignores the email; a reject link would be a harassment vector).
 3. Customer clicks confirm → `is_active=True`, `confirmed_at` set
 4. Unconfirmed records older than 7 days are excluded from all sends; a management command can purge them periodically.
-5. The confirmation page shows the newsletter interest tick boxes (when active interests exist). Choices save to `members:preferences` (`subscribe/preferences/<unsubscribe_token>/`), the same page every newsletter links to as "Choose what you hear about". Ticking nothing means every newsletter; ticks for hidden interests are kept on save. See `docs/plans/newsletter-interests.md`.
+5. The confirmation page shows the newsletter interest tick boxes (when active interests exist). Choices save to `members:preferences` (`subscribe/preferences/<unsubscribe_token>/`), the same page every newsletter links to as "Choose what you hear about". Ticking nothing means every newsletter; ticks for hidden interests are kept on save. See `docs/plans/done/newsletter-interests.md`.
 
 ### Models
 
@@ -419,7 +419,8 @@ Purpose-built dashboard for customer's staff. Intentionally simpler than Django 
 | `/staff/menu/items/` | Menu item list with filters (name, availability, flags); name + Edit (managers) / View (Tier 2) per row open the item page, with `?next=` back to the filtered list; **+ Add Item** (managers) opens `/staff/menu/items/add/` |
 | `/staff/menu/items/<pk>/` | Item page — Details and Sizes & add-ons tabs (edit for managers, read-only for Tier 2; one Save), On menus tab (place in categories — saved immediately), Pictures tab (add via thumbnail picker, make main, reorder, remove — saved immediately). See *Menu item editing in the staff portal* |
 | `/staff/menu/items/<pk>/images/` | Old images page — now a redirect to the item page's Pictures tab |
-| `/staff/newsletter/` | List drafts and sent newsletters; compose new draft; review and send |
+| `/staff/newsletter/` | List drafts and sent newsletters; compose new draft (choose its interests); review the audience and send |
+| `/staff/newsletter/interests/` | Newsletter interests (the sign-up tick boxes): list with reachable-people counts, add, edit, hide |
 | `/staff/popups/` | List, add, edit, delete site popups |
 | `/staff/inquiries/` | List event inquiries; filter by status; update status (new/contacted/closed); delete |
 | `/staff/help/` | Task-based help for every tier (topics filtered by tier). Each portal page has a "?" icon in its banner (desktop title bar and phone top bar) that opens a short "How this page works" tip linking to its topic (`staff/partials/_page_tip.html`). Content: `apps/staff/help.py` (topics + per-page tips) and `staff/help.html` — tests fail if a portal page has no tip or the two drift apart |
