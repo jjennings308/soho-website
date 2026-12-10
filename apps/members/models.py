@@ -2,11 +2,57 @@ import uuid
 
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
 
 from apps.core.models import TimeStampedModel
 
 User = get_user_model()
+
+
+class Interest(TimeStampedModel):
+    """
+    A topic people can ask to hear about (Events, Weekly features, ...). Staff edit the list; hiding an interest
+    (is_active off) keeps what members already ticked. Newsletters can be sent to one or more interests; see
+    apps.members.newsletter.audience.
+    """
+
+    name = models.CharField(max_length=60, unique=True, help_text='Shown next to the tick box, e.g. "Events".')
+    slug = models.SlugField(
+        max_length=80,
+        unique=True,
+        blank=True,
+        help_text='Generated from the name the first time it is saved; never changes if you rename it.',
+    )
+    description = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text='Optional one line under the tick box, e.g. "Live music, trivia and private parties".',
+    )
+    display_order = models.PositiveIntegerField(default=0, help_text='Lower numbers show first.')
+    is_active = models.BooleanField(
+        default=True,
+        help_text='Untick to stop offering this interest. People who already ticked it keep it.',
+    )
+
+    class Meta:
+        db_table = 'members_interest'
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        # Generated from the name only when empty (-2, -3 on a clash) and never changed on rename.
+        if not self.slug:
+            base = slugify(self.name) or 'interest'
+            slug = base
+            n = 2
+            while Interest.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f'{base}-{n}'
+                n += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
 
 class SoHoMember(TimeStampedModel):
@@ -18,6 +64,12 @@ class SoHoMember(TimeStampedModel):
     confirmation_token = models.UUIDField(default=uuid.uuid4, unique=True)
     unsubscribe_token = models.UUIDField(default=uuid.uuid4, unique=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    interests = models.ManyToManyField(
+        Interest,
+        blank=True,
+        related_name='members',
+        help_text='What they asked to hear about. Ticking nothing means they get every newsletter.',
+    )
 
     class Meta:
         verbose_name = 'SoHo Member'
@@ -33,6 +85,15 @@ class Newsletter(TimeStampedModel):
     body = CKEditor5Field()
     sent_at = models.DateTimeField(null=True, blank=True)
     recipient_count = models.PositiveIntegerField(default=0)
+    interests = models.ManyToManyField(
+        Interest,
+        blank=True,
+        related_name='newsletters',
+        help_text=(
+            'Who gets it. Leave empty to send to everyone. Otherwise: people who ticked any of these, '
+            "plus people who haven't chosen any interests yet."
+        ),
+    )
     sent_by = models.ForeignKey(
         User,
         null=True,

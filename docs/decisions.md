@@ -3,6 +3,13 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-10 — Newsletter interests (James)
+
+- People can tick what they want to hear about (Events, Weekly features, …) on the page the confirmation link opens,
+  and change it later from a link in every newsletter. Staff pick each newsletter's audience by interest; the list of
+  interests is staff-editable. A member who ticked nothing gets every newsletter, so nobody already on the list is
+  cut off. Plan: `docs/plans/newsletter-interests.md`.
+
 ## 2026-12-09 — Production and staging are live (James)
 
 - Production is https://sohopittsburgh.com (cutover 2026-12-09); staging is https://soho.tazcomputer.com, behind

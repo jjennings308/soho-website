@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from html import unescape
 
 from django.core.mail import EmailMultiAlternatives, get_connection
+from django.db.models import Q
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -60,6 +61,23 @@ def html_to_text(html):
     return text.strip()
 
 
+def audience(newsletter):
+    """
+    The members `newsletter` goes to, as a queryset.
+
+    Always confirmed, subscribed members. A newsletter with no interests goes to all of them. One with interests
+    goes to members who ticked any of those interests, plus members who ticked nothing (no preference means every
+    newsletter, so nobody on the list before interests existed is cut off). Each member appears once.
+    An interest hidden since still counts for members who ticked it (James 2026-12-10).
+    """
+    members = SoHoMember.objects.filter(is_active=True, is_email_subscribed=True)
+    interest_ids = list(newsletter.interests.values_list('pk', flat=True))
+    if not interest_ids:
+        return members
+    # One filter() call, so both conditions use the same join: members with no interest rows have a NULL there.
+    return members.filter(Q(interests__in=interest_ids) | Q(interests__isnull=True)).distinct()
+
+
 def _build_message(newsletter, member, base_url):
     unsubscribe_url = base_url.rstrip('/') + reverse('members:unsubscribe', kwargs={'token': member.unsubscribe_token})
     context = {
@@ -94,7 +112,7 @@ def _build_message(newsletter, member, base_url):
 
 def send_newsletter(newsletter, *, sent_by, base_url):
     """
-    Send `newsletter` to every confirmed, subscribed member, one email each.
+    Send `newsletter` to its audience (see audience()), one email each.
 
     The newsletter is claimed by an atomic update before anything is sent, so
     a double-click or a second staff member can never send it twice. Returns
@@ -113,7 +131,7 @@ def send_newsletter(newsletter, *, sent_by, base_url):
         return None
     newsletter.refresh_from_db()
 
-    members = list(SoHoMember.objects.filter(is_active=True, is_email_subscribed=True))
+    members = list(audience(newsletter))
     sent = failed = 0
     connection = get_connection()
     try:
