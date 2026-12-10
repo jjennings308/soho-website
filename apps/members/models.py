@@ -85,6 +85,15 @@ class Newsletter(TimeStampedModel):
     body = CKEditor5Field()
     sent_at = models.DateTimeField(null=True, blank=True)
     recipient_count = models.PositiveIntegerField(default=0)
+    interests = models.ManyToManyField(
+        Interest,
+        blank=True,
+        related_name='newsletters',
+        help_text=(
+            'Who gets it. Leave empty to send to everyone. Otherwise: people who ticked any of these, '
+            "plus people who haven't chosen any interests yet."
+        ),
+    )
     sent_by = models.ForeignKey(
         User,
         null=True,
