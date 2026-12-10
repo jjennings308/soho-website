@@ -64,6 +64,12 @@ class SoHoMember(TimeStampedModel):
     confirmation_token = models.UUIDField(default=uuid.uuid4, unique=True)
     unsubscribe_token = models.UUIDField(default=uuid.uuid4, unique=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    interests = models.ManyToManyField(
+        Interest,
+        blank=True,
+        related_name='members',
+        help_text='What they asked to hear about. Ticking nothing means they get every newsletter.',
+    )
 
     class Meta:
         verbose_name = 'SoHo Member'
