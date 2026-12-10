@@ -2,6 +2,7 @@
 {% block title %}Newsletter{% endblock %}
 {% block page_title %}Newsletter{% endblock %}
 {% block topbar_actions %}
+  <a href="{% url 'staff:newsletter_interests' %}" class="sp-btn sp-btn--outline">Interests</a>
   <a href="{% url 'staff:newsletter_compose' %}" class="sp-btn sp-btn--primary">+ Compose</a>
 {% endblock %}
 
