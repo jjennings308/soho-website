@@ -1,6 +1,6 @@
 # Newsletter interests
 
-Status: in progress (phase 3 built, awaiting approval)
+Status: done 2026-12-10
 
 **Goal:** People who join the mailing list can tick what they want to hear about (Events, Weekly features, …) on the
 page the confirmation link opens, and staff can send a newsletter to just the people interested in a topic.

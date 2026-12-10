@@ -8,7 +8,7 @@ their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 - People can tick what they want to hear about (Events, Weekly features, …) on the page the confirmation link opens,
   and change it later from a link in every newsletter. Staff pick each newsletter's audience by interest; the list of
   interests is staff-editable. A member who ticked nothing gets every newsletter, so nobody already on the list is
-  cut off. Plan: `docs/plans/newsletter-interests.md`.
+  cut off. Plan: `docs/plans/done/newsletter-interests.md`.
 
 ## 2026-12-09 — Production and staging are live (James)
 
