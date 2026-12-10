@@ -664,12 +664,12 @@ class MenuAdmin(admin.ModelAdmin):
             },
         ),
         (
-            'Weekly Specials Dates',
+            'Weekly Features Dates',
             {
                 'fields': ('valid_from', 'valid_until'),
                 'classes': ('collapse',),
                 'description': (
-                    'Only used for menu_type=Weekly Specials. '
+                    'Only used for menu_type=Weekly Features. '
                     'Set valid_from and valid_until to the week this menu is live. '
                     'The menu auto-hides when valid_until passes.'
                 ),
