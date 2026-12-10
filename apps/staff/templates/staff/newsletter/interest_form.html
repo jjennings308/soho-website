@@ -1,0 +1,43 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'staff:newsletter_interests' %}" class="sp-btn sp-btn--outline">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="sp-card" style="max-width:560px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+      <input class="sp-input" type="text" id="{{ form.name.id_for_label }}" name="name" maxlength="60" value="{{ form.name.value|default:'' }}" required>
+      <div class="sp-help">{{ form.name.help_text }}</div>
+      {% if form.name.errors %}<div class="sp-field-error">{{ form.name.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.description.id_for_label }}">Description <span class="sp-label-note">(optional)</span></label>
+      <input class="sp-input" type="text" id="{{ form.description.id_for_label }}" name="description" maxlength="160" value="{{ form.description.value|default:'' }}">
+      <div class="sp-help">{{ form.description.help_text }}</div>
+      {% if form.description.errors %}<div class="sp-field-error">{{ form.description.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.display_order.id_for_label }}">{{ form.display_order.label }}</label>
+      <input class="sp-input" type="number" min="0" id="{{ form.display_order.id_for_label }}" name="display_order" value="{{ form.display_order.value|default:'0' }}">
+      <div class="sp-help">{{ form.display_order.help_text }}</div>
+      {% if form.display_order.errors %}<div class="sp-field-error">{{ form.display_order.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="sp-field">
+      <label class="sp-checkbox-row">
+        <input class="sp-check" type="checkbox" name="is_active"{% if form.is_active.value %} checked{% endif %}>
+        <span>{{ form.is_active.label }}</span>
+      </label>
+      <div class="sp-help">Hiding keeps what people already ticked; it only removes the box for new choices.</div>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+      <button type="submit" class="sp-btn sp-btn--primary">Save</button>
+      <a href="{% url 'staff:newsletter_interests' %}" class="sp-btn sp-btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

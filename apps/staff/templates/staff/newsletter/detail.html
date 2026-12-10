@@ -13,7 +13,7 @@
     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
       {% if newsletter.is_draft %}
         <span class="sp-pill sp-pill--gray">Draft</span>
-        <span class="sp-empty">{{ subscriber_count }} subscriber{{ subscriber_count|pluralize }} will receive this.</span>
+        <span class="sp-empty">{{ subscriber_count }} subscriber{{ subscriber_count|pluralize }} will receive this{% if interests %} (interested in {{ interests|join:", " }}, plus anyone who hasn't chosen){% else %} (everyone){% endif %}.</span>
         <div style="display:flex;gap:0.75rem;margin-left:auto;align-items:center;">
           <a href="{% url 'staff:newsletter_edit' newsletter.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a>
           <form method="post" action="{% url 'staff:newsletter_copy' newsletter.pk %}">
@@ -22,13 +22,13 @@
           </form>
           <form method="post" action="{% url 'staff:newsletter_send' newsletter.pk %}">
             {% csrf_token %}
-            {% include "staff/partials/_confirm_button.html" with label="&#9654; Send Now" question="Send it to every subscriber now?" button_class="sp-btn sp-btn--gold" yes="Send" only %}
+            {% include "staff/partials/_confirm_button.html" with label="&#9654; Send Now" question="Send it to these subscribers now?" button_class="sp-btn sp-btn--gold" yes="Send" only %}
           </form>
         </div>
       {% else %}
         <span class="sp-pill sp-pill--green">Sent</span>
         <span class="sp-empty">
-          Sent {{ newsletter.sent_at|date:"M j, Y g:i A" }} to {{ newsletter.recipient_count }} subscriber{{ newsletter.recipient_count|pluralize }}
+          Sent {{ newsletter.sent_at|date:"M j, Y g:i A" }} to {{ newsletter.recipient_count }} subscriber{{ newsletter.recipient_count|pluralize }}{% if interests %} (interested in {{ interests|join:", " }}){% endif %}
           {% if newsletter.sent_by %}by {{ newsletter.sent_by.get_full_name|default:newsletter.sent_by.username }}{% endif %}.
         </span>
         <form method="post" action="{% url 'staff:newsletter_copy' newsletter.pk %}" style="margin-left:auto;">

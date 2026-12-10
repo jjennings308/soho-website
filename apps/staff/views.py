@@ -6,7 +6,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.db import transaction
-from django.db.models import Count, Max, Prefetch
+from django.db.models import Count, Max, Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -22,8 +22,8 @@ from apps.events import importers as event_importers
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.media.services import delete_media_item
-from apps.members.models import Newsletter, SoHoMember
-from apps.members.newsletter import send_newsletter
+from apps.members.models import Interest, Newsletter, SoHoMember
+from apps.members.newsletter import audience, send_newsletter
 from apps.menu import importers as menu_importers
 from apps.menu import whole_menu
 from apps.menu.models import (
@@ -45,6 +45,7 @@ from .forms import (
     ColorSchemeForm,
     EventForm,
     HoursNoteForm,
+    InterestForm,
     MediaItemEditForm,
     MediaItemUploadForm,
     MenuCategoryAddForm,
@@ -476,13 +477,13 @@ class NewsletterComposeView(StaffRequiredMixin, View):
 class NewsletterDetailView(StaffRequiredMixin, View):
     def get(self, request, pk):
         newsletter = get_object_or_404(Newsletter, pk=pk)
-        subscriber_count = SoHoMember.objects.filter(is_active=True, is_email_subscribed=True).count()
         return render(
             request,
             'staff/newsletter/detail.html',
             {
                 'newsletter': newsletter,
-                'subscriber_count': subscriber_count,
+                'subscriber_count': audience(newsletter).count(),
+                'interests': newsletter.interests.all(),
             },
         )
 
@@ -545,6 +546,7 @@ class NewsletterCopyView(StaffRequiredMixin, View):
             subject=f'Copy of {original.subject}',
             body=original.body,
         )
+        copy.interests.set(original.interests.all())
         return redirect('staff:newsletter_edit', pk=copy.pk)
 
 
@@ -553,6 +555,48 @@ class NewsletterDeleteView(StaffRequiredMixin, View):
         newsletter = get_object_or_404(Newsletter, pk=pk, sent_at__isnull=True)
         newsletter.delete()
         return redirect('staff:newsletter')
+
+
+class NewsletterInterestListView(StaffRequiredMixin, View):
+    def get(self, request):
+        # Count only people a newsletter could reach: confirmed and still subscribed.
+        reachable = Q(members__is_active=True, members__is_email_subscribed=True)
+        interests = Interest.objects.annotate(member_count=Count('members', filter=reachable, distinct=True))
+        return render(request, 'staff/newsletter/interests.html', {'interests': interests})
+
+
+class NewsletterInterestAddView(StaffRequiredMixin, View):
+    def get(self, request):
+        return render(
+            request, 'staff/newsletter/interest_form.html', {'form': InterestForm(), 'title': 'Add Interest'}
+        )
+
+    def post(self, request):
+        form = InterestForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Interest added.')
+            return redirect('staff:newsletter_interests')
+        return render(request, 'staff/newsletter/interest_form.html', {'form': form, 'title': 'Add Interest'})
+
+
+class NewsletterInterestEditView(StaffRequiredMixin, View):
+    def _render(self, request, form, interest):
+        context = {'form': form, 'interest': interest, 'title': 'Edit Interest'}
+        return render(request, 'staff/newsletter/interest_form.html', context)
+
+    def get(self, request, pk):
+        interest = get_object_or_404(Interest, pk=pk)
+        return self._render(request, InterestForm(instance=interest), interest)
+
+    def post(self, request, pk):
+        interest = get_object_or_404(Interest, pk=pk)
+        form = InterestForm(request.POST, instance=interest)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Interest saved.')
+            return redirect('staff:newsletter_interests')
+        return self._render(request, form, interest)
 
 
 # ── Event Inquiries ───────────────────────────────────────────────────────────

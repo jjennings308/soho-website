@@ -5,7 +5,7 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 from apps.core.models import ColorScheme, OpeningHours, SitePopup, SiteSettings
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
-from apps.members.models import Newsletter
+from apps.members.models import Interest, Newsletter
 from apps.menu.models import (
     Menu,
     MenuCategory,
@@ -597,9 +597,29 @@ OptionChoiceFormSet = forms.inlineformset_factory(
 class NewsletterForm(forms.ModelForm):
     class Meta:
         model = Newsletter
-        fields = ['subject', 'body']
+        fields = ['subject', 'body', 'interests']
         widgets = {
             'body': CKEditor5Widget(config_name='newsletter', attrs={'required': True}),
+            'interests': forms.CheckboxSelectMultiple,
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Active interests, plus any hidden one already on this draft so saving never drops it silently.
+        keep = self.instance.interests.values_list('pk', flat=True) if self.instance.pk else []
+        self.fields['interests'].queryset = Interest.objects.filter(Q(is_active=True) | Q(pk__in=keep))
+        self.fields['interests'].required = False
+
+
+class InterestForm(forms.ModelForm):
+    class Meta:
+        model = Interest
+        fields = ['name', 'description', 'display_order', 'is_active']
+        labels = {'name': 'Name', 'display_order': 'Order', 'is_active': 'Show on the signup choices'}
+        help_texts = {
+            'name': 'What visitors see next to the tick box, e.g. Events.',
+            'description': 'Optional short line under the name.',
+            'display_order': 'Lower numbers come first.',
         }
 
 

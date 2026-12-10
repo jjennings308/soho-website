@@ -1,6 +1,6 @@
 # Newsletter interests
 
-Status: in progress (phase 2 built, awaiting approval; phase 3 next)
+Status: in progress (phase 3 built, awaiting approval)
 
 **Goal:** People who join the mailing list can tick what they want to hear about (Events, Weekly features, …) on the
 page the confirmation link opens, and staff can send a newsletter to just the people interested in a topic.
@@ -47,7 +47,12 @@ admin, 19 tests. After it is merged and released, James runs `manage.py seed_int
 
 Phase 2 is built on `newsletter-interests-public` (2026-12-10): preferences page, tick boxes on the confirmation page,
 "Choose what you hear about" link in every newsletter, styles, tests. Stage with `scripts/stage.sh newsletter-interests-public`
-after Phase 1's branch is merged or alongside it (it builds on Phase 1's migrations). Then phase 3.
+after Phase 1's branch is merged or alongside it (it builds on Phase 1's migrations). James tested it on staging: good.
+
+Phase 3 is built on `newsletter-interests-staff` (2026-12-10): Interests page, add/edit, audience tick boxes on compose and
+edit, audience and count on the newsletter page, Duplicate copies the audience, help text, 14 tests. Stage with
+`scripts/stage.sh newsletter-interests-staff`. Last step: after all three PRs are merged and released, run `seed_interests`
+on production, then set the plan to done and move it to `docs/plans/done/`.
 
 ## Design log
 
@@ -55,6 +60,8 @@ Newest first.
 
 | Date | Decision | Who | Status | Why |
 |---|---|---|---|---|
+| 2026-12-10 | Interest pages are manager-only (Tier 1), like the rest of the Newsletter section; the plan said Tier 2 would see them read-only | Claude, James confirmed 2026-12-10 | current | Tier 2 already gets 403 on every newsletter page; one rule is simpler |
+| 2026-12-10 | Duplicate copies a newsletter's audience | Claude, James confirmed 2026-12-10 | current | A copy of a targeted newsletter is normally targeted the same way |
 | 2026-12-10 | Ticking nothing means every newsletter | James | current | Nobody already on the list stops receiving mail |
 | 2026-12-10 | Staff-editable interest list (a model), hidden rather than deleted | James | current | Staff can change topics without a release; hiding keeps what people already ticked |
 | 2026-12-10 | Interests choose each newsletter's audience; people can change them from a newsletter link | James | current | Targeting is the point; a link in every email keeps choices current |

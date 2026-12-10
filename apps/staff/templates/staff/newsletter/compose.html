@@ -28,6 +28,19 @@
         {% if form.body.errors %}<div class="sp-field-error">{{ form.body.errors.0 }}</div>{% endif %}
       </div>
 
+      {% if form.interests.field.queryset %}
+      <div class="sp-field">
+        <span class="sp-label">Who should get this?</span>
+        {% for choice in form.interests %}
+          <label class="sp-checkbox-row" style="margin-bottom:0.4rem;">
+            {{ choice.tag }} <span>{{ choice.choice_label }}</span>
+          </label>
+        {% endfor %}
+        <div class="sp-help">Leave all unticked to send to everyone. Ticked: people interested in these, plus people who haven't chosen yet.</div>
+        {% if form.interests.errors %}<div class="sp-field-error">{{ form.interests.errors.0 }}</div>{% endif %}
+      </div>
+      {% endif %}
+
       <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
         <button type="submit" class="sp-btn sp-btn--primary">Save Draft</button>
         <a href="{% if newsletter %}{% url 'staff:newsletter_detail' newsletter.pk %}{% else %}{% url 'staff:newsletter' %}{% endif %}" class="sp-btn sp-btn--outline">Cancel</a>

@@ -107,7 +107,7 @@ PAGE_TIPS = {
     ),
     'newsletter_compose': (
         'newsletter',
-        'Write and save as a draft first — nothing is sent until you press Send Now on the next page.',
+        'Write and save as a draft first — nothing is sent until you press Send Now on the next page. Tick interests to aim it at those readers.',
     ),
     'newsletter_edit': (
         'newsletter',
@@ -115,7 +115,19 @@ PAGE_TIPS = {
     ),
     'newsletter_detail': (
         'newsletter',
-        'Check the preview carefully. Send Now goes to every confirmed subscriber and cannot be undone.',
+        'Check the preview and the audience. Send Now goes to the people counted here and cannot be undone.',
+    ),
+    'newsletter_interests': (
+        'newsletter',
+        'Interests are the tick boxes people see after confirming. Hide one rather than deleting it; people who ticked it keep it.',
+    ),
+    'newsletter_interest_add': (
+        'newsletter',
+        'Use a short name people recognise, like Events. The optional line under it explains what they will get.',
+    ),
+    'newsletter_interest_edit': (
+        'newsletter',
+        "Renaming changes what visitors see. Untick the show box to hide it from new sign-ups without losing anyone's choice.",
     ),
     'popups': ('popups', 'Only one popup can be live at a time — activating one switches the others off.'),
     'popup_add': ('popups', 'Popups start switched off. Save, then activate it from the list when you are ready.'),

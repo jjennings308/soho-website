@@ -1,0 +1,44 @@
+{% extends "staff/base.html" %}
+{% block title %}Newsletter interests{% endblock %}
+{% block page_title %}Newsletter interests{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'staff:newsletter' %}" class="sp-btn sp-btn--outline">← Newsletter</a>
+  <a href="{% url 'staff:newsletter_interest_add' %}" class="sp-btn sp-btn--primary">+ Add interest</a>
+{% endblock %}
+
+{% block content %}
+<div class="sp-card">
+  <p class="sp-note">These are the tick boxes people see after confirming their email. People who tick nothing get every newsletter.</p>
+  {% if interests %}
+    <table class="sp-table sp-table--stack">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Shown</th>
+          <th>People</th>
+          <th>Order</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for interest in interests %}
+        <tr>
+          <td>
+            <strong>{{ interest.name }}</strong>
+            {% if interest.description %}<div class="sp-muted">{{ interest.description }}</div>{% endif %}
+          </td>
+          <td data-label="Shown">
+            {% if interest.is_active %}<span class="sp-pill sp-pill--green">Shown</span>{% else %}<span class="sp-pill sp-pill--gray">Hidden</span>{% endif %}
+          </td>
+          <td data-label="People">{{ interest.member_count }}</td>
+          <td data-label="Order">{{ interest.display_order }}</td>
+          <td><a href="{% url 'staff:newsletter_interest_edit' interest.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="sp-empty">No interests yet. <a class="sp-link" href="{% url 'staff:newsletter_interest_add' %}">Add one &rarr;</a></p>
+  {% endif %}
+</div>
+{% endblock %}
