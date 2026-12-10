@@ -1,0 +1,24 @@
+{# The interest tick boxes. Posts to the preferences page, which saves them (no JavaScript needed). #}
+{# Expects: member, interest_choices (active interests with is_ticked), error (optional), skip_url (optional). #}
+<form method="post" action="{% url 'members:preferences' member.unsubscribe_token %}" class="interest-form">
+  {% csrf_token %}
+  {% if error %}<p class="subscribe-error">{{ error }}</p>{% endif %}
+  <ul class="interest-list">
+    {% for interest in interest_choices %}
+    <li>
+      <label class="interest-option">
+        <input type="checkbox" name="interests" value="{{ interest.pk }}"{% if interest.is_ticked %} checked{% endif %}>
+        <span>
+          <span class="interest-name">{{ interest.name }}</span>
+          {% if interest.description %}<span class="interest-note">{{ interest.description }}</span>{% endif %}
+        </span>
+      </label>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="interest-hint">Not sure? Leave them all unticked and we'll send you everything.</p>
+  <div class="interest-actions">
+    <button type="submit" class="btn btn-primary">Save my choices</button>
+    {% if skip_url %}<a href="{{ skip_url }}" class="interest-skip">Skip for now</a>{% endif %}
+  </div>
+</form>

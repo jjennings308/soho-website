@@ -1,6 +1,6 @@
 # Newsletter interests
 
-Status: in progress (phase 2 next)
+Status: in progress (phase 2 built, awaiting approval; phase 3 next)
 
 **Goal:** People who join the mailing list can tick what they want to hear about (Events, Weekly features, …) on the
 page the confirmation link opens, and staff can send a newsletter to just the people interested in a topic.
@@ -41,9 +41,13 @@ members who ticked it earlier.
 
 ## Next task
 
-Phase 1 is built on `newsletter-interests-data` (2026-12-10): models and migrations 0002–0004,
-`audience()`, `seed_interests`, admin, 19 tests. After it is merged and released, James runs
-`manage.py seed_interests` on the server and on staging (as `www-data`, from the app folder). Then phase 2.
+Phase 1 (PR #54, branch `newsletter-interests-data`): models, migrations 0002–0004, `audience()`, `seed_interests`,
+admin, 19 tests. After it is merged and released, James runs `manage.py seed_interests` on the server and on staging
+(as `www-data`, from the app folder).
+
+Phase 2 is built on `newsletter-interests-public` (2026-12-10): preferences page, tick boxes on the confirmation page,
+"Choose what you hear about" link in every newsletter, styles, tests. Stage with `scripts/stage.sh newsletter-interests-public`
+after Phase 1's branch is merged or alongside it (it builds on Phase 1's migrations). Then phase 3.
 
 ## Design log
 

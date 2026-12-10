@@ -28,6 +28,10 @@
 {% block footer_extra %}
   <p style="margin:6px 0 0 0;font-size:12px;color:#aaaaaa;font-family:sans-serif;">
     You're receiving this because you subscribed to SoHo Pittsburgh emails.<br>
+    {% if preferences_url %}
+    <a href="{{ preferences_url }}" style="color:#aaaaaa;text-decoration:underline;">Choose what you hear about</a>
+    {% if unsubscribe_url %}&nbsp;&middot;&nbsp;{% endif %}
+    {% endif %}
     {% if unsubscribe_url %}
     <a href="{{ unsubscribe_url }}" style="color:#aaaaaa;text-decoration:underline;">Unsubscribe</a>
     {% endif %}

@@ -80,10 +80,12 @@ def audience(newsletter):
 
 def _build_message(newsletter, member, base_url):
     unsubscribe_url = base_url.rstrip('/') + reverse('members:unsubscribe', kwargs={'token': member.unsubscribe_token})
+    preferences_url = base_url.rstrip('/') + reverse('members:preferences', kwargs={'token': member.unsubscribe_token})
     context = {
         'newsletter': newsletter,
         'member': member,
         'unsubscribe_url': unsubscribe_url,
+        'preferences_url': preferences_url,
         'site_url': base_url,
     }
     html_body = prepare_newsletter_html(render_to_string('members/emails/newsletter.html', context), base_url)

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{# Reached from a private token link: noindex, no canonical link, no analytics (cutover plan phase 1). #}
+{% block canonical %}{% endblock %}
+{% block analytics %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block title %}What would you like to hear about?{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 py-20 text-center">
+  {% if not member.is_email_subscribed %}
+    <h1 class="text-3xl font-bold text-brand-primary mb-4">You're unsubscribed</h1>
+    <p class="text-text-secondary text-lg">
+      {{ member.email }} isn't on our email list right now, so there's nothing to choose. You can sign up again from our home page.
+    </p>
+    <a href="{% url 'core:home' %}" class="btn btn-primary mt-8">Back to Home</a>
+  {% elif not interest_choices %}
+    <h1 class="text-3xl font-bold text-brand-primary mb-4">Nothing to choose just yet</h1>
+    <p class="text-text-secondary text-lg">You'll get all of our emails. Check back here soon.</p>
+    <a href="{% url 'core:home' %}" class="btn btn-primary mt-8">Back to Home</a>
+  {% else %}
+    <h1 class="text-3xl font-bold text-brand-primary mb-4">What would you like to hear about?</h1>
+    <p class="text-text-secondary text-lg mb-8">
+      Tick what interests you, {{ member.first_name }}. You can change this any time from a link in our emails.
+    </p>
+    {% include "members/partials/interest_form.html" %}
+    <a href="{% url 'core:home' %}" class="interest-skip mt-8 inline-block">Back to Home</a>
+  {% endif %}
+</section>
+{% endblock %}

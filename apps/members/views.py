@@ -2,10 +2,11 @@ import logging
 import smtplib
 import uuid
 
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -15,7 +16,8 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core.utils import clear_throttle, client_ip, honeypot_tripped, is_throttled
 
-from .models import SoHoMember
+from .forms import InterestPreferencesForm
+from .models import Interest, SoHoMember
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +145,53 @@ class ConfirmView(View):
             member.is_email_subscribed = True
             member.confirmed_at = timezone.now()
             member.save(update_fields=['is_active', 'is_email_subscribed', 'confirmed_at'])
-        return render(request, 'members/confirm_success.html', {'member': member})
+        return render(
+            request,
+            'members/confirm_success.html',
+            {'member': member, 'interest_choices': interest_choices(member)},
+        )
+
+
+def interest_choices(member):
+    """The active interests, each marked with whether this member has ticked it."""
+    ticked = set(member.interests.values_list('pk', flat=True))
+    choices = list(Interest.objects.filter(is_active=True))
+    for interest in choices:
+        interest.is_ticked = interest.pk in ticked
+    return choices
+
+
+class PreferencesView(View):
+    """
+    Choose what to hear about. The private unsubscribe token in the URL is the authorization, as for unsubscribing,
+    so a link in any newsletter works. GET shows the choices; POST saves and redirects back with a message.
+    A normal form post (CSRF on), so it also works without JavaScript.
+    """
+
+    def get_member(self, token):
+        # Never-confirmed addresses have no business here: the confirmation page is the way in.
+        return get_object_or_404(SoHoMember, unsubscribe_token=token, is_active=True)
+
+    def render_page(self, request, member, *, error=''):
+        return render(
+            request,
+            'members/preferences.html',
+            {'member': member, 'interest_choices': interest_choices(member), 'error': error},
+        )
+
+    def get(self, request, token):
+        return self.render_page(request, self.get_member(token))
+
+    def post(self, request, token):
+        member = self.get_member(token)
+        if not member.is_email_subscribed:
+            return self.render_page(request, member)
+        form = InterestPreferencesForm(request.POST, member=member)
+        if not form.is_valid():
+            return self.render_page(request, member, error=' '.join(form.errors['interests']))
+        form.save()
+        messages.success(request, 'Thanks, your choices are saved.')
+        return redirect('members:preferences', token=token)
 
 
 @method_decorator(csrf_exempt, name='dispatch')
