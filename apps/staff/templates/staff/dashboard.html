@@ -36,13 +36,31 @@
   </div>
 
   <div class="sp-card">
-    <div class="sp-card__label">Unpublished Photos</div>
-    <div class="sp-card__value">{{ unpublished_count }}</div>
-    <div class="sp-card__sub">
-      {% if staff_is_manager %}
-      <a class="sp-card-link" href="{% url 'staff:media_library' %}?pub=hidden">View &rarr;</a>
-      {% endif %}
-    </div>
+    <div class="sp-card__label">Media library</div>
+    <div class="sp-card__value">{{ media.total }}</div>
+    <div class="sp-card__sub">items cataloged</div>
+    <details class="sp-popover" style="margin-top:0.5rem;" x-data
+             @keydown.escape.window="$el.open = false" @click.outside="$el.open = false">
+      <summary class="sp-card-link">Details &rarr;</summary>
+      <div class="sp-popover__panel">
+        <div class="sp-popover__title">How the library is used</div>
+        <ul class="sp-popover__list">
+          <li><span>Menu items</span><strong>{{ media.on_menu_items }}</strong></li>
+          <li><span>Gallery</span><strong>{{ media.in_gallery }}</strong></li>
+          <li><span>Site pages</span><strong>{{ media.on_site_pages }}</strong></li>
+          <li><span>Not used anywhere</span><strong>{{ media.unused }}</strong></li>
+          <li><span>Hidden from the gallery</span><strong>{{ media.hidden }}</strong></li>
+          <li><span>Deleted (files kept)</span><strong>{{ media.deleted_files }}</strong></li>
+        </ul>
+        <p class="sp-popover__note">An item used in several places is counted on each line. Site pages means banners, page panels, popups and menu category backgrounds.</p>
+        {% if staff_is_manager %}
+        <div class="sp-popover__actions">
+          <a class="sp-card-link" href="{% url 'staff:media_library' %}">Open library &rarr;</a>
+          <a class="sp-card-link" href="{% url 'staff:media_library' %}?pub=hidden">Hidden photos &rarr;</a>
+        </div>
+        {% endif %}
+      </div>
+    </details>
   </div>
 
   <div class="sp-card">
