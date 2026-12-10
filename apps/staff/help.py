@@ -146,7 +146,7 @@ PAGE_TIPS = {
     'color_scheme_edit': ('settings', 'Changing a scheme restyles every promo menu and popup that uses it.'),
     'menu_import': (
         'menu-import',
-        'Export a file (Whole menu covers the menu on one sheet; Events is the calendar), edit it in Excel or Google Sheets, save as CSV and upload it here. Nothing is saved until you confirm the preview.',
+        'Export a file (Whole menu covers the menu on one sheet; Events is the calendar), edit it in Excel or Google Sheets, save as CSV and upload it here. Nothing is saved until you confirm the preview. The Newsletter subscribers box downloads the email list.',
     ),
     'menu_import_preview': (
         'menu-import',

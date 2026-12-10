@@ -19,6 +19,7 @@ NO_TIP = {
     'help',
     'menu_import_template',
     'menu_export',  # + CSV downloads
+    'subscribers_export',
     'menu_item_images',  # redirect to the item page
     'menu_item_pictures',
     'menu_item_picker',
