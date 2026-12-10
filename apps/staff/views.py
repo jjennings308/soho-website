@@ -22,6 +22,7 @@ from apps.events import importers as event_importers
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.media.services import delete_media_item
+from apps.members.export import export_csv as export_subscribers_csv
 from apps.members.models import Interest, Newsletter, SoHoMember
 from apps.members.newsletter import audience, send_newsletter
 from apps.menu import importers as menu_importers
@@ -872,6 +873,8 @@ class MenuImportView(StaffRequiredMixin, View):
                 'error': error,
                 'selected': selected,
                 'pending': request.session.get(MENU_IMPORT_SESSION_KEY),
+                'subscriber_count': SoHoMember.objects.filter(is_active=True, is_email_subscribed=True).count(),
+                'interest_names': list(Interest.objects.filter(is_active=True).values_list('name', flat=True)),
             },
         )
 
@@ -983,6 +986,15 @@ class MenuExportView(StaffRequiredMixin, View):
         kind = _menu_kind_or_404(kind)
         text = whole_menu.export_csv() if kind == whole_menu.KIND else menu_importers.export_csv(_engine_kind(kind))
         return _csv_download(text, f'{kind}-{timezone.localdate().isoformat()}.csv')
+
+
+class SubscriberExportView(StaffRequiredMixin, View):
+    """Newsletter subscribers (confirmed, still subscribed) with a Y / N / blank column per interest."""
+
+    staff_access = MANAGER
+
+    def get(self, request):
+        return _csv_download(export_subscribers_csv(), f'subscribers-{timezone.localdate().isoformat()}.csv')
 
 
 # ── Help ──────────────────────────────────────────────────────────────────────

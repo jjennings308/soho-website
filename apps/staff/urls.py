@@ -92,6 +92,8 @@ urlpatterns = [
     path('import/', views.MenuImportView.as_view(), name='menu_import'),
     path('import/preview/', views.MenuImportPreviewView.as_view(), name='menu_import_preview'),
     path('import/template/<slug:kind>.csv', views.MenuImportTemplateView.as_view(), name='menu_import_template'),
+    # Before export/<kind>.csv, which would otherwise take this URL.
+    path('export/subscribers.csv', views.SubscriberExportView.as_view(), name='subscribers_export'),
     path('export/<slug:kind>.csv', views.MenuExportView.as_view(), name='menu_export'),
     # Newsletter
     path('newsletter/', views.NewsletterListView.as_view(), name='newsletter'),

@@ -62,6 +62,16 @@
     </div>
   </form>
 
+  <section class="sp-card" style="margin-bottom:1.25rem;">
+    <h2 style="font-size:0.95rem;font-weight:600;margin-bottom:0.6rem;">Newsletter subscribers (download only)</h2>
+    <p class="mi-help" style="margin:0 0 0.6rem;">
+      {{ subscriber_count }} confirmed, subscribed {{ subscriber_count|pluralize:"person,people" }}: name, email, then one column per interest
+      {% if interest_names %}({{ interest_names|join:", " }}){% endif %}.
+      <strong>Y</strong> = ticked it, <strong>N</strong> = ticked others but not this one, <strong>blank</strong> = hasn't chosen yet (gets every newsletter).
+    </p>
+    <a href="{% url 'staff:subscribers_export' %}" class="sp-btn sp-btn--outline sp-btn--sm">Download subscribers CSV</a>
+  </section>
+
   <section class="sp-card">
     <h2 style="font-size:0.95rem;font-weight:600;margin-bottom:0.6rem;">How it works</h2>
     <ul class="mi-list">
