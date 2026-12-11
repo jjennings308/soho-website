@@ -32,17 +32,18 @@ class SoHoMemberAdmin(admin.ModelAdmin):
         'is_active',
         'is_email_subscribed',
         'interest_names',
+        'source',
         'confirmed_at',
         'created_at',
     ]
-    list_filter = ['is_active', 'is_email_subscribed', 'interests']
+    list_filter = ['is_active', 'is_email_subscribed', 'source', 'interests']
     filter_horizontal = ['interests']
     search_fields = ['email', 'first_name', 'last_name']
     readonly_fields = ['confirmation_token', 'unsubscribe_token', 'confirmed_at', 'created_at', 'updated_at']
     actions = ['mark_active', 'mark_inactive', 'unsubscribe_selected', 'export_active_csv']
 
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related('interests')
+        return super().get_queryset(request).select_related('source').prefetch_related('interests')
 
     @admin.display(description='Interests')
     def interest_names(self, obj):

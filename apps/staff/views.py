@@ -23,8 +23,9 @@ from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
 from apps.media.services import delete_media_item
 from apps.members.export import export_csv as export_subscribers_csv
-from apps.members.models import Interest, Newsletter, SoHoMember
+from apps.members.models import Interest, Newsletter, SignupSource, SoHoMember
 from apps.members.newsletter import audience, send_newsletter
+from apps.members.qr import qr_response
 from apps.menu import importers as menu_importers
 from apps.menu import whole_menu
 from apps.menu.models import (
@@ -61,6 +62,7 @@ from .forms import (
     PlacementAddForm,
     PlacementForm,
     PopupForm,
+    SignupSourceForm,
     SiteSettingsForm,
     VariationFormSet,
 )
@@ -599,6 +601,54 @@ class NewsletterInterestEditView(StaffRequiredMixin, View):
             messages.success(request, 'Interest saved.')
             return redirect('staff:newsletter_interests')
         return self._render(request, form, interest)
+
+
+class NewsletterSourceListView(StaffRequiredMixin, View):
+    def get(self, request):
+        sources = SignupSource.objects.select_related('popup').annotate(member_count=Count('members'))
+        return render(request, 'staff/newsletter/sources.html', {'sources': sources})
+
+
+class NewsletterSourceAddView(StaffRequiredMixin, View):
+    def get(self, request):
+        return render(
+            request, 'staff/newsletter/source_form.html', {'form': SignupSourceForm(), 'title': 'Add sign-up source'}
+        )
+
+    def post(self, request):
+        form = SignupSourceForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Sign-up source added.')
+            return redirect('staff:newsletter_sources')
+        return render(request, 'staff/newsletter/source_form.html', {'form': form, 'title': 'Add sign-up source'})
+
+
+class NewsletterSourceEditView(StaffRequiredMixin, View):
+    def _render(self, request, form, source):
+        context = {'form': form, 'source': source, 'title': 'Edit sign-up source'}
+        return render(request, 'staff/newsletter/source_form.html', context)
+
+    def get(self, request, pk):
+        source = get_object_or_404(SignupSource, pk=pk)
+        return self._render(request, SignupSourceForm(instance=source), source)
+
+    def post(self, request, pk):
+        source = get_object_or_404(SignupSource, pk=pk)
+        form = SignupSourceForm(request.POST, instance=source)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Sign-up source saved.')
+            return redirect('staff:newsletter_sources')
+        return self._render(request, form, source)
+
+
+class NewsletterSourceQrView(StaffRequiredMixin, View):
+    """Download the source's QR code as SVG (print) or PNG. It encodes <SITE_URL>/subscribe/?src=<slug>."""
+
+    def get(self, request, pk, fmt):
+        source = get_object_or_404(SignupSource, pk=pk)
+        return qr_response(source.slug, fmt)
 
 
 # ── Event Inquiries ───────────────────────────────────────────────────────────

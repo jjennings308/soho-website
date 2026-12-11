@@ -129,6 +129,18 @@ PAGE_TIPS = {
         'newsletter',
         "Renaming changes what visitors see. Untick the show box to hide it from new sign-ups without losing anyone's choice.",
     ),
+    'newsletter_sources': (
+        'newsletter',
+        'A sign-up source is where a subscriber joined: the subscribe page, the footer, a popup, a table QR code. Download a QR code from its row.',
+    ),
+    'newsletter_source_add': (
+        'newsletter',
+        'Pick a short link name (like tables); it goes in the QR code and can not be changed later.',
+    ),
+    'newsletter_source_edit': (
+        'newsletter',
+        'The heading and intro replace the standard text on the subscribe page for people who arrive through this source.',
+    ),
     'popups': ('popups', 'Only one popup can be live at a time — activating one switches the others off.'),
     'popup_add': ('popups', 'Popups start switched off. Save, then activate it from the list when you are ready.'),
     'popup_edit': ('popups', 'Changes to the live popup show on the site straight away.'),

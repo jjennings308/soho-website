@@ -34,6 +34,8 @@
       <p class="subscribe-error">{{ error }}</p>
     {% endif %}
 
+    {% if interest_choices %}<input type="hidden" name="interests_shown" value="1">{% endif %}
+
     <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
       <input class="subscribe-input-name"
         type="text"
@@ -61,5 +63,26 @@
         <span x-show="loading">Sending&hellip;</span>
       </button>
     </div>
+
+    {# Only the subscribe page passes interest_choices; the footer and popups stay a two-field form. #}
+    {% if interest_choices %}
+    <fieldset class="interest-form subscribe-interests">
+      <legend class="interest-hint">What would you like to hear about? (optional)</legend>
+      <ul class="interest-list">
+        {% for interest in interest_choices %}
+        <li>
+          <label class="interest-option">
+            <input type="checkbox" name="interests" value="{{ interest.pk }}"{% if interest.is_ticked %} checked{% endif %}>
+            <span>
+              <span class="interest-name">{{ interest.name }}</span>
+              {% if interest.description %}<span class="interest-note">{{ interest.description }}</span>{% endif %}
+            </span>
+          </label>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="interest-hint">Not sure? Leave them all unticked and we'll send you everything.</p>
+    </fieldset>
+    {% endif %}
   </form>
 {% endif %}

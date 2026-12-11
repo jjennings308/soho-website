@@ -1,7 +1,7 @@
 # Plan: Site popups and newsletter sign-up sources
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Status:** in progress (phase 4)
+**Status:** in progress (phase 5)
 
 **Goal:** Staff can run several popups (for example a December gift card promo and an always-on newsletter ask). Any popup can carry a "Join our list" button. A standalone `/subscribe/` page serves table QR codes. Subscribers stop seeing subscribe asks without losing promo popups, and every sign-up records where it came from.
 
@@ -153,19 +153,15 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 ## Next task
 
-Phase 4 is built on `site-popups-component`: `core/components/site_popup.html` renders every candidate hidden and
-`apps/core/static/core/site_popups.js` shows the first one the visitor qualifies for (D2-D4, D8-D11, D13, D21). The
-signup form carries a hidden `src` (the footer's is `footer`; a popup's is its source slug) and a re-rendered form keeps
-it. Two things to know before phase 5 lands:
+Phase 5 is built on `site-popups-subscribe`: `GET /subscribe/` renders the standalone page (a source's heading and
+intro, interest tick boxes, no popups; an unknown, inactive or missing `?src=` falls back to `subscribe-page`); the
+POST records `source` on create only and saves ticked interests on create or an unconfirmed retry; the staff
+Newsletter section has **Sign-up sources** (list, add, edit, QR download as SVG or PNG via `segno`, URL
+`SITE_URL/subscribe/?src=<slug>`). The subscribers CSV has `source` as its last column and Django admin lists and
+filters members by source. `button` mode popups now work, so the production warning from phase 4 is gone once this is
+released. The staff popup form still can't edit the new fields (phase 6); use Django admin until then.
 
-- A popup in `button` mode links to `/subscribe/?src=<slug>`, and `/subscribe/` only accepts POST until phase 5, so
-  **don't use `button` mode on production before phase 5 is released**.
-- The staff popup form can't edit the new fields yet (phase 6); use Django admin to set `subscribe_mode`, `priority`,
-  `style`, `trigger` and the rest.
-
-Then phase 5 (subscribe page, sources and QR codes).
-
----
+Then phase 6 (the staff popup editor).
 
 ## Not in scope (later, if James asks)
 

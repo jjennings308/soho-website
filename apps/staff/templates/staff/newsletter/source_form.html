@@ -1,0 +1,59 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'staff:newsletter_sources' %}" class="sp-btn sp-btn--outline">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="sp-card" style="max-width:560px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
+      <input class="sp-input" type="text" id="{{ form.label.id_for_label }}" name="label" maxlength="100" value="{{ form.label.value|default:'' }}" required>
+      <div class="sp-help">{{ form.label.help_text }}</div>
+      {% if form.label.errors %}<div class="sp-field-error">{{ form.label.errors.0 }}</div>{% endif %}
+    </div>
+    {% if form.slug %}
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.slug.id_for_label }}">{{ form.slug.label }}</label>
+      <input class="sp-input" type="text" id="{{ form.slug.id_for_label }}" name="slug" maxlength="80" value="{{ form.slug.value|default:'' }}" required>
+      <div class="sp-help">{{ form.slug.help_text }}</div>
+      {% if form.slug.errors %}<div class="sp-field-error">{{ form.slug.errors.0 }}</div>{% endif %}
+    </div>
+    {% else %}
+    <div class="sp-field">
+      <span class="sp-label">Link name</span>
+      <div><code>{{ source.slug }}</code></div>
+      <div class="sp-help">Fixed, because links and QR codes already use it.</div>
+    </div>
+    {% endif %}
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.page_heading.id_for_label }}">{{ form.page_heading.label }}</label>
+      <input class="sp-input" type="text" id="{{ form.page_heading.id_for_label }}" name="page_heading" maxlength="200" value="{{ form.page_heading.value|default:'' }}">
+      <div class="sp-help">{{ form.page_heading.help_text }}</div>
+      {% if form.page_heading.errors %}<div class="sp-field-error">{{ form.page_heading.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="sp-field">
+      <label class="sp-label" for="{{ form.page_intro.id_for_label }}">{{ form.page_intro.label }}</label>
+      <textarea class="sp-textarea" id="{{ form.page_intro.id_for_label }}" name="page_intro" rows="3">{{ form.page_intro.value|default:'' }}</textarea>
+      <div class="sp-help">{{ form.page_intro.help_text }}</div>
+      {% if form.page_intro.errors %}<div class="sp-field-error">{{ form.page_intro.errors.0 }}</div>{% endif %}
+    </div>
+    {% if form.is_active %}
+    <div class="sp-field">
+      <label class="sp-checkbox-row">
+        <input class="sp-check" type="checkbox" name="is_active"{% if form.is_active.value %} checked{% endif %}>
+        <span>Active</span>
+      </label>
+      <div class="sp-help">Untick to stop offering it: links that use it fall back to the standard subscribe page. Past sign-ups keep their source.</div>
+    </div>
+    {% endif %}
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+      <button type="submit" class="sp-btn sp-btn--primary">Save</button>
+      <a href="{% url 'staff:newsletter_sources' %}" class="sp-btn sp-btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

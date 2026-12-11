@@ -20,6 +20,8 @@ NO_TIP = {
     'menu_import_template',
     'menu_export',  # + CSV downloads
     'subscribers_export',
+    'newsletter_source_qr_svg',  # file downloads
+    'newsletter_source_qr_png',
     'menu_item_images',  # redirect to the item page
     'menu_item_pictures',
     'menu_item_picker',
