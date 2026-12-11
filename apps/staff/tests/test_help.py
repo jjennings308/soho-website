@@ -23,6 +23,7 @@ NO_TIP = {
     'menu_item_images',  # redirect to the item page
     'menu_item_pictures',
     'menu_item_picker',
+    'media_picker',
     'menu_item_placements',
     'menu_categories',
     'menu_category_items',

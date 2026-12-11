@@ -40,6 +40,7 @@ urlpatterns = [
     # Media Library (apps.media — replacing apps.gallery)
     path('media/', MediaLibraryView.as_view(), name='media_library'),
     path('media/upload/', MediaUploadView.as_view(), name='media_upload'),
+    path('media/picker/', views.MediaPickerView.as_view(), name='media_picker'),
     path('media/import/', MediaImportView.as_view(), name='media_import'),
     path('media/<int:pk>/edit/', MediaEditView.as_view(), name='media_edit'),
     path('media/<int:pk>/toggle/', MediaToggleView.as_view(), name='media_toggle'),

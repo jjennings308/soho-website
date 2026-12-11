@@ -1,4 +1,5 @@
 {% extends "staff/base.html" %}
+{% load static %}
 {# staff/menu/item.html — one menu item: Details, Sizes & add-ons, On menus and Pictures. Read-only unless can_edit. #}
 {% block title %}{{ item.name }}{% endblock %}
 {% block page_title %}{{ item.name }}{% endblock %}
@@ -99,41 +100,14 @@
   </section>
 
   {% if can_edit %}
-  {# ── Picture picker (modal; full screen on phones) ───────────────────────── #}
-  <div class="pk-overlay" x-show="pickerOpen" x-cloak @keydown.escape.window="pickerOpen = false">
-    <div class="pk-modal" role="dialog" aria-modal="true" aria-labelledby="pk-title" @click.outside="pickerOpen = false">
-      <div class="pk-head">
-        <h2 id="pk-title">Add pictures</h2>
-        <button type="button" class="ip-mini" @click="pickerOpen = false" aria-label="Close">&times;</button>
-      </div>
-      <div class="pk-filters">
-        <input class="sp-input" type="search" placeholder="Search by name…" x-model="pickerQ"
-               @input.debounce.300ms="loadPicker(1)" aria-label="Search pictures">
-        <select class="sp-select" x-model="pickerCat" @change="loadPicker(1)" aria-label="Media category">
-          <option value="">All categories</option>
-          {% for cat in picture_categories %}<option value="{{ cat.slug }}">{{ cat.name }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="pk-body">
-        <div class="pk-grid" id="picker-grid" @click="togglePick($event)"></div>
-        <div style="text-align:center;margin:1rem 0;" x-show="pickerNext">
-          <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" @click="loadPicker(pickerNext)" :disabled="pickerLoading">Load more</button>
-        </div>
-        <p class="ip-meta" x-show="pickerLoading" style="text-align:center;">Loading…</p>
-      </div>
-      <div class="pk-foot">
-        <span class="ip-meta" x-text="selected.length + ' selected'" x-show="!addError"></span>
-        <span class="ip-warn" style="margin:0;" role="alert" x-show="addError" x-text="addError" x-cloak></span>
-        <button type="button" class="sp-btn sp-btn--primary" :disabled="!selected.length || adding" @click="addPicked()"
-                x-text="selected.length > 1 ? 'Add ' + selected.length + ' pictures' : 'Add picture'"></button>
-      </div>
-    </div>
-  </div>
+  {# ── Picture picker: shared component, several pictures at a time ───────── #}
+  {% include "staff/components/media_picker.html" with title="Add pictures" categories=picture_categories multiple=True %}
   {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{% if can_edit %}<script src="{% static 'staff/media_picker.js' %}"></script>{% endif %}
 <script>
   // Tabs (desktop), add/remove size and add-on rows, and an unsaved-changes warning.
   // Add-to-a-category form: only offer the chosen category's subcategories.
@@ -152,14 +126,19 @@
 
   function itemPage(initialTab) {
     return {
+      {% if can_edit %}
+      ...mediaPicker({
+        url: '{% url 'staff:menu_item_picker' item.pk %}',
+        category: '{{ picker_category|escapejs }}',
+        mode: 'multiple',
+        onConfirm(ids) { return this.addPictures(ids); },
+      }),
+      {% endif %}
       tab: ['details', 'sizes', 'menus', 'pictures'].includes(location.hash.slice(1)) ? location.hash.slice(1) : initialTab,
       saving: false,
       picCount: {{ pictures|length }},
       placementCount: {{ placement_rows|length }},
       placementsDirty: false,
-      // Picture picker
-      pickerOpen: false, pickerQ: '', pickerCat: '{{ picker_category|escapejs }}',
-      pickerNext: null, pickerLoading: false, selected: [], adding: false, addError: '',
       show(name) {
         this.tab = name;
         history.replaceState(null, '', '#' + name);
@@ -215,50 +194,13 @@
           this.plainSubmit(form, event.submitter);
         }
       },
-      openPicker() {
-        this.selected = [];
-        this.pickerOpen = true;
-        this.loadPicker(1);
-      },
-      async loadPicker(page) {
-        const grid = document.getElementById('picker-grid');
-        const params = new URLSearchParams({ q: this.pickerQ, category: this.pickerCat, page });
-        this.pickerLoading = true;
-        try {
-          const response = await fetch('{% url 'staff:menu_item_picker' item.pk %}?' + params);
-          const html = await response.text();
-          if (page === 1) grid.innerHTML = html; else grid.insertAdjacentHTML('beforeend', html);
-          const more = grid.querySelector('.pk-more');
-          this.pickerNext = more ? Number(more.dataset.next) : null;
-          more?.remove();
-          grid.querySelectorAll('.pk-card').forEach(card =>
-            card.classList.toggle('is-selected', this.selected.includes(card.dataset.id)));
-        } finally {
-          this.pickerLoading = false;
-        }
-      },
-      togglePick(event) {
-        const card = event.target.closest('.pk-card');
-        if (card === null || card.disabled) return;
-        const id = card.dataset.id;
-        this.selected = this.selected.includes(id) ? this.selected.filter(x => x !== id) : [...this.selected, id];
-        card.classList.toggle('is-selected', this.selected.includes(id));
-      },
-      async addPicked() {
+      // Called by the shared picker when "Add" is pressed; it closes the modal and shows any error.
+      async addPictures(ids) {
         const body = new FormData();
         body.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
         body.append('action', 'add');
-        this.selected.forEach(id => body.append('media_ids', id));
-        this.adding = true;
-        this.addError = '';
-        try {
-          this.showPictures(await this.post('{% url 'staff:menu_item_pictures' item.pk %}', body));
-          this.pickerOpen = false;
-        } catch (e) {
-          this.addError = 'Could not add the pictures — please try again.';
-        } finally {
-          this.adding = false;
-        }
+        ids.forEach(id => body.append('media_ids', id));
+        this.showPictures(await this.post('{% url 'staff:menu_item_pictures' item.pk %}', body));
       },
       {% endif %}
       init() {
