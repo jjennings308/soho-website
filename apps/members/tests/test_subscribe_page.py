@@ -15,6 +15,9 @@ class SubscribePageTests(TestCase):
         self.assertContains(response, 'Join our email list')
         self.assertContains(response, 'name="src" value="subscribe-page"')
 
+    def test_footer_signup_is_not_repeated_on_the_page(self):
+        self.assertEqual(self.client.get(self.url).content.decode().count('name="first_name"'), 1)
+
     def test_known_source_is_used_and_can_override_text(self):
         SignupSource.objects.create(
             slug='tables', label='Tables', page_heading='Stay in touch', page_intro='Scan, sign up.'

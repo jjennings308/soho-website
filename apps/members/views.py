@@ -75,6 +75,7 @@ class SubscribeView(View):
             {
                 'source': source,
                 'src': source.slug if source else '',
+                'hide_footer_signup': True,
                 'interest_choices': _signup_interest_choices(),
             },
         )
