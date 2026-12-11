@@ -1,0 +1,23 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Popup preview</title>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <script src="{% static 'js/alpine.min.js' %}" defer></script>
+</head>
+<body class="popup-preview-page">
+  {# The real popup component, in preview mode: it opens at once, ignoring the schedule and the visitor's history. #}
+  {% include "core/components/site_popup.html" %}
+  <script>
+    // A preview must never sign anyone up or leave the page. Buttons still close the popup, as they would live.
+    document.addEventListener('submit', function (event) { event.preventDefault(); }, true);
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('a')) event.preventDefault();
+    }, true);
+  </script>
+</body>
+</html>

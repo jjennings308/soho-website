@@ -823,6 +823,24 @@ class SitePopup(TimeStampedModel):
         """The main button needs both a label and a link."""
         return bool(self.cta_label and self.cta_url)
 
+    STATUS_LIVE, STATUS_SCHEDULED, STATUS_EXPIRED, STATUS_OFF = 'live', 'scheduled', 'expired', 'off'
+    STATUS_LABELS = {STATUS_LIVE: 'Live', STATUS_SCHEDULED: 'Scheduled', STATUS_EXPIRED: 'Expired', STATUS_OFF: 'Off'}
+
+    def status(self, now=None):
+        """Live (on and inside its dates), Scheduled (on, starts later), Expired (on, ended) or Off (plan D22)."""
+        now = now or timezone.now()
+        if not self.is_active:
+            return self.STATUS_OFF
+        if self.starts_at and self.starts_at > now:
+            return self.STATUS_SCHEDULED
+        if self.ends_at and self.ends_at <= now:
+            return self.STATUS_EXPIRED
+        return self.STATUS_LIVE
+
+    @property
+    def status_label(self):
+        return self.STATUS_LABELS[self.status()]
+
     def clean(self):
         errors = {}
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:

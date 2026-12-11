@@ -2,28 +2,42 @@
 {% block title %}Popups{% endblock %}
 {% block page_title %}Popups{% endblock %}
 {% block topbar_actions %}
-  <a href="{% url 'staff:popup_add' %}" class="sp-btn sp-btn--primary">+ New Popup</a>
+  <a href="{% url 'staff:popup_add' %}" class="sp-btn sp-btn--primary">+ New popup</a>
 {% endblock %}
 
 {% block content %}
 <div class="sp-card">
   {% if popups %}
+    <p class="sp-note">Several popups can be on at once. A visitor sees at most one per page: the live one with the highest priority that they haven't closed recently.</p>
     <table class="sp-table sp-table--stack">
       <thead>
         <tr>
           <th>Name</th>
-          <th>Heading</th>
-          <th>Colors</th>
-          <th>Delay</th>
           <th>Status</th>
+          <th>Priority</th>
+          <th>Sign-ups</th>
+          <th>Colors</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         {% for popup in popups %}
         <tr>
-          <td style="font-weight:500;">{{ popup.title }}</td>
-          <td data-label="Heading" class="sp-text-secondary">{{ popup.heading }}</td>
+          <td>
+            <strong>{{ popup.title }}</strong>
+            <div class="sp-muted">{{ popup.heading }}</div>
+          </td>
+          <td data-label="Status">
+            {% if popup.status_key == 'live' %}<span class="sp-pill sp-pill--green">{{ popup.status_name }}</span>
+            {% elif popup.status_key == 'scheduled' %}<span class="sp-pill sp-pill--gold">{{ popup.status_name }}</span>
+            {% elif popup.status_key == 'expired' %}<span class="sp-pill sp-pill--red">{{ popup.status_name }}</span>
+            {% else %}<span class="sp-pill sp-pill--gray">{{ popup.status_name }}</span>{% endif %}
+            {% if popup.starts_at or popup.ends_at %}
+              <div class="sp-meta">{% if popup.starts_at %}from {{ popup.starts_at|date:"M j, g:i a" }}{% endif %}{% if popup.ends_at %} until {{ popup.ends_at|date:"M j, g:i a" }}{% endif %}</div>
+            {% endif %}
+          </td>
+          <td data-label="Priority">{{ popup.priority }}</td>
+          <td data-label="Sign-ups">{{ popup.signup_count }}</td>
           <td data-label="Colors">
             <div style="display:flex;gap:6px;align-items:center;">
               {% include "staff/components/color_swatch.html" with color=popup.bg_color title="Background" size=20 only %}
@@ -32,23 +46,20 @@
               {% include "staff/components/color_swatch.html" with color=popup.accent_color title="Accent" size=20 only %}
             </div>
           </td>
-          <td data-label="Delay" class="sp-muted">{{ popup.show_delay }}s</td>
-          <td data-label="Status">
-            {% if popup.is_active %}
-              <span class="sp-pill sp-pill--green">Active</span>
-            {% else %}
-              <span class="sp-pill sp-pill--gray">Off</span>
-            {% endif %}
-          </td>
           <td>
-            <div style="display:flex;gap:0.5rem;align-items:center;">
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
               <form method="post" action="{% url 'staff:popup_toggle' popup.pk %}">
                 {% csrf_token %}
                 <button type="submit" class="sp-btn sp-btn--outline sp-btn--sm">
-                  {% if popup.is_active %}Deactivate{% else %}Activate{% endif %}
+                  {% if popup.is_active %}Switch off{% else %}Switch on{% endif %}
                 </button>
               </form>
               <a href="{% url 'staff:popup_edit' popup.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a>
+              <a href="{% url 'core:home' %}?popup_preview={{ popup.pk }}" class="sp-btn sp-btn--outline sp-btn--sm" target="_blank" rel="noopener">Preview on site</a>
+              <form method="post" action="{% url 'staff:popup_copy' popup.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="sp-btn sp-btn--outline sp-btn--sm">Duplicate</button>
+              </form>
               <form method="post" action="{% url 'staff:popup_delete' popup.pk %}">
                 {% csrf_token %}
                 {% include "staff/partials/_confirm_button.html" with label="Delete" question="Delete "|add:popup.title|add:"?" only %}

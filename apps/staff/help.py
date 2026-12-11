@@ -141,9 +141,18 @@ PAGE_TIPS = {
         'newsletter',
         'The heading and intro replace the standard text on the subscribe page for people who arrive through this source.',
     ),
-    'popups': ('popups', 'Only one popup can be live at a time — activating one switches the others off.'),
-    'popup_add': ('popups', 'Popups start switched off. Save, then activate it from the list when you are ready.'),
-    'popup_edit': ('popups', 'Changes to the live popup show on the site straight away.'),
+    'popups': (
+        'popups',
+        'Several popups can be on at once; a visitor sees at most one per page, the live one with the highest priority. Use Preview on site to see one as visitors do.',
+    ),
+    'popup_add': (
+        'popups',
+        'Popups start switched off. Save, check the preview on the right, then switch it on from the list when you are ready.',
+    ),
+    'popup_edit': (
+        'popups',
+        'Changes to a live popup show on the site straight away. To change a popup people have already closed, make a copy: they will see the copy.',
+    ),
     'reviews': (
         'reviews',
         'Imported reviews arrive Hidden. Make the ones to show Active; the first three Featured appear on the homepage.',

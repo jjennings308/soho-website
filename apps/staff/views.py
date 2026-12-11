@@ -18,6 +18,7 @@ from django.views import View
 from apps.content.services import set_slot_text, slot_text
 from apps.core.hours import OpeningWeek
 from apps.core.models import ColorScheme, EventInquiry, OpeningHours, Review, SitePopup, SiteSettings
+from apps.core.services import duplicate_popup
 from apps.events import importers as event_importers
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
@@ -144,7 +145,7 @@ class DashboardView(StaffRequiredMixin, View):
         draft_count = Newsletter.objects.filter(sent_at__isnull=True).count()
         media = media_library_stats()
         new_inquiry_count = EventInquiry.objects.filter(status='new').count()
-        active_popup = SitePopup.get_active()
+        live_popups = list(SitePopup.objects.live())
         promo_menus = [
             _with_freshness_badge(m)
             for m in Menu.objects.filter(menu_type='promo').select_related('color_scheme').order_by('title')
@@ -165,7 +166,7 @@ class DashboardView(StaffRequiredMixin, View):
                 'draft_count': draft_count,
                 'media': media,
                 'new_inquiry_count': new_inquiry_count,
-                'active_popup': active_popup,
+                'live_popups': live_popups,
                 'promo_menus': promo_menus,
                 'specials_menus': specials_menus,
             },
@@ -782,51 +783,102 @@ class ColorSchemeDeleteView(StaffRequiredMixin, View):
         return redirect('staff:settings')
 
 
+POPUP_STATUS_ORDER = {
+    SitePopup.STATUS_LIVE: 0,
+    SitePopup.STATUS_SCHEDULED: 1,
+    SitePopup.STATUS_EXPIRED: 2,
+    SitePopup.STATUS_OFF: 3,
+}
+
+
 class PopupListView(StaffRequiredMixin, View):
     def get(self, request):
-        popups = SitePopup.objects.all()
+        # Sign-ups: members whose source is this popup's own source (plan D21). No stored counters.
+        popups = list(SitePopup.objects.annotate(signup_count=Count('signup_source__members')))
+        now = timezone.now()
+        for popup in popups:
+            popup.status_key = popup.status(now)
+            popup.status_name = SitePopup.STATUS_LABELS[popup.status_key]
+        # Live first, then scheduled, expired, off; higher priority first within each (plan D22).
+        popups.sort(key=lambda p: (POPUP_STATUS_ORDER[p.status_key], -p.priority, -p.created_at.timestamp()))
         return render(request, 'staff/popup/list.html', {'popups': popups})
 
 
-class PopupAddView(StaffRequiredMixin, View):
-    def _ctx(self, form):
-        return {
-            'form': form,
-            'title': 'Add Popup',
-            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
-        }
+def _popup_form_context(form, popup=None, *, title):
+    schemes = list(ColorScheme.objects.order_by('-is_default', 'name'))
+    return {
+        'form': form,
+        'popup': popup,
+        'title': title,
+        'color_schemes': schemes,
+        'scheme_presets': {
+            str(scheme.pk): {
+                'bg_color': scheme.bg_color,
+                'text_color': scheme.text_color,
+                'primary_color': scheme.primary_color,
+                'accent_color': scheme.accent_color,
+            }
+            for scheme in schemes
+        },
+        'picture_categories': MediaCategory.objects.all(),
+    }
 
+
+class PopupAddView(StaffRequiredMixin, View):
     def get(self, request):
-        return render(request, 'staff/popup/form.html', self._ctx(PopupForm()))
+        return render(request, 'staff/popup/form.html', _popup_form_context(PopupForm(), title='Add popup'))
 
     def post(self, request):
-        form = PopupForm(request.POST, request.FILES)
+        form = PopupForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect('staff:popups')
-        return render(request, 'staff/popup/form.html', self._ctx(form))
+            popup = form.save()
+            messages.success(request, 'Popup saved. It starts switched off: activate it from the list when ready.')
+            return redirect('staff:popup_edit', pk=popup.pk)
+        return render(request, 'staff/popup/form.html', _popup_form_context(form, title='Add popup'))
 
 
 class PopupEditView(StaffRequiredMixin, View):
-    def _ctx(self, form, popup):
-        return {
-            'form': form,
-            'popup': popup,
-            'title': 'Edit Popup',
-            'color_schemes': ColorScheme.objects.order_by('-is_default', 'name'),
-        }
-
     def get(self, request, pk):
         popup = get_object_or_404(SitePopup, pk=pk)
-        return render(request, 'staff/popup/form.html', self._ctx(PopupForm(instance=popup), popup))
+        return render(
+            request, 'staff/popup/form.html', _popup_form_context(PopupForm(instance=popup), popup, title='Edit popup')
+        )
 
     def post(self, request, pk):
         popup = get_object_or_404(SitePopup, pk=pk)
-        form = PopupForm(request.POST, request.FILES, instance=popup)
+        form = PopupForm(request.POST, instance=popup)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Popup saved.')
             return redirect('staff:popups')
-        return render(request, 'staff/popup/form.html', self._ctx(form, popup))
+        return render(request, 'staff/popup/form.html', _popup_form_context(form, popup, title='Edit popup'))
+
+
+class PopupPreviewView(StaffRequiredMixin, View):
+    """
+    POST the popup form's current values, get back a page holding the real popup component for them (plan D20a).
+    Nothing is saved. Invalid fields fall back to the model's defaults so the preview always draws something. The page
+    goes into an iframe on the form, which gives it the public site's own styles and a true phone width.
+    """
+
+    def post(self, request):
+        form = PopupForm(request.POST)
+        form.is_valid()  # builds form.instance from every field that is valid; the rest keep their defaults
+        popup = form.instance
+        pk = request.POST.get('popup_id', '')
+        saved = SitePopup.objects.filter(pk=int(pk)).first() if pk.isdigit() else None
+        # The component uses pk for ids and for the sign-up source; a new popup has none yet.
+        popup.pk = saved.pk if saved else 0
+        popup.is_preview = True
+        return render(request, 'staff/popup/preview_frame.html', {'popup_candidates': [popup]})
+
+
+class PopupCopyView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        popup = get_object_or_404(SitePopup, pk=pk)
+        copy = duplicate_popup(popup)
+        messages.success(request, f'Copied. "{copy.title}" is switched off.')
+        return redirect('staff:popup_edit', pk=copy.pk)
 
 
 class PopupToggleView(StaffRequiredMixin, View):

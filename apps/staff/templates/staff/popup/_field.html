@@ -1,0 +1,7 @@
+{# One popup form field: label, the widget as Django prints it, help and error. Expects: field, note (optional). #}
+<div class="sp-field">
+  <label class="sp-label" for="{{ field.id_for_label }}">{{ field.label }}{% if note %} <span class="sp-label-note">{{ note }}</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<div class="sp-help">{{ field.help_text }}</div>{% endif %}
+  {% if field.errors %}<div class="sp-field-error">{{ field.errors.0 }}</div>{% endif %}
+</div>

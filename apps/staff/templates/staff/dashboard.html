@@ -66,9 +66,11 @@
   <div class="sp-card">
     <div class="sp-card__label">Popup</div>
     <div style="margin-top:0.25rem;">
-      {% if active_popup %}
-        <span class="sp-pill sp-pill--green">Active</span>
-        <div class="sp-text-secondary" style="font-size:0.78rem;margin-top:0.4rem;">{{ active_popup.title }}</div>
+      {% if live_popups %}
+        <span class="sp-pill sp-pill--green">{{ live_popups|length }} live</span>
+        {% for popup in live_popups %}
+        <div class="sp-text-secondary" style="font-size:0.78rem;margin-top:0.4rem;">{{ popup.title }}</div>
+        {% endfor %}
       {% else %}
         <span class="sp-pill sp-pill--gray">Off</span>
       {% endif %}

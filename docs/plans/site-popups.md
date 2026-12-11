@@ -1,7 +1,7 @@
 # Plan: Site popups and newsletter sign-up sources
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Status:** in progress (phase 5)
+**Status:** in progress (phase 6)
 
 **Goal:** Staff can run several popups (for example a December gift card promo and an always-on newsletter ask). Any popup can carry a "Join our list" button. A standalone `/subscribe/` page serves table QR codes. Subscribers stop seeing subscribe asks without losing promo popups, and every sign-up records where it came from.
 
@@ -153,15 +153,11 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 ## Next task
 
-Phase 5 is built on `site-popups-subscribe`: `GET /subscribe/` renders the standalone page (a source's heading and
-intro, interest tick boxes, no popups; an unknown, inactive or missing `?src=` falls back to `subscribe-page`); the
-POST records `source` on create only and saves ticked interests on create or an unconfirmed retry; the staff
-Newsletter section has **Sign-up sources** (list, add, edit, QR download as SVG or PNG via `segno`, URL
-`SITE_URL/subscribe/?src=<slug>`). The subscribers CSV has `source` as its last column and Django admin lists and
-filters members by source. `button` mode popups now work, so the production warning from phase 4 is gone once this is
-released. The staff popup form still can't edit the new fields (phase 6); use Django admin until then.
+Phase 6 is built on `site-popups-editor`: the staff popup form has every field in four sections (Content, Buttons, When and where, Look), the picture through the shared picker in single mode, the `popup` CKEditor config for the body, and a preview that is the real component rendered by `staff:popup_preview` into an iframe (Desktop and Phone widths, refreshed as the form changes). The edit page and the list have **Preview on site**. The list shows Live / Scheduled / Expired / Off, sorts by status then priority, shows the sign-up count, and has **Duplicate**. The dashboard Popup card counts live popups. Help tips and the Site popups help section are rewritten.
 
-Then phase 6 (the staff popup editor).
+Not verifiable without a browser: the preview refresh (it polls the form once a second, because the rich-text editor fires no ordinary input events), the picture picker inside the form, and the phone layout.
+
+Then phase 7 (privacy text per D26 and wrap-up).
 
 ## Not in scope (later, if James asks)
 

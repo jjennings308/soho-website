@@ -1,235 +1,132 @@
 {% extends "staff/base.html" %}
+{% load static %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
+{% block extra_head %}{{ form.media }}{% endblock %}
 {% block topbar_actions %}
+  {% if popup %}<a href="{% url 'core:home' %}?popup_preview={{ popup.pk }}" class="sp-btn sp-btn--outline" target="_blank" rel="noopener">Preview on site</a>{% endif %}
   <a href="{% url 'staff:popups' %}" class="sp-btn sp-btn--outline">← Back</a>
 {% endblock %}
 
 {% block content %}
-<div style="max-width:760px;">
-  <div class="sp-card">
-    <form method="post" enctype="multipart/form-data">
-      {% csrf_token %}
+{{ scheme_presets|json_script:"scheme-presets" }}
+<form method="post" id="popup-form" x-data="popupForm()" x-init="init()"
+      data-picker-url="{% url 'staff:media_picker' %}" data-preview-url="{% url 'staff:popup_preview' %}"
+      data-popup-id="{{ popup.pk|default:'' }}"
+      data-image-id="{{ form.instance.image_id|default:'' }}" data-image-url="{{ form.instance.image.url|default:'' }}">
+  {% csrf_token %}
+  {{ form.image }}
+  {% if form.non_field_errors %}<div class="sp-alert sp-alert--error">{{ form.non_field_errors.0 }}</div>{% endif %}
 
-      <div class="sp-field">
-        <label class="sp-label">Internal Name</label>
-        <input class="sp-input" type="text" name="title" value="{{ form.title.value|default:'' }}"
-               placeholder="e.g. Christmas Gift Cards 2024" required>
-        <div class="sp-help">Staff-only label — not shown to visitors.</div>
-        {% if form.title.errors %}<div class="sp-field-error">{{ form.title.errors.0 }}</div>{% endif %}
-      </div>
-
-      <div class="sp-field">
-        <label class="sp-label">Heading</label>
-        <input class="sp-input" type="text" name="heading" value="{{ form.heading.value|default:'' }}"
-               placeholder="e.g. Give the Gift of Great Food" required>
-        {% if form.heading.errors %}<div class="sp-field-error">{{ form.heading.errors.0 }}</div>{% endif %}
-      </div>
-
-      <div class="sp-field">
-        <label class="sp-label">Body <span class="sp-label-note">(optional)</span></label>
-        <textarea class="sp-textarea" name="body" rows="4"
-                  placeholder="A short description or offer details…">{{ form.body.value|default:'' }}</textarea>
-        {% if form.body.errors %}<div class="sp-field-error">{{ form.body.errors.0 }}</div>{% endif %}
-      </div>
-
-      <div class="sp-field">
-        <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
-          <input class="sp-check" type="checkbox" id="id_show_subscribe_form" name="show_subscribe_form"
-                 {% if form.show_subscribe_form.value %}checked{% endif %}
-                 onchange="toggleCtaFields(this.checked); updatePreview();">
-          <span class="sp-label" style="margin:0;">Show email signup form</span>
-        </label>
-        <div class="sp-help" style="margin-left:1.6rem;">
-          Embeds the mailing-list signup form. If checked, the button fields below are ignored.
+  <div class="sp-split">
+    <div>
+      <div class="sp-card">
+        <h2 class="sp-card-heading">Content</h2>
+        {% include "staff/popup/_field.html" with field=form.title %}
+        {% include "staff/popup/_field.html" with field=form.heading %}
+        <div class="sp-field">
+          <label class="sp-label">{{ form.body.label }} <span class="sp-label-note">(optional)</span></label>
+          {{ form.body }}
+          {% if form.body.errors %}<div class="sp-field-error">{{ form.body.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="sp-field">
+          <span class="sp-label">Picture <span class="sp-label-note">(optional)</span></span>
+          <div class="popup-image-row">
+            <img x-show="imageUrl" x-cloak :src="imageUrl" alt="" class="popup-image-thumb">
+            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" @click="openPicker()" x-text="imageUrl ? 'Change picture' : 'Choose picture'"></button>
+            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" x-show="imageUrl" x-cloak @click="clearImage()">Remove</button>
+          </div>
+          {% if form.image.errors %}<div class="sp-field-error">{{ form.image.errors.0 }}</div>{% endif %}
         </div>
       </div>
 
-      <div id="cta-fields">
+      <div class="sp-card">
+        <h2 class="sp-card-heading">Buttons</h2>
         <div class="sp-grid-2">
-          <div class="sp-field">
-            <label class="sp-label">Button Label <span class="sp-label-note">(optional)</span></label>
-            <input class="sp-input" type="text" name="cta_label" value="{{ form.cta_label.value|default:'' }}"
-                   placeholder="e.g. Buy Gift Cards">
-            {% if form.cta_label.errors %}<div class="sp-field-error">{{ form.cta_label.errors.0 }}</div>{% endif %}
-          </div>
-          <div class="sp-field">
-            <label class="sp-label">Button URL <span class="sp-label-note">(optional)</span></label>
-            <input class="sp-input" type="url" name="cta_url" value="{{ form.cta_url.value|default:'' }}"
-                   placeholder="https://…">
-            {% if form.cta_url.errors %}<div class="sp-field-error">{{ form.cta_url.errors.0 }}</div>{% endif %}
-          </div>
+          {% include "staff/popup/_field.html" with field=form.cta_label note="(optional)" %}
+          {% include "staff/popup/_field.html" with field=form.cta_url note="(optional)" %}
         </div>
-      </div>
-
-      {# Image picker will be added here in Step 5 of the media library migration #}
-
-      <!-- Color scheme presets (shared ColorScheme palette) -->
-      {% if color_schemes %}
-      <div class="sp-field">
-        <label class="sp-label">Colour Preset</label>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          {% for scheme in color_schemes %}
-            {% include "staff/components/scheme_preset_button.html" with scheme=scheme only %}
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <div class="sp-grid-2" style="grid-template-columns:1fr 1fr;">
+        {% include "staff/popup/_field.html" with field=form.subscribe_mode %}
         <div class="sp-field">
-          <label class="sp-label">Background</label>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input class="sp-color-picker" id="id_bg_color" type="color" name="bg_color"
-                   value="{{ form.bg_color.value|default:'#1a1a1a' }}">
-            <input class="sp-input" id="id_bg_color_hex" type="text" value="{{ form.bg_color.value|default:'#1a1a1a' }}"
-                   oninput="document.getElementById('id_bg_color').value=this.value" style="flex:1;min-width:0;">
-          </div>
-        </div>
-        <div class="sp-field">
-          <label class="sp-label">Text</label>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input class="sp-color-picker" id="id_text_color" type="color" name="text_color"
-                   value="{{ form.text_color.value|default:'#ffffff' }}">
-            <input class="sp-input" id="id_text_color_hex" type="text" value="{{ form.text_color.value|default:'#ffffff' }}"
-                   oninput="document.getElementById('id_text_color').value=this.value" style="flex:1;min-width:0;">
-          </div>
-        </div>
-        <div class="sp-field">
-          <label class="sp-label">Primary / Heading</label>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input class="sp-color-picker" id="id_primary_color" type="color" name="primary_color"
-                   value="{{ form.primary_color.value|default:'#c9b07a' }}">
-            <input class="sp-input" id="id_primary_color_hex" type="text" value="{{ form.primary_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_primary_color').value=this.value" style="flex:1;min-width:0;">
-          </div>
-        </div>
-        <div class="sp-field">
-          <label class="sp-label">Accent / Button</label>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <input class="sp-color-picker" id="id_accent_color" type="color" name="accent_color"
-                   value="{{ form.accent_color.value|default:'#c9b07a' }}">
-            <input class="sp-input" id="id_accent_color_hex" type="text" value="{{ form.accent_color.value|default:'#c9b07a' }}"
-                   oninput="document.getElementById('id_accent_color').value=this.value" style="flex:1;min-width:0;">
-          </div>
+          <label class="sp-checkbox-row">
+            {{ form.hide_from_subscribers }}
+            <span>{{ form.hide_from_subscribers.label }}</span>
+          </label>
+          <div class="sp-help">{{ form.hide_from_subscribers.help_text }} Switched on for you when you pick the signup form.</div>
         </div>
       </div>
 
-      <!-- Live preview -->
-      <div class="sp-field">
-        <label class="sp-label">Preview</label>
-        <div class="sp-well" style="padding:1.5rem;display:flex;justify-content:center;">
-          <div id="popup-preview" class="sp-popup-preview">
-            <div id="preview-body" style="padding:1.75rem;">
-              <h2 id="preview-heading" style="margin:0 0 0.6rem;font-size:1.3rem;font-family:Georgia,serif;"></h2>
-              <p id="preview-text" style="margin:0 0 1rem;font-size:0.9rem;line-height:1.6;opacity:0.85;"></p>
-              <a id="preview-btn" href="#" onclick="return false;" class="sp-popup-preview__btn">
-              </a>
-            </div>
+      <div class="sp-card">
+        <h2 class="sp-card-heading">When and where</h2>
+        <div class="sp-grid-2">
+          {% include "staff/popup/_field.html" with field=form.show_on %}
+          {% include "staff/popup/_field.html" with field=form.priority %}
+        </div>
+        <div class="sp-grid-2">
+          {% include "staff/popup/_field.html" with field=form.starts_at note="(optional)" %}
+          {% include "staff/popup/_field.html" with field=form.ends_at note="(optional)" %}
+        </div>
+        <div class="sp-grid-2">
+          {% include "staff/popup/_field.html" with field=form.trigger %}
+          {% include "staff/popup/_field.html" with field=form.show_delay %}
+        </div>
+        <div x-show="trigger === 'scroll'" x-cloak>
+          {% include "staff/popup/_field.html" with field=form.scroll_percent %}
+        </div>
+        {% include "staff/popup/_field.html" with field=form.dismiss_days %}
+      </div>
+
+      <div class="sp-card">
+        <h2 class="sp-card-heading">Look</h2>
+        {% include "staff/popup/_field.html" with field=form.style %}
+        {% if color_schemes %}
+        <div class="sp-field">
+          <span class="sp-label">Colour preset</span>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            {% for scheme in color_schemes %}
+              {% include "staff/components/scheme_preset_button.html" with scheme=scheme only %}
+            {% endfor %}
           </div>
+        </div>
+        {% endif %}
+        <div class="sp-grid-2">
+          {% include "staff/popup/_color_field.html" with field=form.bg_color %}
+          {% include "staff/popup/_color_field.html" with field=form.text_color %}
+          {% include "staff/popup/_color_field.html" with field=form.primary_color %}
+          {% include "staff/popup/_color_field.html" with field=form.accent_color %}
         </div>
       </div>
 
-      <div class="sp-field">
-        <label class="sp-label">Show delay (seconds)</label>
-        <input class="sp-input" type="number" name="show_delay" min="0" max="30"
-               value="{{ form.show_delay.value|default:'2' }}" style="max-width:120px;">
-        {% if form.show_delay.errors %}<div class="sp-field-error">{{ form.show_delay.errors.0 }}</div>{% endif %}
-      </div>
-
-      <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
-        <button type="submit" class="sp-btn sp-btn--primary">Save</button>
+      <div style="display:flex;gap:0.75rem;margin:1rem 0;">
+        <button type="submit" class="sp-btn sp-btn--primary" @click="leaving = false">Save</button>
         <a href="{% url 'staff:popups' %}" class="sp-btn sp-btn--outline">Cancel</a>
       </div>
-    </form>
+    </div>
+
+    <aside class="sp-split__aside">
+      <div class="sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
+          <h2 class="sp-card-heading" style="margin:0;">Preview</h2>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" :class="{ 'sp-btn--primary': viewport === 'desktop' }" @click="viewport = 'desktop'">Desktop</button>
+            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" :class="{ 'sp-btn--primary': viewport === 'phone' }" @click="viewport = 'phone'">Phone</button>
+            <button type="button" class="sp-btn sp-btn--outline sp-btn--sm" @click="refreshPreview(true)">Reload</button>
+          </div>
+        </div>
+        <div class="popup-preview-wrap" :class="viewport === 'phone' ? 'is-phone' : ''">
+          <iframe title="Popup preview" class="popup-preview-frame" x-ref="frame"></iframe>
+        </div>
+        <p class="sp-help" x-show="previewError" x-cloak x-text="previewError" role="alert"></p>
+        <p class="sp-help">The real popup, drawn from what is in the form now (not saved yet). Buttons and the signup form do nothing here.</p>
+      </div>
+    </aside>
   </div>
-</div>
+  {% include "staff/components/media_picker.html" with title="Choose a picture" categories=picture_categories multiple=False %}
+</form>
+
 {% endblock %}
 
 {% block extra_js %}
-<script>
-const presets = {
-  {% for scheme in color_schemes %}
-  '{{ scheme.pk }}': { bg: '{{ scheme.bg_color }}', text: '{{ scheme.text_color }}', primary: '{{ scheme.primary_color }}', accent: '{{ scheme.accent_color }}' },
-  {% endfor %}
-};
-
-function applyPreset(name) {
-  const p = presets[name];
-  if (!p) return;
-  setColor('bg_color', p.bg);
-  setColor('text_color', p.text);
-  setColor('primary_color', p.primary);
-  setColor('accent_color', p.accent);
-  updatePreview();
-}
-
-function setColor(field, value) {
-  document.getElementById('id_' + field).value = value;
-  document.getElementById('id_' + field + '_hex').value = value;
-}
-
-function toggleCtaFields(subscribeChecked) {
-  document.getElementById('cta-fields').style.display = subscribeChecked ? 'none' : 'block';
-}
-
-function updatePreview() {
-  const bg      = document.getElementById('id_bg_color').value;
-  const text    = document.getElementById('id_text_color').value;
-  const primary = document.getElementById('id_primary_color').value;
-  const accent  = document.getElementById('id_accent_color').value;
-  const heading = document.querySelector('[name=heading]').value;
-  const body    = document.querySelector('[name=body]').value;
-  const ctaLabel = document.querySelector('[name=cta_label]').value;
-  const showSubscribe = document.getElementById('id_show_subscribe_form').checked;
-
-  const preview = document.getElementById('popup-preview');
-  const previewBody = document.getElementById('preview-body');
-  preview.style.background = bg;
-  previewBody.style.color = text;
-
-  const headingEl = document.getElementById('preview-heading');
-  headingEl.textContent = heading || 'Your Heading Here';
-  headingEl.style.color = primary;
-  const textEl = document.getElementById('preview-text');
-  textEl.textContent = body;
-  textEl.style.display = body ? 'block' : 'none';
-
-  const btn = document.getElementById('preview-btn');
-  if (showSubscribe) {
-    btn.textContent = '[ Email signup form ]';
-    btn.style.background = 'transparent';
-    btn.style.border = '1px dashed ' + accent;
-    btn.style.color = accent;
-    btn.style.display = 'inline-block';
-  } else if (ctaLabel) {
-    btn.textContent = ctaLabel;
-    btn.style.background = accent;
-    btn.style.border = 'none';
-    btn.style.color = '#fff';
-    btn.style.display = 'inline-block';
-  } else {
-    btn.style.display = 'none';
-  }
-}
-
-// Sync hex inputs ↔ color pickers
-['bg_color', 'text_color', 'primary_color', 'accent_color'].forEach(field => {
-  const picker = document.getElementById('id_' + field);
-  const hex    = document.getElementById('id_' + field + '_hex');
-  picker.addEventListener('input', () => { hex.value = picker.value; updatePreview(); });
-  hex.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(hex.value)) picker.value = hex.value; updatePreview(); });
-});
-
-// Live preview on text changes
-['heading', 'body', 'cta_label'].forEach(name => {
-  const el = document.querySelector('[name=' + name + ']');
-  if (el) el.addEventListener('input', updatePreview);
-});
-
-// Init
-const subscribeCheckbox = document.getElementById('id_show_subscribe_form');
-toggleCtaFields(subscribeCheckbox.checked);
-updatePreview();
-</script>
+<script src="{% static 'staff/media_picker.js' %}"></script>
+<script src="{% static 'staff/popup_form.js' %}"></script>
 {% endblock %}

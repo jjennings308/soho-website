@@ -48,6 +48,8 @@ urlpatterns = [
     # Popups
     path('popups/', views.PopupListView.as_view(), name='popups'),
     path('popups/add/', views.PopupAddView.as_view(), name='popup_add'),
+    path('popups/preview/', views.PopupPreviewView.as_view(), name='popup_preview'),
+    path('popups/<int:pk>/copy/', views.PopupCopyView.as_view(), name='popup_copy'),
     path('popups/<int:pk>/edit/', views.PopupEditView.as_view(), name='popup_edit'),
     path('popups/<int:pk>/toggle/', views.PopupToggleView.as_view(), name='popup_toggle'),
     path('popups/<int:pk>/delete/', views.PopupDeleteView.as_view(), name='popup_delete'),

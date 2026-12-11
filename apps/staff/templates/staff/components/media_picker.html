@@ -8,7 +8,7 @@
       <button type="button" class="ip-mini" @click="pickerOpen = false" aria-label="Close">&times;</button>
     </div>
     <div class="pk-filters">
-      <input class="sp-input" type="search" placeholder="Search by name…" x-model="pickerQ"
+      <input class="sp-input" type="search" placeholder="Search by name…" x-model="pickerQ" @keydown.enter.prevent
              @input.debounce.300ms="loadPicker(1)" aria-label="Search pictures">
       <select class="sp-select" x-model="pickerCat" @change="loadPicker(1)" aria-label="Media category">
         <option value="">All categories</option>
