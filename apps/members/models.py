@@ -104,6 +104,14 @@ class SoHoMember(TimeStampedModel):
     confirmation_token = models.UUIDField(default=uuid.uuid4, unique=True)
     unsubscribe_token = models.UUIDField(default=uuid.uuid4, unique=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    source = models.ForeignKey(
+        SignupSource,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name='members',
+        help_text='Where they first signed up. Set once when the member is created; never overwritten.',
+    )
     interests = models.ManyToManyField(
         Interest,
         blank=True,
