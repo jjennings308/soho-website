@@ -1,0 +1,10 @@
+{# A colour picker with its hex box. popup_form.js keeps the two in step. Expects: field. #}
+<div class="sp-field">
+  <label class="sp-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div style="display:flex;gap:0.5rem;align-items:center;">
+    {{ field }}
+    <input class="sp-input" id="{{ field.id_for_label }}_hex" type="text" value="{{ field.value|default:'' }}"
+           aria-label="{{ field.label }} (hex)" style="flex:1;min-width:0;" data-hex-for="{{ field.id_for_label }}">
+  </div>
+  {% if field.errors %}<div class="sp-field-error">{{ field.errors.0 }}</div>{% endif %}
+</div>

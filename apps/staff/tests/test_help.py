@@ -20,6 +20,7 @@ NO_TIP = {
     'menu_import_template',
     'menu_export',  # + CSV downloads
     'subscribers_export',
+    'popup_preview',  # POST-only: renders the form's preview frame
     'newsletter_source_qr_svg',  # file downloads
     'newsletter_source_qr_png',
     'menu_item_images',  # redirect to the item page

@@ -65,7 +65,9 @@ function sitePopups() {
     },
 
     arm(p) {
-      if (p.preview) { this.show(p); return; }
+      // A preview shows everything staff built, so it ignores this browser's own subscribed flag too: staff who
+      // tested the signup would otherwise never see the button or form they are previewing.
+      if (p.preview) { this.subscribed = false; this.show(p); return; }
       const byDelay = () => setTimeout(() => this.show(p), p.delay * 1000);
       const scrollable = () => document.documentElement.scrollHeight - window.innerHeight;
       if (p.trigger !== 'scroll' || scrollable() <= 0) { byDelay(); return; }  // a short page cannot be scrolled

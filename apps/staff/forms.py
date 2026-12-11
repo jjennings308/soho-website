@@ -736,12 +736,15 @@ class MediaItemEditForm(forms.ModelForm):
 
 
 class PopupForm(forms.ModelForm):
-    # Until the popup editor is rebuilt (site popups plan phase 6), the form keeps its one "signup form" checkbox. It
-    # maps to subscribe_mode 'form' + hide_from_subscribers, the same as the old show_subscribe_form flag.
-    show_subscribe_form = forms.BooleanField(
+    """
+    Every popup setting (site popups plan D17-D22). The picture is chosen with the shared media picker, which fills the
+    hidden `image` field. Colours are hex values: popup colours are data staff choose (see Deviations).
+    """
+
+    image = forms.ModelChoiceField(
+        queryset=MediaItem.objects.filter(owner_type='staff', media_type='image'),
         required=False,
-        label='Show email signup form',
-        help_text='Embed the mailing-list signup form instead of the CTA button',
+        widget=forms.HiddenInput,
     )
 
     class Meta:
@@ -750,39 +753,69 @@ class PopupForm(forms.ModelForm):
             'title',
             'heading',
             'body',
+            'image',
             'cta_label',
             'cta_url',
-            # 'image' omitted — will be a media picker in Step 5 of the media migration
+            'subscribe_mode',
+            'hide_from_subscribers',
             'bg_color',
             'text_color',
             'primary_color',
             'accent_color',
+            'style',
+            'trigger',
             'show_delay',
+            'scroll_percent',
+            'show_on',
+            'dismiss_days',
+            'priority',
+            'starts_at',
+            'ends_at',
         ]
         widgets = {
-            'body': forms.Textarea(attrs={'rows': 4}),
+            'body': CKEditor5Widget(config_name='popup'),
+            # popup_form.js reads these two: it shows the scroll field, and switches "hide from subscribers" on.
+            'subscribe_mode': forms.Select(attrs={'x-model': 'subscribeMode', '@change': 'modeChanged()'}),
+            'trigger': forms.Select(attrs={'x-model': 'trigger'}),
             'bg_color': forms.TextInput(attrs={'type': 'color'}),
             'text_color': forms.TextInput(attrs={'type': 'color'}),
             'primary_color': forms.TextInput(attrs={'type': 'color'}),
             'accent_color': forms.TextInput(attrs={'type': 'color'}),
+            'starts_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+            'ends_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+        }
+        labels = {
+            'title': 'Internal name',
+            'subscribe_mode': 'Mailing list',
+            'hide_from_subscribers': 'Hide from people who already subscribed',
+            'show_delay': 'Show after (seconds)',
+            'scroll_percent': 'Show after scrolling (percent of the page)',
+            'show_on': 'Show on',
+            'trigger': 'Appears',
+            'dismiss_days': 'Stay away after closing (days)',
+            'starts_at': 'Start',
+            'ends_at': 'End',
+        }
+        help_texts = {
+            'show_delay': 'Also the fallback on a page too short to scroll.',
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['show_subscribe_form'].initial = self.instance.subscribe_mode == SitePopup.SUBSCRIBE_FORM
-
-    def save(self, commit=True):
-        popup = super().save(commit=False)
-        if self.cleaned_data['show_subscribe_form']:
-            popup.subscribe_mode = SitePopup.SUBSCRIBE_FORM
-            popup.hide_from_subscribers = True
-        elif popup.subscribe_mode == SitePopup.SUBSCRIBE_FORM:
-            popup.subscribe_mode = SitePopup.SUBSCRIBE_NONE
-            popup.hide_from_subscribers = False
-        if commit:
-            popup.save()
-            self.save_m2m()
-        return popup
+        self.fields['body'].required = False
+        # The portal's own input classes, so the template can print `{{ field }}` as is.
+        for name, field in self.fields.items():
+            widget = field.widget
+            if isinstance(widget, forms.Select):
+                widget.attrs['class'] = 'sp-select'
+            elif isinstance(widget, forms.CheckboxInput):
+                widget.attrs['class'] = 'sp-check'
+            elif name in ('bg_color', 'text_color', 'primary_color', 'accent_color'):
+                widget.attrs['class'] = 'sp-color-picker'
+            elif isinstance(widget, (forms.TextInput, forms.NumberInput, forms.DateTimeInput, forms.URLInput)):
+                widget.attrs['class'] = 'sp-input'
+        for name in ('starts_at', 'ends_at'):
+            self.fields[name].input_formats = ['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M']
 
 
 # ── Opening hours ─────────────────────────────────────────────────────────────
