@@ -41,7 +41,9 @@ def popups_for_request(request, *, can_preview=False):
 
     if can_preview and 'popup_preview' in request.GET:
         raw = request.GET['popup_preview']
-        popup = SitePopup.objects.filter(pk=int(raw)).first() if raw.isdigit() else None
+        popup = (
+            SitePopup.objects.select_related('signup_source').filter(pk=int(raw)).first() if raw.isdigit() else None
+        )
         if popup is not None and _page_allows(popup, match):
             popup.is_preview = True
             return [popup]
@@ -51,7 +53,8 @@ def popups_for_request(request, *, can_preview=False):
     if user.is_authenticated and user.is_staff:
         return []
 
-    candidates = [popup for popup in SitePopup.objects.live() if _page_allows(popup, match)][:MAX_CANDIDATES]
+    live = SitePopup.objects.live().select_related('signup_source')
+    candidates = [popup for popup in live if _page_allows(popup, match)][:MAX_CANDIDATES]
     for popup in candidates:
         popup.is_preview = False
     return candidates

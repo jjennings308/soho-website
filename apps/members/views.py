@@ -1,4 +1,5 @@
 import logging
+import re
 import smtplib
 import uuid
 
@@ -27,18 +28,32 @@ SUBSCRIBE_EMAILS_PER_IP_PER_HOUR = 3
 SUBSCRIBE_EMAIL_RESEND_SECONDS = 15 * 60
 
 
+SRC_PATTERN = re.compile(r'[-a-zA-Z0-9_]{1,80}')
+
+
+def _clean_src(value):
+    """A sign-up source slug from the form's hidden `src` field, or '' if it is not a plausible slug."""
+    return value if SRC_PATTERN.fullmatch(value or '') else ''
+
+
+def _subscribe_form(request, context):
+    """The signup form partial, with the visitor's `src` carried through so a re-rendered form keeps it."""
+    return render(
+        request, 'members/partials/subscribe_form.html', {**context, 'src': _clean_src(request.POST.get('src', ''))}
+    )
+
+
 class SubscribeView(View):
     def post(self, request):
         if honeypot_tripped(request):
-            return render(request, 'members/partials/subscribe_form.html', {'success': True})
+            return _subscribe_form(request, {'success': True})
 
         email = request.POST.get('email', '').strip().lower()
         first_name = request.POST.get('first_name', '').strip()
 
         if not email or not first_name:
-            return render(
+            return _subscribe_form(
                 request,
-                'members/partials/subscribe_form.html',
                 {
                     'error': 'Please provide your first name and email address.',
                 },
@@ -46,9 +61,8 @@ class SubscribeView(View):
         try:
             validate_email(email)
         except ValidationError:
-            return render(
+            return _subscribe_form(
                 request,
-                'members/partials/subscribe_form.html',
                 {
                     'error': 'Please enter a valid email address.',
                 },
@@ -61,9 +75,8 @@ class SubscribeView(View):
         )
 
         if member.is_active and member.is_email_subscribed:
-            return render(
+            return _subscribe_form(
                 request,
-                'members/partials/subscribe_form.html',
                 {
                     'already_subscribed': True,
                 },
@@ -76,9 +89,8 @@ class SubscribeView(View):
             member.save(update_fields=['first_name'])
 
         if is_throttled(f'subscribe-ip:{client_ip(request)}', SUBSCRIBE_EMAILS_PER_IP_PER_HOUR, 3600):
-            return render(
+            return _subscribe_form(
                 request,
-                'members/partials/subscribe_form.html',
                 {
                     'error': 'Too many sign-up attempts. Please try again later.',
                 },
@@ -87,7 +99,7 @@ class SubscribeView(View):
         if is_throttled(address_key, 1, SUBSCRIBE_EMAIL_RESEND_SECONDS):
             # A confirmation went to this address recently. Don't send
             # another, and don't reveal that to whoever is submitting.
-            return render(request, 'members/partials/subscribe_form.html', {'success': True})
+            return _subscribe_form(request, {'success': True})
 
         # (Re-)send the confirmation email whether new or previously unconfirmed
         confirm_url = request.build_absolute_uri(
@@ -120,17 +132,15 @@ class SubscribeView(View):
             logger.exception('Subscription confirmation email failed for member %s', member.pk)
             # Nothing was sent, so let the visitor retry straight away
             clear_throttle(address_key)
-            return render(
+            return _subscribe_form(
                 request,
-                'members/partials/subscribe_form.html',
                 {
                     'error': "We couldn't send your confirmation email just now. Please try again in a few minutes.",
                 },
             )
 
-        return render(
+        return _subscribe_form(
             request,
-            'members/partials/subscribe_form.html',
             {
                 'success': True,
             },

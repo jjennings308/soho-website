@@ -83,14 +83,13 @@ class PagesTests(TestCase):
             popup(f'p{n}')
         self.assertEqual(len(candidates(self.page('core:home'))), MAX_CANDIDATES)
 
-    def test_the_page_renders_the_top_candidate_only_and_no_popup_without_candidates(self):
+    def test_the_page_renders_every_candidate_in_priority_order_and_nothing_without_candidates(self):
         popup('low')
         popup('high', priority=5)
         html = self.page('core:home').content.decode()
-        self.assertIn('Heading high', html)
-        self.assertNotIn('Heading low', html)
+        self.assertLess(html.index('Heading high'), html.index('Heading low'))
         SitePopup.objects.all().delete()
-        self.assertNotIn('sitePopup(', self.page('core:home').content.decode())
+        self.assertNotIn('sitePopups()', self.page('core:home').content.decode())
 
     def test_the_popup_is_in_the_base_template_so_other_pages_render_it(self):
         popup('everywhere')
@@ -126,7 +125,7 @@ class StaffAndPreviewTests(TierTestCase):
         found = candidates(self.home(popup_preview=self.off.pk))
         self.assertEqual(found, [self.off])
         self.assertTrue(found[0].is_preview)
-        self.assertIn('sitePopup(%d' % self.off.pk, self.home(popup_preview=self.off.pk).content.decode())
+        self.assertIn('data-preview="true"', self.home(popup_preview=self.off.pk).content.decode())
 
     def test_preview_ignores_the_schedule(self):
         ended = popup('ended', ends_at=timezone.now() - timedelta(days=3))

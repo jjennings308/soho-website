@@ -818,6 +818,11 @@ class SitePopup(TimeStampedModel):
     def __str__(self):
         return self.title
 
+    @property
+    def has_button(self):
+        """The main button needs both a label and a link."""
+        return bool(self.cta_label and self.cta_url)
+
     def clean(self):
         errors = {}
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
