@@ -755,6 +755,11 @@ class SitePopup(TimeStampedModel):
     )
     show_delay = models.PositiveIntegerField(default=2, help_text='Seconds before the popup appears')
     is_active = models.BooleanField(default=False)
+    # Scheduling (site popups plan D1): several popups can be active; the highest priority one the visitor
+    # qualifies for is shown, and only within its dates.
+    priority = models.IntegerField(default=0, help_text='Higher numbers win when more than one popup could show.')
+    starts_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to start straight away.')
+    ends_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to run until switched off.')
 
     class Meta:
         ordering = ['-created_at']
