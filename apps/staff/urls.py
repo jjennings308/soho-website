@@ -99,6 +99,21 @@ urlpatterns = [
     # Newsletter
     path('newsletter/', views.NewsletterListView.as_view(), name='newsletter'),
     path('newsletter/compose/', views.NewsletterComposeView.as_view(), name='newsletter_compose'),
+    path('newsletter/sources/', views.NewsletterSourceListView.as_view(), name='newsletter_sources'),
+    path('newsletter/sources/add/', views.NewsletterSourceAddView.as_view(), name='newsletter_source_add'),
+    path('newsletter/sources/<int:pk>/edit/', views.NewsletterSourceEditView.as_view(), name='newsletter_source_edit'),
+    path(
+        'newsletter/sources/<int:pk>/qr.svg',
+        views.NewsletterSourceQrView.as_view(),
+        {'fmt': 'svg'},
+        name='newsletter_source_qr_svg',
+    ),
+    path(
+        'newsletter/sources/<int:pk>/qr.png',
+        views.NewsletterSourceQrView.as_view(),
+        {'fmt': 'png'},
+        name='newsletter_source_qr_png',
+    ),
     path('newsletter/interests/', views.NewsletterInterestListView.as_view(), name='newsletter_interests'),
     path('newsletter/interests/add/', views.NewsletterInterestAddView.as_view(), name='newsletter_interest_add'),
     path(

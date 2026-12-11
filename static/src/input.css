@@ -1423,6 +1423,16 @@
 .interest-form {
   text-align: left;
 }
+/* Subscribe page: the form sits in a narrow column and the tick boxes follow the two fields. */
+.subscribe-page-form {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.subscribe-interests {
+  margin-top: 1.5rem;
+  border: 0;
+  padding: 0;
+}
 .interest-list {
   list-style: none;
   margin: 0;

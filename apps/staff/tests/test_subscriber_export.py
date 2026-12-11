@@ -39,16 +39,16 @@ class SubscriberExportTests(TierTestCase):
         self.assertEqual(
             rows(self.client.get(URL)),
             [
-                ['name', 'email', 'Events', 'Weekly features'],
-                ['Bo Kim', 'both@example.com', 'Y', 'Y'],
-                ['Cy', 'none@example.com', '', ''],
-                ['Ann Ray', 'ticked@example.com', 'Y', 'N'],
+                ['name', 'email', 'Events', 'Weekly features', 'source'],
+                ['Bo Kim', 'both@example.com', 'Y', 'Y', ''],
+                ['Cy', 'none@example.com', '', '', ''],
+                ['Ann Ray', 'ticked@example.com', 'Y', 'N', ''],
             ],
         )
 
     def test_someone_who_only_ticked_a_hidden_interest_is_not_blank(self):
         member('old@example.com', 'Di', 'Fox', self.hidden)
-        self.assertEqual(rows(self.client.get(URL))[1], ['Di Fox', 'old@example.com', 'N', 'N'])
+        self.assertEqual(rows(self.client.get(URL))[1], ['Di Fox', 'old@example.com', 'N', 'N', ''])
 
     def test_only_reachable_people_are_listed(self):
         member('in@example.com')

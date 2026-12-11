@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# Standalone subscribe page: where QR codes and popup buttons lead (site popups plan D6, D14). No popups here. #}
+{% block popups %}{% endblock %}
+{% block title %}Join our email list{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 py-16 text-center">
+  <h1 class="text-3xl font-bold text-brand-primary mb-4">{% firstof source.page_heading "Join our email list" %}</h1>
+  <p class="text-text-secondary text-lg mb-8">{% firstof source.page_intro "Get news, events and specials from SoHo in your inbox." %}</p>
+  <div data-subscribe-widget class="subscribe-page-form">
+    {% include "members/partials/subscribe_form.html" %}
+  </div>
+</section>
+{% endblock %}

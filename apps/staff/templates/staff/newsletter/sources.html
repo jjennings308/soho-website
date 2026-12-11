@@ -1,0 +1,41 @@
+{% extends "staff/base.html" %}
+{% block title %}Sign-up sources{% endblock %}
+{% block page_title %}Sign-up sources{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'staff:newsletter' %}" class="sp-btn sp-btn--outline">← Newsletter</a>
+  <a href="{% url 'staff:newsletter_source_add' %}" class="sp-btn sp-btn--primary">+ Add source</a>
+{% endblock %}
+
+{% block content %}
+<div class="sp-card">
+  <p class="sp-note">Where subscribers joined from. Each source has its own link and QR code that open the subscribe page; popups get one automatically.</p>
+  <table class="sp-table sp-table--stack">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Link name</th>
+        <th>Status</th>
+        <th>Sign-ups</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for source in sources %}
+      <tr>
+        <td><strong>{{ source.label }}</strong>{% if source.popup %} <span class="sp-muted">(popup)</span>{% endif %}</td>
+        <td data-label="Link name"><code>{{ source.slug }}</code></td>
+        <td data-label="Status">
+          {% if source.is_active %}<span class="sp-pill sp-pill--green">Active</span>{% else %}<span class="sp-pill sp-pill--gray">Off</span>{% endif %}
+        </td>
+        <td data-label="Sign-ups">{{ source.member_count }}</td>
+        <td>
+          <a href="{% url 'staff:newsletter_source_edit' source.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">Edit</a>
+          <a href="{% url 'staff:newsletter_source_qr_svg' source.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">QR (SVG)</a>
+          <a href="{% url 'staff:newsletter_source_qr_png' source.pk %}" class="sp-btn sp-btn--outline sp-btn--sm">QR (PNG)</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -5,7 +5,7 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 from apps.core.models import ColorScheme, OpeningHours, SitePopup, SiteSettings
 from apps.events.models import EventDay
 from apps.media.models import MediaCategory, MediaItem
-from apps.members.models import Interest, Newsletter
+from apps.members.models import Interest, Newsletter, SignupSource
 from apps.menu.models import (
     Menu,
     MenuCategory,
@@ -621,6 +621,29 @@ class InterestForm(forms.ModelForm):
             'description': 'Optional short line under the name.',
             'display_order': 'Lower numbers come first.',
         }
+
+
+class SignupSourceForm(forms.ModelForm):
+    """Add or edit a sign-up source. The slug is typed on create only; it is in printed links, so it never changes."""
+
+    class Meta:
+        model = SignupSource
+        fields = ['label', 'slug', 'page_heading', 'page_intro', 'is_active']
+        labels = {'label': 'Name', 'slug': 'Link name', 'page_heading': 'Page heading', 'page_intro': 'Page intro'}
+        help_texts = {
+            'label': 'Staff-only, e.g. Table QR codes.',
+            'slug': 'Letters, numbers and dashes. Used in the link and QR code; it cannot be changed later.',
+            'page_heading': 'Optional. Leave blank for the standard heading.',
+            'page_intro': 'Optional. Leave blank for the standard intro.',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            # Links and QR codes already out in the world use the slug.
+            del self.fields['slug']
+            if self.instance.popup_id:
+                del self.fields['is_active']  # a popup's source follows the popup
 
 
 class SiteSettingsForm(forms.ModelForm):

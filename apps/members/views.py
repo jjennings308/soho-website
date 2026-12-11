@@ -17,7 +17,7 @@ from django.views.decorators.csrf import csrf_exempt
 from apps.core.utils import clear_throttle, client_ip, honeypot_tripped, is_throttled
 
 from .forms import InterestPreferencesForm
-from .models import Interest, SoHoMember
+from .models import Interest, SignupSource, SoHoMember
 from .newsletter import on_member_confirmed
 
 logger = logging.getLogger(__name__)
@@ -36,14 +36,50 @@ def _clean_src(value):
     return value if SRC_PATTERN.fullmatch(value or '') else ''
 
 
+DEFAULT_SOURCE_SLUG = 'subscribe-page'
+
+
 def _subscribe_form(request, context):
     """The signup form partial, with the visitor's `src` carried through so a re-rendered form keeps it."""
-    return render(
-        request, 'members/partials/subscribe_form.html', {**context, 'src': _clean_src(request.POST.get('src', ''))}
-    )
+    context = {**context, 'src': _clean_src(request.POST.get('src', ''))}
+    if request.POST.get('interests_shown'):
+        # The subscribe page's form: keep the boxes (and what was ticked) when it re-renders.
+        context['interest_choices'] = _signup_interest_choices(_posted_interest_ids(request))
+    return render(request, 'members/partials/subscribe_form.html', context)
+
+
+def _posted_interest_ids(request):
+    return {int(v) for v in request.POST.getlist('interests') if v.isdigit()}
+
+
+def _signup_interest_choices(ticked_ids=()):
+    choices = list(Interest.objects.filter(is_active=True))
+    for interest in choices:
+        interest.is_ticked = interest.pk in ticked_ids
+    return choices
 
 
 class SubscribeView(View):
+    def get(self, request):
+        """
+        The standalone subscribe page: where QR codes and popup buttons lead. An unknown, inactive or missing `?src=`
+        falls back to the default source, so a stale printed code still works (site popups plan D6, D14).
+        """
+        slug = _clean_src(request.GET.get('src', ''))
+        source = SignupSource.objects.filter(slug=slug, is_active=True).first() if slug else None
+        if source is None:
+            source = SignupSource.objects.filter(slug=DEFAULT_SOURCE_SLUG).first()
+        return render(
+            request,
+            'members/subscribe.html',
+            {
+                'source': source,
+                'src': source.slug if source else '',
+                'hide_footer_signup': True,
+                'interest_choices': _signup_interest_choices(),
+            },
+        )
+
     def post(self, request):
         if honeypot_tripped(request):
             return _subscribe_form(request, {'success': True})
@@ -69,9 +105,13 @@ class SubscribeView(View):
             )
         first_name = first_name[: SoHoMember._meta.get_field('first_name').max_length]
 
+        # A member's source is set once, when they first sign up, and never overwritten (plan D7, D15).
+        # An unknown slug records no source; any known one counts, even if since switched off.
+        src = _clean_src(request.POST.get('src', ''))
+        source = SignupSource.objects.filter(slug=src).first() if src else None
         member, created = SoHoMember.objects.get_or_create(
             email=email,
-            defaults={'first_name': first_name},
+            defaults={'first_name': first_name, 'source': source},
         )
 
         if member.is_active and member.is_email_subscribed:
@@ -87,6 +127,11 @@ class SubscribeView(View):
             # unsubscribed coming back. Either way they re-confirm by email.
             member.first_name = first_name
             member.save(update_fields=['first_name'])
+
+        if request.POST.get('interests_shown') and (created or not member.is_active):
+            # Only the subscribe page shows the boxes. A confirmed member's choices are theirs to change from the
+            # preferences link, so a later sign-up form can't rewrite them.
+            member.interests.set(Interest.objects.filter(is_active=True, pk__in=_posted_interest_ids(request)))
 
         if is_throttled(f'subscribe-ip:{client_ip(request)}', SUBSCRIBE_EMAILS_PER_IP_PER_HOUR, 3600):
             return _subscribe_form(
