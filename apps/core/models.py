@@ -4,6 +4,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 class SiteUpload:
@@ -733,7 +734,8 @@ class ColorScheme(TimeStampedModel):
 class SitePopup(TimeStampedModel):
     title = models.CharField(max_length=100, help_text='Internal name — not shown to visitors')
     heading = models.CharField(max_length=200)
-    body = models.TextField(blank=True)
+    # Rich text. Plain text saved before this was a CKEditor field is still valid HTML.
+    body = CKEditor5Field(blank=True, config_name='popup')
     cta_label = models.CharField(max_length=100, blank=True, verbose_name='Button label')
     cta_url = models.URLField(blank=True, verbose_name='Button URL')
     image = models.ForeignKey(

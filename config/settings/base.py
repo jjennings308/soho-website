@@ -188,6 +188,10 @@ CKEDITOR_5_CONFIGS = {
         },
         'table': {'contentToolbar': ['tableColumn', 'tableRow', 'mergeTableCells']},
     },
+    # Popup text: just bold, italic and links, since it sits in a small card (site popups plan D19).
+    'popup': {
+        'toolbar': ['bold', 'italic', '|', 'link', '|', 'undo', 'redo', 'removeFormat'],
+    },
     'newsletter': {
         'toolbar': [
             'heading',
