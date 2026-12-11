@@ -1388,6 +1388,15 @@
 .subscribe-text {
   color: var(--color-text-secondary);
 }
+.subscribe-consent {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+.subscribe-consent a {
+  text-decoration: underline;
+}
 .subscribe-error {
   margin-bottom: 0.75rem;
   font-size: 0.875rem;
@@ -1491,7 +1500,7 @@
   text-decoration: underline;
   padding: 0.75rem 0.25rem;
 }
-/* Site popups (docs/plans/site-popups.md D10, D11). The record's colours are inline in the template; this is layout.
+/* Site popups (docs/plans/done/site-popups.md D10, D11). The record's colours are inline in the template; this is layout.
    Wide screens: a centred modal (dimmed page) or a slide-in card in the corner. Under 768px every popup is a bottom
    sheet no taller than 40% of the screen, with no dimming, so it never covers the page. */
 .site-popup {

@@ -107,3 +107,18 @@ class SubscribePostSourceTests(TestCase):
     def test_confirmation_email_still_sent(self):
         self.post(src='tables')
         self.assertEqual(len(mail.outbox), 1)
+
+
+class ConsentAndPrivacyTests(TestCase):
+    def test_every_signup_form_links_the_privacy_policy(self):
+        for url in (reverse('members:subscribe'), reverse('core:home')):
+            html = self.client.get(url).content.decode()
+            self.assertIn('class="subscribe-consent"', html, url)
+            self.assertIn(reverse('core:privacy'), html)
+
+    def test_there_is_no_cookie_bar_and_the_policy_says_why(self):
+        home = self.client.get(reverse('core:home')).content.decode()
+        self.assertNotIn('cookieDismissed', home)
+        privacy = self.client.get(reverse('core:privacy')).content.decode()
+        self.assertIn('local storage', privacy)
+        self.assertNotIn('session cookies', privacy)

@@ -64,6 +64,8 @@
       </button>
     </div>
 
+    <p class="subscribe-consent">By subscribing you agree to receive our emails. Unsubscribe any time. See our <a href="{% url 'core:privacy' %}">privacy policy</a>.</p>
+
     {# Only the subscribe page passes interest_choices; the footer and popups stay a two-field form. #}
     {% if interest_choices %}
     <fieldset class="interest-form subscribe-interests">
