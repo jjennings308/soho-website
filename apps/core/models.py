@@ -774,6 +774,29 @@ class SitePopup(TimeStampedModel):
         help_text='Never open this popup for people who already subscribed. When off, they still see it, '
         'without its subscribe button or form.',
     )
+    # When, where and how it appears (plan D4, D5, D9, D10).
+    dismiss_days = models.PositiveIntegerField(
+        default=14, help_text='After a visitor closes it, days before it can show to them again.'
+    )
+    SHOW_ALL_BUT_MENU, SHOW_HOME, SHOW_ALL = 'all_but_menu', 'home', 'all'
+    SHOW_ON_CHOICES = [
+        (SHOW_ALL_BUT_MENU, 'Every page except the menu pages'),
+        (SHOW_HOME, 'Home page only'),
+        (SHOW_ALL, 'Every page, including the menu pages'),
+    ]
+    show_on = models.CharField(max_length=12, choices=SHOW_ON_CHOICES, default=SHOW_ALL_BUT_MENU)
+    TRIGGER_DELAY, TRIGGER_SCROLL = 'delay', 'scroll'
+    TRIGGER_CHOICES = [(TRIGGER_DELAY, 'After a delay'), (TRIGGER_SCROLL, 'After scrolling part of the page')]
+    trigger = models.CharField(max_length=10, choices=TRIGGER_CHOICES, default=TRIGGER_DELAY)
+    scroll_percent = models.PositiveSmallIntegerField(
+        default=50, help_text='For the scroll trigger: how far down the page, from 10 to 90 percent.'
+    )
+    STYLE_MODAL, STYLE_SLIDE_IN = 'modal', 'slide_in'
+    STYLE_CHOICES = [
+        (STYLE_MODAL, 'Centred, with the page dimmed behind it'),
+        (STYLE_SLIDE_IN, 'Slide-in card in the corner'),
+    ]
+    style = models.CharField(max_length=10, choices=STYLE_CHOICES, default=STYLE_MODAL)
 
     class Meta:
         ordering = ['-created_at']
