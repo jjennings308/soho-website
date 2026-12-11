@@ -1,7 +1,7 @@
 # Plan: Site popups and newsletter sign-up sources
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Status:** in progress (phase 2)
+**Status:** in progress (phase 3)
 
 **Goal:** Staff can run several popups (for example a December gift card promo and an always-on newsletter ask). Any popup can carry a "Join our list" button. A standalone `/subscribe/` page serves table QR codes. Subscribers stop seeing subscribe asks without losing promo popups, and every sign-up records where it came from.
 
@@ -99,7 +99,7 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 **Done when:** migrations run on a copy of the server data and the existing popup looks the same on the home page.
 
-## Phase 3: Which popups a page offers (D5, D12, D20b)
+## Phase 3: Which popups a page offers (D5, D12, D20b) (built 2026-12-11 on `site-popups-candidates`)
 
 - A context processor (or a template tag included from `base.html`) that builds the **candidate list** for this request: `live()` popups whose `show_on` allows this page, none on the excluded pages (D5) and none for staff (D12). Keep it small: at most 5 candidates. Visitor-specific filters (subscribed flag, cooldown, close count) are applied in the browser (Phase 4), because the server can't see `localStorage`.
 - `?popup_preview=<id>` for Staff Managers returns just that popup, flagged as a preview.
@@ -153,10 +153,12 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 ## Next task
 
-Phase 2 is built on `site-popups-models`. Until phase 3 the site still shows one popup: `SitePopup.get_active()` is now
-the highest-priority live one, and the popup form keeps its one "signup form" checkbox (it sets `subscribe_mode`
-`form` + `hide_from_subscribers`). After it is released, check on staging with `--refresh` that the data migration kept
-each popup's behaviour. Then phase 3.
+Phase 3 is built on `site-popups-candidates` (stacked on phase 2, `site-popups-models`, PR #64: merge #64 first, then
+retarget this branch to `main`). The candidate list is `apps/core/popups.py`, exposed to templates as
+`popup_candidates` by `apps/staff/context_processors.py` (the staff app is the only layer that knows who a Staff
+Manager is). `base.html` includes the popup component for the **first** candidate only; phase 4 makes the browser
+choose among all of them. The popup now appears on every page except the ones D5 excludes, so the site changes when
+this ships. Then phase 4.
 
 ---
 
