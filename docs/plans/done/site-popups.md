@@ -155,4 +155,4 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 All seven phases are built and merged (PRs #61 to #68 and the privacy phase). The lasting rules moved to `AGENTS.project.md` (Site popups and sign-up sources) and the architecture notes to the Site popup section of `docs/architecture/README.md`. Phase 7 also removed the "We use cookies" bar from `base.html` (James, 2026-12-11: the site sets no tracking cookies), reworded the privacy page, and added a one-line consent note with a privacy link under every signup form.
 
-Left for later: a command that deletes unconfirmed sign-ups after 7 days (the privacy page says "deleted periodically", and there are no scheduled jobs yet).
+The 7-day deletion of unconfirmed sign-ups was added afterwards: `manage.py purge_unconfirmed_members` with a daily systemd timer (`deploy/systemd/soho-purge-unconfirmed.*`).

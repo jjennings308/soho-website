@@ -25,7 +25,7 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   and scripts: `scripts/README.md` (Staging), `deploy/`, `docs/plans/done/production-cutover.md`.
 - **Mail:** errors through `apps.core.alerts.AlertEmailHandler`, script and job reports through
   `apps.core.job_mail.report` / `manage.py notify_admins`, both to `ADMIN_EMAIL` and from `SERVER_EMAIL` (production:
-  the SMTP sender). No scheduled jobs yet.
+  the SMTP sender). Scheduled jobs: the daily purge of unconfirmed sign-ups (systemd timer, `deploy/systemd/`).
 - **Mail provider:** production sends through SMTP2GO (`mail.smtp2go.com:587`, TLS) as `noreply@sohopittsburgh.com`;
   host and login live in the server's `.env` (James, 2026-12-08).
 - **Backups:** nightly on popsicletoes.us (`scripts/backup_prod.sh`, systemd user timer `soho-backup`, 14 / 8 / 12

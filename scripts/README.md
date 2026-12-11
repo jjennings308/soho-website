@@ -83,7 +83,9 @@ Staging's copy includes users and passwords (AGENTS.project.md, Deviations); ses
 - **Test the mail** on the VPS:
   `echo hello | sudo -u www-data DJANGO_SETTINGS_MODULE=config.settings.prod /var/www/soho/.venv/bin/python manage.py notify_admins --subject test`
 
-SoHo has no scheduled jobs (2026-12-06). A new one runs its command and pipes any failure to `notify_admins`.
+Scheduled jobs: the purge of unconfirmed mailing-list sign-ups (2026-12-11), a systemd timer on the VPS
+(`deploy/systemd/soho-purge-unconfirmed.*`) running `manage.py purge_unconfirmed_members --apply` daily; the command
+reports a failure to `ADMINS` itself. A new job runs its command and pipes any failure to `notify_admins`.
 
 ## Production backups (backup_prod.sh, on popsicletoes.us)
 

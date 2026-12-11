@@ -1,0 +1,13 @@
+# Reference copy of /etc/systemd/system/soho-purge-unconfirmed.timer on the VPS (production).
+# Daily at 04:15 (after the 02:50 backup); a run missed while the server was down happens at the next start.
+
+[Unit]
+Description=Daily purge of unconfirmed SoHo mailing-list sign-ups
+
+[Timer]
+OnCalendar=*-*-* 04:15
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
