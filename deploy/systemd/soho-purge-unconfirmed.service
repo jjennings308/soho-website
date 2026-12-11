@@ -1,0 +1,18 @@
+# Reference copy of /etc/systemd/system/soho-purge-unconfirmed.service on the VPS (production). The server's file is the
+# live one; see deploy/README.md. Run daily by soho-purge-unconfirmed.timer.
+#
+# Deletes mailing-list sign-ups never confirmed within 7 days (the privacy policy says unconfirmed requests are deleted).
+# Output is counts only; a failure is emailed to ADMINS by the command itself and shows in `journalctl -u soho-purge-unconfirmed`.
+
+[Unit]
+Description=SoHo: delete unconfirmed mailing-list sign-ups older than 7 days
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/soho
+Environment="DJANGO_SETTINGS_MODULE=config.settings.prod"
+ExecStart=/var/www/soho/.venv/bin/python manage.py purge_unconfirmed_members --apply
+Nice=10
