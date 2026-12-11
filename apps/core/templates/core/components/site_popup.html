@@ -1,5 +1,5 @@
 {% if site_popup %}
-<div x-data="sitePopup({{ site_popup.pk }}, {{ site_popup.show_delay }})"
+<div x-data="sitePopup({{ site_popup.pk }}, {{ site_popup.show_delay }}, {{ site_popup.hide_from_subscribers|yesno:'true,false' }})"
      x-init="init()"
      @keydown.escape.window="close()">
 
@@ -55,7 +55,7 @@
         </p>
       {% endif %}
 
-      {% if site_popup.show_subscribe_form %}
+      {% if site_popup.subscribe_mode == 'form' %}
         <style>
           #popup-subscribe-widget .flex { flex-direction: column !important; }
           #popup-subscribe-widget button[type=submit] { width: 100%; }
@@ -80,11 +80,14 @@
 </div>
 
 <script>
-function sitePopup(id, delay) {
+// Interim, until the popup component is rewritten (site popups plan phase 4): a popup marked "hide from subscribers"
+// stays closed for anyone with soho_subscribed; other popups still open for them.
+function sitePopup(id, delay, hideFromSubscribers) {
   return {
     open: false,
     init() {
-      if (!localStorage.getItem('soho_subscribed') && !sessionStorage.getItem('popup_dismissed_' + id)) {
+      const skip = hideFromSubscribers && localStorage.getItem('soho_subscribed');
+      if (!skip && !sessionStorage.getItem('popup_dismissed_' + id)) {
         setTimeout(() => { this.open = true; }, delay * 1000);
       }
     },

@@ -1,5 +1,6 @@
 import os
 
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
@@ -731,6 +732,18 @@ class ColorScheme(TimeStampedModel):
 # =============================================================================
 
 
+class SitePopupQuerySet(models.QuerySet):
+    def live(self, now=None):
+        """Popups that may show right now: switched on and inside their dates, highest priority first."""
+        now = now or timezone.now()
+        return (
+            self.filter(is_active=True)
+            .filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now))
+            .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+            .order_by('-priority', '-created_at')
+        )
+
+
 class SitePopup(TimeStampedModel):
     title = models.CharField(max_length=100, help_text='Internal name — not shown to visitors')
     heading = models.CharField(max_length=200)
@@ -750,11 +763,6 @@ class SitePopup(TimeStampedModel):
     text_color = models.CharField(max_length=20, default='#ffffff', verbose_name='Text colour')
     primary_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Primary/heading colour')
     accent_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Accent/button colour')
-    show_subscribe_form = models.BooleanField(
-        default=False,
-        verbose_name='Show email signup form',
-        help_text='Embed the mailing-list signup form instead of the CTA button',
-    )
     show_delay = models.PositiveIntegerField(default=2, help_text='Seconds before the popup appears')
     is_active = models.BooleanField(default=False)
     # Scheduling (site popups plan D1): several popups can be active; the highest priority one the visitor
@@ -800,6 +808,8 @@ class SitePopup(TimeStampedModel):
     ]
     style = models.CharField(max_length=10, choices=STYLE_CHOICES, default=STYLE_MODAL)
 
+    objects = SitePopupQuerySet.as_manager()
+
     class Meta:
         ordering = ['-created_at']
         verbose_name = 'Site Popup'
@@ -808,8 +818,17 @@ class SitePopup(TimeStampedModel):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        errors = {}
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            errors['ends_at'] = 'The end must be after the start.'
+        if not 10 <= self.scroll_percent <= 90:
+            errors['scroll_percent'] = 'Choose a number from 10 to 90.'
+        if errors:
+            raise ValidationError(errors)
+
     def activate(self):
-        SitePopup.objects.exclude(pk=self.pk).update(is_active=False)
+        # Several popups can be on at once (plan D1); priority and dates decide which one shows.
         self.is_active = True
         self.save(update_fields=['is_active'])
 
@@ -819,7 +838,8 @@ class SitePopup(TimeStampedModel):
 
     @classmethod
     def get_active(cls):
-        return cls.objects.filter(is_active=True).first()
+        """The popup that shows now: the highest-priority live one. Until phase 3 the site shows only this one."""
+        return cls.objects.live().first()
 
 
 # =============================================================================
