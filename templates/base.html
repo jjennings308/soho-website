@@ -79,8 +79,8 @@
   {# ── Footer ───────────────────────────────────────────────────────────── #}
   {% include "partials/_footer.html" %}
 
-  {# ── Popup: the first candidate for this page (apps/core/popups.py). Error pages empty this block. ── #}
-  {% block popups %}{% include "core/components/site_popup.html" with site_popup=popup_candidates.0 %}{% endblock %}
+  {# ── Popup: every candidate for this page; the browser shows one (apps/core/popups.py). Error pages empty this block. ── #}
+  {% block popups %}{% include "core/components/site_popup.html" %}{% endblock %}
 
   {# ── Alpine.js (local, from node_modules) ────────────────────────────── #}
   {% comment %}

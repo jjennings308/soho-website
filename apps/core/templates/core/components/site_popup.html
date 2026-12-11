@@ -1,103 +1,55 @@
-{% if site_popup %}
-<div x-data="sitePopup({{ site_popup.pk }}, {{ site_popup.show_delay }}, {{ site_popup.hide_from_subscribers|yesno:'true,false' }}, {{ site_popup.is_preview|yesno:'true,false' }})"
-     x-init="init()"
-     @keydown.escape.window="close()">
-
-  <!-- Backdrop -->
-  <div x-show="open"
-       x-transition:enter="transition ease-out duration-200"
-       x-transition:enter-start="opacity-0"
-       x-transition:enter-end="opacity-100"
-       x-transition:leave="transition ease-in duration-150"
-       x-transition:leave-start="opacity-100"
-       x-transition:leave-end="opacity-0"
-       @click="close()"
-       style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;"
-       x-cloak>
-  </div>
-
-  <!-- Popup card -->
-  <div x-show="open"
-       x-transition:enter="transition ease-out duration-250"
-       x-transition:enter-start="opacity-0 scale-95"
-       x-transition:enter-end="opacity-100 scale-100"
-       x-transition:leave="transition ease-in duration-150"
-       x-transition:leave-start="opacity-100 scale-100"
-       x-transition:leave-end="opacity-0 scale-95"
-       style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-              z-index:201;width:92%;max-width:460px;
-              border-radius:8px;overflow:hidden;
-              box-shadow:0 16px 48px rgba(0,0,0,0.4);"
-       x-cloak>
-
-    {% if site_popup.image %}
-      <img src="{{ site_popup.image.url }}" alt=""
-           style="width:100%;height:200px;object-fit:cover;display:block;">
+{% load static %}
+{# Every candidate popup for this page (apps/core/popups.py), rendered hidden. static/core/site_popups.js shows at   #}
+{# most one: the first the visitor qualifies for. The record's own colours are inline: they are data staff choose. #}
+{% if popup_candidates %}
+<script src="{% static 'core/site_popups.js' %}"></script>
+<div id="site-popups" x-data="sitePopups()" x-init="init()" @keydown.escape.window="closeActive('escape')" @keydown.tab="trapFocus($event)">
+  {% for popup in popup_candidates %}
+    {% if popup.style == 'modal' %}
+      <div class="site-popup__backdrop" x-show="activeId === {{ popup.pk }}" x-cloak
+           x-transition.opacity @click="closeActive('backdrop')"></div>
     {% endif %}
+    <div class="site-popup site-popup--{{ popup.style }}" tabindex="-1"
+         role="dialog" {% if popup.style == 'modal' %}aria-modal="true"{% endif %} aria-labelledby="popup-title-{{ popup.pk }}"
+         data-popup data-id="{{ popup.pk }}" data-style="{{ popup.style }}" data-trigger="{{ popup.trigger }}"
+         data-delay="{{ popup.show_delay }}" data-scroll="{{ popup.scroll_percent }}" data-dismiss-days="{{ popup.dismiss_days }}"
+         data-hide-from-subscribers="{{ popup.hide_from_subscribers|yesno:'true,false' }}"
+         data-preview="{{ popup.is_preview|yesno:'true,false' }}"
+         x-show="activeId === {{ popup.pk }}" x-cloak x-transition.opacity>
 
-    <!-- Close button -->
-    <button @click="close()" aria-label="Close"
-            style="position:absolute;top:10px;right:10px;
-                   background:rgba(0,0,0,0.35);border:none;cursor:pointer;
-                   color:#fff;width:30px;height:30px;border-radius:50%;
-                   font-size:1.1rem;line-height:1;display:flex;align-items:center;justify-content:center;">
-      &times;
-    </button>
-
-    <div style="padding:2rem;background:{{ site_popup.bg_color }};color:{{ site_popup.text_color }};">
-      <h2 style="margin:0 0 0.65rem;font-size:1.45rem;font-family:Georgia,serif;line-height:1.25;color:{{ site_popup.primary_color }};">
-        {{ site_popup.heading }}
-      </h2>
-
-      {% if site_popup.body %}
-        <p style="margin:0 0 1.25rem;font-size:0.95rem;line-height:1.65;opacity:0.88;">
-          {{ site_popup.body }}
-        </p>
+      {% if popup.image %}
+        <img class="site-popup__image" src="{{ popup.image.url }}" alt="">
       {% endif %}
 
-      {% if site_popup.subscribe_mode == 'form' %}
-        <style>
-          #popup-subscribe-widget .flex { flex-direction: column !important; }
-          #popup-subscribe-widget button[type=submit] { width: 100%; }
-        </style>
-        <div id="popup-subscribe-widget" data-subscribe-widget>
-          {% include 'members/partials/subscribe_form.html' %}
-        </div>
-      {% elif site_popup.cta_label and site_popup.cta_url %}
-        <a href="{{ site_popup.cta_url }}"
-           style="display:inline-block;
-                  background:{{ site_popup.accent_color }};
-                  color:#fff;text-decoration:none;
-                  padding:0.65rem 1.5rem;border-radius:4px;
-                  font-size:0.8rem;font-weight:600;
-                  letter-spacing:0.08em;text-transform:uppercase;">
-          {{ site_popup.cta_label }}
-        </a>
-      {% endif %}
+      <button type="button" class="site-popup__close" aria-label="Close" @click="closeActive('button')">&times;</button>
+
+      <div class="site-popup__content" style="background:{{ popup.bg_color }};color:{{ popup.text_color }};">
+        <h2 class="site-popup__heading" id="popup-title-{{ popup.pk }}" style="color:{{ popup.primary_color }};">{{ popup.heading }}</h2>
+
+        {% if popup.body %}
+          <div class="site-popup__text">{{ popup.body|safe }}</div>
+        {% endif %}
+
+        {% if popup.has_button %}
+          <a class="site-popup__button" href="{{ popup.cta_url }}" style="background:{{ popup.accent_color }};"
+             @click="closeActive('cta')">{{ popup.cta_label }}</a>
+        {% endif %}
+
+        {# The subscribe part hides for people who already subscribed (soho_subscribed), whatever the popup's settings. #}
+        {% if popup.subscribe_mode == 'form' %}
+          <div x-show="!subscribed" x-cloak class="site-popup__subscribe">
+            <div data-subscribe-widget>
+              {% include 'members/partials/subscribe_form.html' with src=popup.signup_source.slug %}
+            </div>
+          </div>
+        {% elif popup.subscribe_mode == 'button' %}
+          <div x-show="!subscribed" x-cloak class="site-popup__subscribe">
+            <a class="site-popup__button" href="{% url 'members:subscribe' %}?src={{ popup.signup_source.slug|urlencode }}"
+               style="background:{{ popup.accent_color }};" @click="closeActive('subscribe')">Join our list</a>
+          </div>
+        {% endif %}
+      </div>
     </div>
-
-  </div>
+  {% endfor %}
 </div>
-
-<script>
-// Interim, until the popup component is rewritten (site popups plan phase 4): a popup marked "hide from subscribers"
-// stays closed for anyone with soho_subscribed; other popups still open for them.
-function sitePopup(id, delay, hideFromSubscribers, isPreview) {
-  return {
-    open: false,
-    init() {
-      // A preview (a manager's ?popup_preview=<id> link) opens at once and ignores what the browser remembers.
-      if (isPreview) { this.open = true; return; }
-      const skip = hideFromSubscribers && localStorage.getItem('soho_subscribed');
-      if (!skip && !sessionStorage.getItem('popup_dismissed_' + id)) {
-        setTimeout(() => { this.open = true; }, delay * 1000);
-      }
-    },
-    close() {
-      this.open = false;
-      sessionStorage.setItem('popup_dismissed_' + id, '1');
-    },
-  };
-}
-</script>
 {% endif %}

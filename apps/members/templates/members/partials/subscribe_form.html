@@ -27,6 +27,8 @@
         ">
     {% csrf_token %}
     {% include 'core/partials/_honeypot.html' %}
+    {# Where this form is: the popup's or the footer's sign-up source slug (site popups plan D15). #}
+    {% if src %}<input type="hidden" name="src" value="{{ src }}">{% endif %}
 
     {% if error %}
       <p class="subscribe-error">{{ error }}</p>
