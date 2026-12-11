@@ -2157,8 +2157,53 @@ class MenuItemPicturesView(StaffRequiredMixin, View):
         return f'Added {added} picture{"" if added == 1 else "s"}.' if added else 'No new pictures added.'
 
 
+def _picker_page(request, *, default_slug='', added_ids=()):
+    """
+    One page of the media picker grid (images in the staff library). Query: ?q= name search, ?category= slug
+    (absent = default_slug, present but blank = all), ?page=. Pictures in added_ids show as already added.
+    """
+    qs = (
+        MediaItem.objects.filter(owner_type='staff', media_type='image')
+        .exclude(file='')
+        .select_related('category')
+        .order_by('name', 'pk')
+    )
+    q = request.GET.get('q', '').strip()
+    if q:
+        qs = qs.filter(name__icontains=q)
+    slug = request.GET['category'] if 'category' in request.GET else default_slug
+    if slug:
+        qs = qs.filter(category__slug=slug)
+    try:
+        page = max(1, int(request.GET.get('page', 1)))
+    except ValueError:
+        page = 1
+    start = (page - 1) * PICKER_PAGE_SIZE
+    media = list(qs[start : start + PICKER_PAGE_SIZE + 1])
+    added = set(added_ids)
+    for m in media:
+        m.added = m.pk in added
+    return render(
+        request,
+        'staff/menu/_picker_grid.html',
+        {
+            'media': media[:PICKER_PAGE_SIZE],
+            'next_page': page + 1 if len(media) > PICKER_PAGE_SIZE else None,
+        },
+    )
+
+
+class MediaPickerView(StaffRequiredMixin, View):
+    """GET ?q=&category=&page= → a page of the media picker grid, for forms that choose one picture."""
+
+    staff_access = MANAGER
+
+    def get(self, request):
+        return _picker_page(request)
+
+
 class MenuItemPickerView(StaffRequiredMixin, View):
-    """GET ?q=&category=&page= → a page of the picture picker grid."""
+    """The same grid for one menu item: starts on the category matching its placement and marks pictures it has."""
 
     staff_access = MANAGER
 
@@ -2166,36 +2211,9 @@ class MenuItemPickerView(StaffRequiredMixin, View):
         from apps.menu.models import MenuItem
 
         item = get_object_or_404(MenuItem, pk=pk)
-        qs = (
-            MediaItem.objects.filter(owner_type='staff', media_type='image')
-            .exclude(file='')
-            .select_related('category')
-            .order_by('name', 'pk')
-        )
-        q = request.GET.get('q', '').strip()
-        if q:
-            qs = qs.filter(name__icontains=q)
-        if 'category' in request.GET:
-            slug = request.GET['category']
-        else:
-            default = _picker_default_category(item)
-            slug = default.slug if default else ''
-        if slug:
-            qs = qs.filter(category__slug=slug)
-        try:
-            page = max(1, int(request.GET.get('page', 1)))
-        except ValueError:
-            page = 1
-        start = (page - 1) * PICKER_PAGE_SIZE
-        media = list(qs[start : start + PICKER_PAGE_SIZE + 1])
-        attached = set(item.images.values_list('media_item_id', flat=True))
-        for m in media:
-            m.added = m.pk in attached
-        return render(
+        default = _picker_default_category(item)
+        return _picker_page(
             request,
-            'staff/menu/_picker_grid.html',
-            {
-                'media': media[:PICKER_PAGE_SIZE],
-                'next_page': page + 1 if len(media) > PICKER_PAGE_SIZE else None,
-            },
+            default_slug=default.slug if default else '',
+            added_ids=item.images.values_list('media_item_id', flat=True),
         )

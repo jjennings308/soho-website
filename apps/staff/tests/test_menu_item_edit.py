@@ -709,3 +709,65 @@ class DietaryTicksOnItemPageTests(TestCase):
         self.client.post(self.url, details(self.item, is_vegetarian='on'))
         self.item.refresh_from_db()
         self.assertTrue(self.item.is_vegetarian)
+
+
+class SharedMediaPickerTests(TestCase):
+    """staff:media_picker is the same grid without an item, for forms that choose one picture."""
+
+    def setUp(self):
+        from apps.media.models import MediaCategory, MediaItem
+
+        self.burgers = MediaCategory.objects.create(name='Burgers', slug='burgers')
+        self.patio = MediaCategory.objects.create(name='Patio', slug='patio')
+        self.burger = MediaItem.objects.create(name='Burger', file='media/library/b.jpg', category=self.burgers)
+        MediaItem.objects.create(name='Deck', file='media/library/d.jpg', category=self.patio)
+        MediaItem.objects.create(name='Clip', media_type='video', video_url='https://example.com/v.mp4')
+        MediaItem.objects.create(name='Guest', owner_type='member', file='media/submissions/g.jpg')
+        MediaItem.objects.create(name='No file')
+        self.url = reverse('staff:media_picker')
+        manager = User.objects.create_user('mgr', password='x', is_staff=True)
+        manager.groups.add(Group.objects.get(name=MANAGER_GROUP))
+        self.client.force_login(manager)
+
+    def test_lists_staff_images_only_and_nothing_is_marked_added(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('Burger', html)
+        self.assertIn('Deck', html)
+        for left_out in ('Clip', 'Guest', 'No file'):
+            self.assertNotIn(left_out, html)
+        self.assertNotIn('is-added', html)
+
+    def test_cards_carry_what_single_mode_needs(self):
+        html = self.client.get(self.url, {'category': 'burgers'}).content.decode()
+        self.assertIn(f'data-id="{self.burger.pk}"', html)
+        self.assertIn('data-name="Burger"', html)
+        self.assertIn('data-url="/media/media/library/b.jpg"', html)
+
+    def test_filters_by_category_and_search(self):
+        self.assertNotIn('Deck', self.client.get(self.url, {'category': 'burgers'}).content.decode())
+        html = self.client.get(self.url, {'q': 'dec'}).content.decode()
+        self.assertIn('Deck', html)
+        self.assertNotIn('Burger', html)
+
+    def test_pages_and_load_more(self):
+        from apps.media.models import MediaItem
+
+        for n in range(50):
+            MediaItem.objects.create(name=f'Extra {n:02}', file=f'media/library/e{n}.jpg')
+        first = self.client.get(self.url).content.decode()
+        self.assertIn('class="pk-more" data-next="2"', first)
+        self.assertNotIn('class="pk-more"', self.client.get(self.url, {'page': 2}).content.decode())
+
+    def test_read_only_staff_and_anonymous_are_refused(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.client.force_login(User.objects.create_user('ro', password='x', is_staff=True))
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_item_page_loads_the_shared_picker(self):
+        item = MenuItem.objects.create(name='Classic Burger', slug='classic-burger', price=Decimal('14.50'))
+        html = self.client.get(reverse('staff:menu_item', args=[item.pk])).content.decode()
+        self.assertIn('staff/media_picker.js', html)
+        self.assertIn('id="picker-grid"', html)
+        self.assertIn('...mediaPicker(', html)
+        self.assertNotIn('addPicked', html)

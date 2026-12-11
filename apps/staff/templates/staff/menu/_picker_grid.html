@@ -1,6 +1,6 @@
-{# One page of the picture picker (staff:menu_item_picker). Cards are handled by itemPage().togglePick. #}
+{# One page of the shared media picker (staff:media_picker, staff:menu_item_picker). Cards are handled by mediaPicker().togglePick. #}
 {% for m in media %}
-  <button type="button" class="pk-card{% if m.added %} is-added{% endif %}" data-id="{{ m.pk }}" {% if m.added %}disabled{% endif %}
+  <button type="button" class="pk-card{% if m.added %} is-added{% endif %}" data-name="{{ m.name }}" data-url="{{ m.file.url }}" data-id="{{ m.pk }}" {% if m.added %}disabled{% endif %}
           title="{{ m.name }}{% if m.category %} — {{ m.category.name }}{% endif %}">
     <img src="{{ m.file.url }}" alt="" loading="lazy">
     <span class="pk-name">{{ m.name }}</span>
