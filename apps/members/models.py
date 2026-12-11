@@ -55,6 +55,46 @@ class Interest(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
+class SignupSource(TimeStampedModel):
+    """
+    Where a mailing-list sign-up came from: the subscribe page, the footer, one popup, a table QR code. A member's
+    `source` is set once, when they first sign up, and never changed (site popups plan D7, D15).
+
+    A popup's source points at the popup from this side, so members stays above core in the layers (plan D17,
+    James 2026-12-11). The `members` signal handler creates it the first time a popup is saved.
+    """
+
+    slug = models.SlugField(
+        max_length=80,
+        unique=True,
+        help_text='Used in links and QR codes (/subscribe/?src=<slug>). Set when created; never changes.',
+    )
+    label = models.CharField(max_length=100, help_text='Staff-only name, e.g. "Table QR codes".')
+    is_active = models.BooleanField(
+        default=True,
+        help_text='Untick to stop offering this source. Links that use it fall back to the default subscribe page.',
+    )
+    page_heading = models.CharField(
+        max_length=200, blank=True, help_text='Optional heading on the subscribe page for this source.'
+    )
+    page_intro = models.TextField(blank=True, help_text='Optional intro text on the subscribe page for this source.')
+    popup = models.OneToOneField(
+        'core.SitePopup',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='signup_source',
+        help_text="Set for a popup's own source. Deleting the popup keeps the source and its sign-ups.",
+    )
+
+    class Meta:
+        db_table = 'members_signupsource'
+        ordering = ['label']
+
+    def __str__(self):
+        return self.label
+
+
 class SoHoMember(TimeStampedModel):
     email = models.EmailField(unique=True)
     first_name = models.CharField(max_length=100)
@@ -64,6 +104,14 @@ class SoHoMember(TimeStampedModel):
     confirmation_token = models.UUIDField(default=uuid.uuid4, unique=True)
     unsubscribe_token = models.UUIDField(default=uuid.uuid4, unique=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    source = models.ForeignKey(
+        SignupSource,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name='members',
+        help_text='Where they first signed up. Set once when the member is created; never overwritten.',
+    )
     interests = models.ManyToManyField(
         Interest,
         blank=True,

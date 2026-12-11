@@ -1,7 +1,7 @@
 # Plan: Site popups and newsletter sign-up sources
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Status:** in progress (phase 1) — phase 0 review done 2026-12-11, James said go
+**Status:** in progress (phase 2)
 
 **Goal:** Staff can run several popups (for example a December gift card promo and an always-on newsletter ask). Any popup can carry a "Join our list" button. A standalone `/subscribe/` page serves table QR codes. Subscribers stop seeing subscribe asks without losing promo popups, and every sign-up records where it came from.
 
@@ -45,7 +45,7 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 | D14 | Interests on `/subscribe/` | Optional tick boxes for active interests on the subscribe page **only** (not in popups or the footer). Ticking none means everything, as now. The confirmation page still offers them. |
 | D15 | Recording the source | New `SoHoMember.source` (FK to `SignupSource`, `null=True`, `on_delete=PROTECT`), set **only when the member is created** and never overwritten. The form partial carries a hidden `src` field. Shown in the staff subscriber list and the CSV export (`apps/members/export.py`). |
 | D16 | Room for an incentive | Add one function in `apps/members/newsletter.py`, e.g. `on_member_confirmed(member)`, called by `ConfirmView` and holding what confirmation does now. A future incentive adds offer fields to `SignupSource` and one branch here. Nothing else to build now. |
-| D17 | A source for each popup | `SitePopup.signup_source` (FK, null, `PROTECT`). Created automatically on the popup's first save: slug `popup-<pk>`, label `Popup: <title>`. Duplicating a popup creates a new source. |
+| D17 | A source for each popup | **Amended 2026-12-11 (James):** the link lives on the source side, `SignupSource.popup` (`OneToOneField` to `core.SitePopup`, null, `SET_NULL`, `related_name='signup_source'`), because a foreign key from `core` up to `members` breaks the layer rules. `popup.signup_source` still works. A `members` signal creates the source on the popup's first save: slug `popup-<pk>`, label `Popup: <title>`. Deleting a popup keeps its source and sign-ups. Duplicating a popup creates a new source. ~~`SitePopup.signup_source` FK, `PROTECT`~~ (breaks the layer table). |
 | D18 | Image | Add `image` to the popup form using the **shared media picker** (D24) in single-picture mode. |
 | D19 | Body text | CKEditor with a new minimal `popup` config in `CKEDITOR_5_CONFIGS` (bold, italic, link). Change `SitePopup.body` to `CKEditor5Field(blank=True)`; existing plain text is still valid HTML, so no data migration beyond the field change. Rendered with `|safe`, the same rule as the other CKEditor fields. |
 | D20 | Preview | (a) The portal form's preview is the **real popup template** rendered by the server (a small staff-only view returning the partial for the unsaved form data), refreshed as staff type (debounced). This replaces the JS copy. (b) A **"Preview on site"** link: `/?popup_preview=<id>`, honoured only for Staff Managers. It shows that popup at once, ignoring the schedule, cooldown, subscribed flag and D12. |
@@ -87,7 +87,7 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 **Done when:** adding pictures to a menu item on dev works exactly as before.
 
-## Phase 2: Models and migrations (D1–D5, D7, D9, D10, D15–D17, D19, D25)
+## Phase 2: Models and migrations (built 2026-12-11; migrations 0005–0008 members, 0053–0058 core) (D1–D5, D7, D9, D10, D15–D17, D19, D25)
 
 - `members.SignupSource` (D7) and a migration that seeds `subscribe-page` and `footer`.
 - `SoHoMember.source` (D15).
@@ -148,6 +148,15 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 - Update `docs/architecture/README.md`; move lasting rules (D3, D5, D8, D12, D13, D15, D16) to `AGENTS.project.md`; move this plan to `docs/plans/done/`.
 
 **Done when:** the release checks pass and James has checked the privacy wording.
+
+---
+
+## Next task
+
+Phase 2 is built on `site-popups-models`. Until phase 3 the site still shows one popup: `SitePopup.get_active()` is now
+the highest-priority live one, and the popup form keeps its one "signup form" checkbox (it sets `subscribe_mode`
+`form` + `hide_from_subscribers`). After it is released, check on staging with `--refresh` that the data migration kept
+each popup's behaviour. Then phase 3.
 
 ---
 

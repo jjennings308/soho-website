@@ -713,13 +713,20 @@ class MediaItemEditForm(forms.ModelForm):
 
 
 class PopupForm(forms.ModelForm):
+    # Until the popup editor is rebuilt (site popups plan phase 6), the form keeps its one "signup form" checkbox. It
+    # maps to subscribe_mode 'form' + hide_from_subscribers, the same as the old show_subscribe_form flag.
+    show_subscribe_form = forms.BooleanField(
+        required=False,
+        label='Show email signup form',
+        help_text='Embed the mailing-list signup form instead of the CTA button',
+    )
+
     class Meta:
         model = SitePopup
         fields = [
             'title',
             'heading',
             'body',
-            'show_subscribe_form',
             'cta_label',
             'cta_url',
             # 'image' omitted — will be a media picker in Step 5 of the media migration
@@ -736,6 +743,23 @@ class PopupForm(forms.ModelForm):
             'primary_color': forms.TextInput(attrs={'type': 'color'}),
             'accent_color': forms.TextInput(attrs={'type': 'color'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['show_subscribe_form'].initial = self.instance.subscribe_mode == SitePopup.SUBSCRIBE_FORM
+
+    def save(self, commit=True):
+        popup = super().save(commit=False)
+        if self.cleaned_data['show_subscribe_form']:
+            popup.subscribe_mode = SitePopup.SUBSCRIBE_FORM
+            popup.hide_from_subscribers = True
+        elif popup.subscribe_mode == SitePopup.SUBSCRIBE_FORM:
+            popup.subscribe_mode = SitePopup.SUBSCRIBE_NONE
+            popup.hide_from_subscribers = False
+        if commit:
+            popup.save()
+            self.save_m2m()
+        return popup
 
 
 # ── Opening hours ─────────────────────────────────────────────────────────────

@@ -1,9 +1,11 @@
 import os
 
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 class SiteUpload:
@@ -730,10 +732,23 @@ class ColorScheme(TimeStampedModel):
 # =============================================================================
 
 
+class SitePopupQuerySet(models.QuerySet):
+    def live(self, now=None):
+        """Popups that may show right now: switched on and inside their dates, highest priority first."""
+        now = now or timezone.now()
+        return (
+            self.filter(is_active=True)
+            .filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now))
+            .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+            .order_by('-priority', '-created_at')
+        )
+
+
 class SitePopup(TimeStampedModel):
     title = models.CharField(max_length=100, help_text='Internal name — not shown to visitors')
     heading = models.CharField(max_length=200)
-    body = models.TextField(blank=True)
+    # Rich text. Plain text saved before this was a CKEditor field is still valid HTML.
+    body = CKEditor5Field(blank=True, config_name='popup')
     cta_label = models.CharField(max_length=100, blank=True, verbose_name='Button label')
     cta_url = models.URLField(blank=True, verbose_name='Button URL')
     image = models.ForeignKey(
@@ -748,13 +763,52 @@ class SitePopup(TimeStampedModel):
     text_color = models.CharField(max_length=20, default='#ffffff', verbose_name='Text colour')
     primary_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Primary/heading colour')
     accent_color = models.CharField(max_length=20, default='#c9972a', verbose_name='Accent/button colour')
-    show_subscribe_form = models.BooleanField(
-        default=False,
-        verbose_name='Show email signup form',
-        help_text='Embed the mailing-list signup form instead of the CTA button',
-    )
     show_delay = models.PositiveIntegerField(default=2, help_text='Seconds before the popup appears')
     is_active = models.BooleanField(default=False)
+    # Scheduling (site popups plan D1): several popups can be active; the highest priority one the visitor
+    # qualifies for is shown, and only within its dates.
+    priority = models.IntegerField(default=0, help_text='Higher numbers win when more than one popup could show.')
+    starts_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to start straight away.')
+    ends_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to run until switched off.')
+    # What the popup offers for joining the mailing list (plan D2, D3). The main button (cta_label + cta_url) works
+    # independently of this.
+    SUBSCRIBE_NONE, SUBSCRIBE_BUTTON, SUBSCRIBE_FORM = 'none', 'button', 'form'
+    SUBSCRIBE_MODE_CHOICES = [
+        (SUBSCRIBE_NONE, 'Nothing'),
+        (SUBSCRIBE_BUTTON, 'A "Join our list" button that opens the subscribe page'),
+        (SUBSCRIBE_FORM, 'The signup form inside the popup'),
+    ]
+    subscribe_mode = models.CharField(max_length=10, choices=SUBSCRIBE_MODE_CHOICES, default=SUBSCRIBE_NONE)
+    hide_from_subscribers = models.BooleanField(
+        default=False,
+        help_text='Never open this popup for people who already subscribed. When off, they still see it, '
+        'without its subscribe button or form.',
+    )
+    # When, where and how it appears (plan D4, D5, D9, D10).
+    dismiss_days = models.PositiveIntegerField(
+        default=14, help_text='After a visitor closes it, days before it can show to them again.'
+    )
+    SHOW_ALL_BUT_MENU, SHOW_HOME, SHOW_ALL = 'all_but_menu', 'home', 'all'
+    SHOW_ON_CHOICES = [
+        (SHOW_ALL_BUT_MENU, 'Every page except the menu pages'),
+        (SHOW_HOME, 'Home page only'),
+        (SHOW_ALL, 'Every page, including the menu pages'),
+    ]
+    show_on = models.CharField(max_length=12, choices=SHOW_ON_CHOICES, default=SHOW_ALL_BUT_MENU)
+    TRIGGER_DELAY, TRIGGER_SCROLL = 'delay', 'scroll'
+    TRIGGER_CHOICES = [(TRIGGER_DELAY, 'After a delay'), (TRIGGER_SCROLL, 'After scrolling part of the page')]
+    trigger = models.CharField(max_length=10, choices=TRIGGER_CHOICES, default=TRIGGER_DELAY)
+    scroll_percent = models.PositiveSmallIntegerField(
+        default=50, help_text='For the scroll trigger: how far down the page, from 10 to 90 percent.'
+    )
+    STYLE_MODAL, STYLE_SLIDE_IN = 'modal', 'slide_in'
+    STYLE_CHOICES = [
+        (STYLE_MODAL, 'Centred, with the page dimmed behind it'),
+        (STYLE_SLIDE_IN, 'Slide-in card in the corner'),
+    ]
+    style = models.CharField(max_length=10, choices=STYLE_CHOICES, default=STYLE_MODAL)
+
+    objects = SitePopupQuerySet.as_manager()
 
     class Meta:
         ordering = ['-created_at']
@@ -764,8 +818,17 @@ class SitePopup(TimeStampedModel):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        errors = {}
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            errors['ends_at'] = 'The end must be after the start.'
+        if not 10 <= self.scroll_percent <= 90:
+            errors['scroll_percent'] = 'Choose a number from 10 to 90.'
+        if errors:
+            raise ValidationError(errors)
+
     def activate(self):
-        SitePopup.objects.exclude(pk=self.pk).update(is_active=False)
+        # Several popups can be on at once (plan D1); priority and dates decide which one shows.
         self.is_active = True
         self.save(update_fields=['is_active'])
 
@@ -775,7 +838,8 @@ class SitePopup(TimeStampedModel):
 
     @classmethod
     def get_active(cls):
-        return cls.objects.filter(is_active=True).first()
+        """The popup that shows now: the highest-priority live one. Until phase 3 the site shows only this one."""
+        return cls.objects.live().first()
 
 
 # =============================================================================
