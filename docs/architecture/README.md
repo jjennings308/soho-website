@@ -224,7 +224,13 @@ Colors are CSS custom properties (`--color-bg-primary`, etc.) registered in the 
 
 ### Site popup (`SitePopup` model in `apps.core`)
 
-Singleton-style: only one popup is active at a time (`get_active()` class method). Fields include `title`, `body`, `cta_text`, `cta_url`, `show_subscribe_form`, `primary_color`, `color_scheme` FK, `delay_seconds`, `is_active`. The popup uses `sessionStorage` (not `localStorage`) for per-session dismissal. A separate `localStorage` key `soho_subscribed` suppresses the popup permanently once a user subscribes or confirms — set on form success, already-subscribed response, and the confirmation page.
+Plan: `docs/plans/site-popups.md` (in progress; phases 1 and 2 built). Several popups can be active at once (`activate()` no longer switches the others off); `SitePopup.objects.live(now)` returns the ones that are active and inside `starts_at` / `ends_at`, highest `priority` first, and `get_active()` is its first row. **Until plan phase 3 the site still shows only that one popup, on the home page.**
+
+Fields: content (`title` internal, `heading`, `body` as CKEditor `popup` config, `image`, `cta_label` + `cta_url`, four colour fields); `subscribe_mode` (`none` / `button` / `form`) and `hide_from_subscribers`; `priority`, `starts_at`, `ends_at`; `show_on` (`all_but_menu` / `home` / `all`), `trigger` (`delay` uses `show_delay`, or `scroll` uses `scroll_percent`, 10 to 90), `style` (`modal` / `slide_in`), `dismiss_days`. `clean()` checks the dates and the scroll range. The new fields are stored now and acted on in plan phases 3 and 4. The staff form still has its one "Show email signup form" checkbox, which sets `subscribe_mode='form'` and `hide_from_subscribers`.
+
+Browser memory: the popup uses `sessionStorage` for dismissal (to become `localStorage` with `dismiss_days` in plan phase 4). `localStorage` key `soho_subscribed` (set on form success, the already-subscribed response and the confirmation page) keeps a popup marked `hide_from_subscribers` closed; other popups still open for subscribers (James, 2026-12-11).
+
+Sign-up sources: each popup has its own `members.SignupSource` (`popup.signup_source`, slug `popup-<pk>`), created by a `members` signal on first save. The link is `SignupSource.popup` (one-to-one, `SET_NULL`) so `members` stays above `core` in the layers; deleting a popup keeps its source and sign-ups (James, 2026-12-11). `SoHoMember.source` records where a member first signed up (set once, `PROTECT`); `subscribe-page` and `footer` are seeded.
 
 ### Event inquiries (`EventInquiry` model in `apps.core`)
 
