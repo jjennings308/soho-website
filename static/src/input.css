@@ -2540,7 +2540,7 @@
 
 /* Badge colors */
 .badge-featured { background: var(--color-bg-accent);      color: #000; }
-.badge-chef     { background: var(--color-bg-primary);     color: var(--color-text-primary); border: 1px solid var(--color-text-accent); }
+.badge-chef     { background: var(--color-bg-primary);     color: var(--color-text-accent); border: 2px solid var(--color-text-primary); }
 .badge-new      { background: transparent; border: 1px solid var(--color-text-accent); color: var(--color-text-accent); }
 .badge-seasonal { background: transparent; border: 1px solid var(--color-mid-gray);    color: var(--color-mid-gray); }
 
