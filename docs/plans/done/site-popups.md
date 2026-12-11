@@ -1,7 +1,7 @@
 # Plan: Site popups and newsletter sign-up sources
 
 **Project:** SoHo Pittsburgh website (`jjennings308/soho-website`)
-**Status:** in progress (phase 6)
+**Status:** done 2026-12-11
 
 **Goal:** Staff can run several popups (for example a December gift card promo and an always-on newsletter ask). Any popup can carry a "Join our list" button. A standalone `/subscribe/` page serves table QR codes. Subscribers stop seeing subscribe asks without losing promo popups, and every sign-up records where it came from.
 
@@ -151,15 +151,8 @@ If this plan and the code or the docs disagree, **stop and flag it**. Phase 0 is
 
 ---
 
-## Next task
+## Outcome
 
-Phase 6 is built on `site-popups-editor`: the staff popup form has every field in four sections (Content, Buttons, When and where, Look), the picture through the shared picker in single mode, the `popup` CKEditor config for the body, and a preview that is the real component rendered by `staff:popup_preview` into an iframe (Desktop and Phone widths, refreshed as the form changes). The edit page and the list have **Preview on site**. The list shows Live / Scheduled / Expired / Off, sorts by status then priority, shows the sign-up count, and has **Duplicate**. The dashboard Popup card counts live popups. Help tips and the Site popups help section are rewritten.
+All seven phases are built and merged (PRs #61 to #68 and the privacy phase). The lasting rules moved to `AGENTS.project.md` (Site popups and sign-up sources) and the architecture notes to the Site popup section of `docs/architecture/README.md`. Phase 7 also removed the "We use cookies" bar from `base.html` (James, 2026-12-11: the site sets no tracking cookies), reworded the privacy page, and added a one-line consent note with a privacy link under every signup form.
 
-Not verifiable without a browser: the preview refresh (it polls the form once a second, because the rich-text editor fires no ordinary input events), the picture picker inside the form, and the phone layout.
-
-Then phase 7 (privacy text per D26 and wrap-up).
-
-## Not in scope (later, if James asks)
-
-- **Sign-up incentive.** Add offer fields to `SignupSource` and send the offer from `on_member_confirmed` (D16).
-- Exit-intent trigger, top-of-page bar style, per-page targeting beyond `show_on`, database view counters.
+Left for later: a command that deletes unconfirmed sign-ups after 7 days (the privacy page says "deleted periodically", and there are no scheduled jobs yet).

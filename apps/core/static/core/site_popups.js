@@ -1,5 +1,5 @@
 /*
- * Site popups (docs/plans/site-popups.md, phase 4). The page renders every candidate popup hidden
+ * Site popups (docs/plans/done/site-popups.md, phase 4). The page renders every candidate popup hidden
  * (core/components/site_popup.html); this picks the first one this visitor qualifies for and shows only that one.
  *
  * What the browser remembers, per popup:  localStorage 'soho_popup_<id>' = {"until": <ms>, "closes": <n>}

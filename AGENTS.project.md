@@ -98,6 +98,19 @@ media, banners, members, staff portal) is in `docs/architecture/README.md`, and 
   `apps.members.newsletter.audience()` (James, 2026-12-10).
 - **After a Django upgrade**, if admin CSS looks wrong, run `collectstatic --clear` once and restart
   (an exception to "no `--clear`", run by James).
+- **Site popups and sign-up sources** (plan `docs/plans/done/site-popups.md`, James 2026-12-11). Several popups can be
+  live; the page offers at most 5 (`apps/core/popups.py`) and the browser shows **one per page view**, the first that
+  qualifies (priority, then newest). Never on the `staff`, `admin` and `members` pages, the privacy, terms and
+  accessibility pages, or error pages, and not for signed-in staff; a Staff Manager's `?popup_preview=<id>` shows one
+  popup ignoring its dates and the visitor's history. A popup with `hide_from_subscribers` is a *subscribe popup*: it
+  never opens for people with `soho_subscribed` and stops for good after 3 closes; any other popup still shows to
+  subscribers, with its subscribe button or form hidden. `soho_subscribed` is set as soon as the form answers "Almost
+  there" (before confirmation) and is never cleared. What the browser remembers per popup is `soho_popup_<id>` in
+  `localStorage`. Every popup has its own `SignupSource` (`popup-<pk>`), created by a `members` signal, with the link on
+  the source side so `core` never points up at `members`. `SoHoMember.source` is set only when the member is created
+  and never overwritten. Anything that should happen when a sign-up is confirmed goes in
+  `apps.members.newsletter.on_member_confirmed` (the hook for a future incentive). Every signup form carries a one-line
+  consent note linking the privacy policy.
 - **Availability markers on cards** are overlays and never change a card's size (James 2026-12-06). Exception:
   the Promotions menu card (`promo_card`) keeps its row bar (James 2026-12-07).
 
