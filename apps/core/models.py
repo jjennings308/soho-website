@@ -760,6 +760,20 @@ class SitePopup(TimeStampedModel):
     priority = models.IntegerField(default=0, help_text='Higher numbers win when more than one popup could show.')
     starts_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to start straight away.')
     ends_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to run until switched off.')
+    # What the popup offers for joining the mailing list (plan D2, D3). The main button (cta_label + cta_url) works
+    # independently of this.
+    SUBSCRIBE_NONE, SUBSCRIBE_BUTTON, SUBSCRIBE_FORM = 'none', 'button', 'form'
+    SUBSCRIBE_MODE_CHOICES = [
+        (SUBSCRIBE_NONE, 'Nothing'),
+        (SUBSCRIBE_BUTTON, 'A "Join our list" button that opens the subscribe page'),
+        (SUBSCRIBE_FORM, 'The signup form inside the popup'),
+    ]
+    subscribe_mode = models.CharField(max_length=10, choices=SUBSCRIBE_MODE_CHOICES, default=SUBSCRIBE_NONE)
+    hide_from_subscribers = models.BooleanField(
+        default=False,
+        help_text='Never open this popup for people who already subscribed. When off, they still see it, '
+        'without its subscribe button or form.',
+    )
 
     class Meta:
         ordering = ['-created_at']
