@@ -61,6 +61,23 @@ def html_to_text(html):
     return text.strip()
 
 
+def on_member_confirmed(member):
+    """
+    What opening the confirmation link does: the member becomes active and subscribed. Returns True if anything
+    changed (a second click on the link changes nothing).
+
+    The one place a future sign-up incentive would hook in: add offer fields to SignupSource and send the offer here,
+    keyed on `member.source` (site popups plan D16). Nothing else to build until then.
+    """
+    if member.is_active and member.is_email_subscribed:
+        return False
+    member.is_active = True
+    member.is_email_subscribed = True
+    member.confirmed_at = timezone.now()
+    member.save(update_fields=['is_active', 'is_email_subscribed', 'confirmed_at'])
+    return True
+
+
 def audience(newsletter):
     """
     The members `newsletter` goes to, as a queryset.

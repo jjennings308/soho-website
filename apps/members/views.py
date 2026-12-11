@@ -9,7 +9,6 @@ from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
@@ -18,6 +17,7 @@ from apps.core.utils import clear_throttle, client_ip, honeypot_tripped, is_thro
 
 from .forms import InterestPreferencesForm
 from .models import Interest, SoHoMember
+from .newsletter import on_member_confirmed
 
 logger = logging.getLogger(__name__)
 
@@ -140,11 +140,7 @@ class SubscribeView(View):
 class ConfirmView(View):
     def get(self, request, token):
         member = get_object_or_404(SoHoMember, confirmation_token=token)
-        if not member.is_active or not member.is_email_subscribed:
-            member.is_active = True
-            member.is_email_subscribed = True
-            member.confirmed_at = timezone.now()
-            member.save(update_fields=['is_active', 'is_email_subscribed', 'confirmed_at'])
+        on_member_confirmed(member)
         return render(
             request,
             'members/confirm_success.html',
