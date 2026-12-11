@@ -79,6 +79,9 @@
   {# ── Footer ───────────────────────────────────────────────────────────── #}
   {% include "partials/_footer.html" %}
 
+  {# ── Popup: the first candidate for this page (apps/core/popups.py). Error pages empty this block. ── #}
+  {% block popups %}{% include "core/components/site_popup.html" with site_popup=popup_candidates.0 %}{% endblock %}
+
   {# ── Alpine.js (local, from node_modules) ────────────────────────────── #}
   {% comment %}
   <!-- <script defer src="{% static 'node_modules/alpinejs/dist/cdn.min.js' %}"></script> -->

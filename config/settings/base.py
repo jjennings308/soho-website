@@ -91,6 +91,7 @@ TEMPLATES = [
                 'apps.core.context_processors.site_address',
                 'apps.core.context_processors.opening_hours',
                 'apps.staff.permissions.staff_access',
+                'apps.staff.context_processors.site_popups',
             ],
         },
     },

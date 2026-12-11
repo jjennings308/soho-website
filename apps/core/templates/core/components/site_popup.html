@@ -1,5 +1,5 @@
 {% if site_popup %}
-<div x-data="sitePopup({{ site_popup.pk }}, {{ site_popup.show_delay }}, {{ site_popup.hide_from_subscribers|yesno:'true,false' }})"
+<div x-data="sitePopup({{ site_popup.pk }}, {{ site_popup.show_delay }}, {{ site_popup.hide_from_subscribers|yesno:'true,false' }}, {{ site_popup.is_preview|yesno:'true,false' }})"
      x-init="init()"
      @keydown.escape.window="close()">
 
@@ -82,10 +82,12 @@
 <script>
 // Interim, until the popup component is rewritten (site popups plan phase 4): a popup marked "hide from subscribers"
 // stays closed for anyone with soho_subscribed; other popups still open for them.
-function sitePopup(id, delay, hideFromSubscribers) {
+function sitePopup(id, delay, hideFromSubscribers, isPreview) {
   return {
     open: false,
     init() {
+      // A preview (a manager's ?popup_preview=<id> link) opens at once and ignores what the browser remembers.
+      if (isPreview) { this.open = true; return; }
       const skip = hideFromSubscribers && localStorage.getItem('soho_subscribed');
       if (!skip && !sessionStorage.getItem('popup_dismissed_' + id)) {
         setTimeout(() => { this.open = true; }, delay * 1000);

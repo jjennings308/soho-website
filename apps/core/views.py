@@ -14,7 +14,7 @@ from apps.content.models import ContentGroup
 from apps.menu.models import Menu, MenuCategoryAssignment, MenuItemCategoryAssignment, available_now_q
 
 from .forms import ContactForm, EventInquiryForm
-from .models import Review, SitePopup, SiteSettings
+from .models import Review, SiteSettings
 from .spam import spam_reasons
 from .utils import client_ip, get_banner, get_panel_side, honeypot_tripped, is_throttled
 
@@ -203,7 +203,6 @@ class HomeView(TemplateView):
         context['promo_slot_2_grid'] = _build_promo_grid(promo_slot_2)
         context['promo_slot_1_item'] = _get_random_promo_item(promo_slot_1)
         context['promo_slot_2_item'] = _get_random_promo_item(promo_slot_2)
-        context['site_popup'] = SitePopup.get_active()
         context['featured_reviews'] = list(Review.objects.filter(is_active=True, is_featured=True)[:3])
 
         return context
