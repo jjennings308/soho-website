@@ -2020,6 +2020,14 @@
   color: var(--color-footer-muted);
   text-decoration: none;
 }
+/* Who built the site, stacked under the copyright line; underlined so the link shows inside the sentence. */
+.footer-credit {
+  display: block;
+  margin-top: 0.35rem;
+}
+.footer-credit a {
+  text-decoration: underline;
+}
 .footer-version {
   color: var(--color-text-muted);
   font-size: 0.7rem;
