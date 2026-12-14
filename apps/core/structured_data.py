@@ -1,6 +1,7 @@
 """
-The restaurant's JSON-LD (schema.org Restaurant) for every public page. Absolute links are built from
-settings.SITE_URL, never a hard-coded host (production cutover plan, phase 1, 2026-12-08).
+The JSON-LD for every public page: the restaurant (schema.org Restaurant) and its website, which names who built it.
+The restaurant's own links are built from settings.SITE_URL, never a hard-coded host (production cutover plan,
+phase 1, 2026-12-08).
 """
 
 import json
@@ -28,6 +29,16 @@ RESTAURANT_FACTS = {
     'areaServed': {'@type': 'Place', 'name': 'North Shore, Pittsburgh'},
 }
 
+# Who built the website (James, 2026-12-14). The @id is the one tazcomputer.com's own JSON-LD uses, so both sites
+# describe one company. TAZ Holdings owns TAZ Computer, not the restaurant: never put it on the Restaurant.
+BUILDER = {
+    '@type': 'Organization',
+    '@id': 'https://tazcomputer.com/#business',
+    'name': 'TAZ Computer',
+    'url': 'https://tazcomputer.com',
+    'parentOrganization': {'@type': 'Organization', 'name': 'TAZ Holdings'},
+}
+
 
 def absolute_url(path):
     """SITE_URL + a site path ('/menu/'); a full address is returned as it is."""
@@ -39,8 +50,8 @@ def absolute_url(path):
 def restaurant_data(site_settings, opening_week):
     logo = site_settings.logo.url if site_settings and site_settings.logo else static('img/logo.webp')
     data = {
-        '@context': 'https://schema.org',
         '@type': 'Restaurant',
+        '@id': absolute_url('/#restaurant'),
         'name': RESTAURANT_FACTS['name'],
         'image': absolute_url(logo),
         'url': absolute_url('/'),
@@ -53,7 +64,15 @@ def restaurant_data(site_settings, opening_week):
     )
     if same_as:
         data['sameAs'] = same_as
-    return data
+    website = {
+        '@type': 'WebSite',
+        '@id': absolute_url('/#website'),
+        'name': RESTAURANT_FACTS['name'],
+        'url': absolute_url('/'),
+        'publisher': {'@id': data['@id']},
+        'creator': BUILDER,
+    }
+    return {'@context': 'https://schema.org', '@graph': [data, website]}
 
 
 def script_json(data):

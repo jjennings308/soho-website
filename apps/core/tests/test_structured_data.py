@@ -17,7 +17,8 @@ class RestaurantJsonLdTests(TestCase):
         html = self.client.get(reverse('core:home')).content.decode()
         found = JSON_LD.findall(html)
         self.assertEqual(len(found), 1)
-        return html, json.loads(found[0])
+        restaurant, self.website = json.loads(found[0])['@graph']
+        return html, restaurant
 
     def test_links_are_absolute_from_site_url(self):
         html, data = self.json_ld()
@@ -37,6 +38,20 @@ class RestaurantJsonLdTests(TestCase):
         site.instagram_url = ''
         site.save()
         self.assertNotIn('sameAs', self.json_ld()[1])
+
+    def test_the_website_names_its_builder_and_the_restaurant_is_left_alone(self):
+        _, restaurant = self.json_ld()
+        creator = self.website['creator']
+        self.assertEqual(self.website['@type'], 'WebSite')
+        self.assertEqual(self.website['publisher'], {'@id': restaurant['@id']})
+        self.assertEqual((creator['name'], creator['@id']), ('TAZ Computer', 'https://tazcomputer.com/#business'))
+        self.assertEqual(creator['parentOrganization']['name'], 'TAZ Holdings')
+        self.assertNotIn('parentOrganization', restaurant)
+        self.assertNotIn('creator', restaurant)
+
+    def test_the_footer_credits_the_builder(self):
+        html = self.client.get(reverse('core:home')).content.decode()
+        self.assertIn('href="https://tazcomputer.com">TAZ Computer</a>, a TAZ Holdings company.', html)
 
     def test_charset_comes_before_the_json_ld(self):
         html = self.client.get(reverse('core:home')).content.decode()

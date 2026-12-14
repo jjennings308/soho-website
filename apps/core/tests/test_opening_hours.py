@@ -130,7 +130,7 @@ class PublicPagesTests(TestCase):
         html = self.client.get(reverse('core:privacy')).content.decode()
         self.assertIn('Friday &amp; Saturday: 11 AM – 1:30 AM', html)
         ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1)
-        spec = json.loads(ld)['openingHoursSpecification']
+        spec = json.loads(ld)['@graph'][0]['openingHoursSpecification']  # the restaurant
         self.assertIn(
             {
                 '@type': 'OpeningHoursSpecification',
