@@ -1395,6 +1395,7 @@
   opacity: 0.8;
 }
 .subscribe-consent a {
+  color: inherit; /* popups set their own colours: the link follows the text so it stays readable */
   text-decoration: underline;
 }
 .subscribe-error {
