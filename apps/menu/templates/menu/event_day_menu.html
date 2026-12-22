@@ -3,8 +3,11 @@
 {% load menu_tags menu_filters %}
 
 {% block title %}SoHo Pittsburgh - Event Menu{% endblock %}
+{% block meta_description %}The limited menu {{ site_settings.restaurant_name }} serves on game days and at special events. See what is on offer before you come.{% endblock %}
+{% block og_description %}The limited menu {{ site_settings.restaurant_name }} serves on game days and at special events. See what is on offer before you come.{% endblock %}
 
 {% block content %}
+<h1 class="sr-only">Event menu — {{ site_settings.restaurant_name }}</h1>
 
 {# ── Preview banner — only shown when event mode is not currently active ── #}
 {% if is_preview %}

@@ -2,8 +2,11 @@
 {% load menu_tags %}
 
 {% block title %}SoHo Pittsburgh{{ title }}{% endblock %}
+{% block meta_description %}Current promotions at {{ site_settings.restaurant_name }}: happy hour deals, weekly features and limited-time offers on the North Shore.{% endblock %}
+{% block og_description %}Current promotions at {{ site_settings.restaurant_name }}: happy hour deals, weekly features and limited-time offers on the North Shore.{% endblock %}
 
 {% block content %}
+<h1 class="sr-only">Promotions — {{ site_settings.restaurant_name }}</h1>
 
 {% for menu in promo_menus %}
   {% include "menu/partials/promo_card.html" with menu=menu %}

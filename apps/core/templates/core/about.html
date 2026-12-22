@@ -2,8 +2,11 @@
 {% load content_tags ui_tags %}
 
 {% block title %}About SoHo Pittsburgh{% endblock %}
+{% block meta_description %}About {{ site_settings.restaurant_name }}, the original North Shore restaurant in Pittsburgh: our story, location, hours and how to reach us.{% endblock %}
+{% block og_description %}About {{ site_settings.restaurant_name }}, the original North Shore restaurant in Pittsburgh: our story, location, hours and how to reach us.{% endblock %}
 
 {% block content %}
+{% if not about_banner.has_title and not bottom_banner.has_title %}<h1 class="sr-only">About {{ site_settings.restaurant_name }}</h1>{% endif %}
 
 {% include "core/components/db_banner_full.html" with banner=about_banner %}
 

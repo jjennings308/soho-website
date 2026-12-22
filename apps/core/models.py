@@ -466,6 +466,11 @@ class Banner(TimeStampedModel):
         return self.label
 
     @property
+    def has_title(self):
+        """True when the banner's content group prints a title <h1>."""
+        return bool(self.content_group and self.content_group.has_title)
+
+    @property
     def random_image(self):
         """Returns a random active BannerImage using prefetched data when available."""
         import random

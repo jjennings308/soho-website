@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}Reviews — {{ site_settings.restaurant_name|default:"SoHo Pittsburgh" }}{% endblock %}
+{% block meta_description %}Read what guests say about {{ site_settings.restaurant_name }} on the North Shore, and share your own review.{% endblock %}
+{% block og_description %}Read what guests say about {{ site_settings.restaurant_name }} on the North Shore, and share your own review.{% endblock %}
 
 {% block content %}
 {% include "core/components/reviews_section.html" with reviews=reviews as_page=True %}
