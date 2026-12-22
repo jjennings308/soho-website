@@ -4,6 +4,15 @@
 
 # Production: sohopittsburgh.com (public since the cutover, 2026-12-09)
 
+# Content-hashed static files (name.<12 hex>.ext, written by collectstatic) never change under their name, so
+# browsers may keep them a year. Unhashed copies (collectstatic keeps the originals, and panel image
+# fallbacks name them) get no header, as before. SEO audit 2026-12-22. A map sits outside server{} and
+# its variable name must be unique across site files, hence the soho_ prefix.
+map $uri $soho_static_cache {
+    default "";
+    "~\.[0-9a-f]{12}\.[A-Za-z0-9]+$" "public, max-age=31536000, immutable";
+}
+
 server {
     listen 443 ssl;
     server_name sohopittsburgh.com;
@@ -21,6 +30,7 @@ server {
 
     location /static/ {
         alias /var/www/soho/staticfiles/;
+        add_header Cache-Control $soho_static_cache always;
     }
 
     location /media/ {
