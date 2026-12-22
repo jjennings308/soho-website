@@ -4,6 +4,8 @@
 
 
 {% block title %}SoHo Pittsburgh{{ title }}{% endblock %}
+{% block meta_description %}{% if menu.description %}{{ menu.description|striptags|truncatechars:155 }}{% else %}{{ menu.display_name|default:menu.title }} at {{ site_settings.restaurant_name }} on the North Shore. See the dishes and prices.{% endif %}{% endblock %}
+{% block og_description %}{% if menu.description %}{{ menu.description|striptags|truncatechars:155 }}{% else %}{{ menu.display_name|default:menu.title }} at {{ site_settings.restaurant_name }} on the North Shore. See the dishes and prices.{% endif %}{% endblock %}
 
 {% block content %}
 

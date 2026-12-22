@@ -7,6 +7,7 @@
 {% block title %}{{ site_settings.restaurant_name }} - {% get_active_block 'site_tagline' as b %}{{ b.body|striptags }}{% endblock %}
 
 {% block content %}
+{% if not hero_banner.has_title %}<h1 class="sr-only">{{ site_settings.restaurant_name }} - {% get_active_block 'site_tagline' as b %}{{ b.body|striptags }}</h1>{% endif %}
 
 {# ══════════════════════════════════════════════════════════════════════════ #}
 {# HERO SECTION                                                              #}

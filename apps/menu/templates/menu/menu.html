@@ -3,8 +3,11 @@
 {% load menu_tags menu_filters %}
 
 {% block title %}SoHo Pittsburgh{{ title }}{% endblock %}
+{% block meta_description %}See the full food and drink menu at {{ site_settings.restaurant_name }} on the North Shore, with prices and dietary information.{% endblock %}
+{% block og_description %}See the full food and drink menu at {{ site_settings.restaurant_name }} on the North Shore, with prices and dietary information.{% endblock %}
 
 {% block content %}
+<h1 class="sr-only">{% if event_mode %}Event menu{% else %}Menu{% endif %} — {{ site_settings.restaurant_name }}</h1>
 
 {# ── Category bar: jump to each category on the page (James 2026-12-07); food vs. drinks is in the nav ── #}
 {% include "menu/partials/category_bar.html" with categories=bar_categories %}

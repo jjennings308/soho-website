@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}Order Online | SoHo Pittsburgh{% endblock %}
+{% block meta_description %}Order {{ site_settings.restaurant_name }} to enjoy at home. Choose a delivery partner and get your favorite items brought to your door.{% endblock %}
+{% block og_description %}Order {{ site_settings.restaurant_name }} to enjoy at home. Choose a delivery partner and get your favorite items brought to your door.{% endblock %}
 
 {% block content %}
 {% include "core/components/delivery_options.html" %}

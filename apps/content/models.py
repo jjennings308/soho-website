@@ -92,6 +92,15 @@ class ContentGroup(models.Model):
         """All slots ordered by (order, slug) regardless of component type."""
         return sorted(self.slots.all(), key=lambda s: (s.order, s.slug))
 
+    @property
+    def has_title(self):
+        """True when a title slot has a live block, so banner templates print an <h1> for it.
+        Pages use this to add a hidden <h1> only when the content gives none (SEO audit 2026-12-22)."""
+        return any(
+            slot.component_type == ContentSlot.ComponentType.TITLE and slot.get_active_block()
+            for slot in self.slots.all()
+        )
+
 
 class ContentSlot(models.Model):
     """

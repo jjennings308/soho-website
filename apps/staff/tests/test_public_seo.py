@@ -9,6 +9,8 @@ from xml.etree import ElementTree
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.content.models import ContentBlock, ContentGroup, ContentSlot
+from apps.core.models import Banner
 from apps.members.models import SoHoMember
 from apps.menu.models import Menu
 
@@ -94,3 +96,42 @@ class SitemapTests(TestCase):
                 html = self.client.get(path).content.decode()
                 self.assertEqual(canonical(html), location)
                 self.assertEqual(meta(html, 'name', 'description'), meta(html, 'property', 'og:description'))
+
+
+@override_settings(SITE_URL=SITE)
+class DescriptionAndHeadingTests(TestCase):
+    """Every page in the sitemap has its own meta description and exactly one <h1> (SEO audit 2026-12-22)."""
+
+    def setUp(self):
+        Menu.objects.create(title='Happy Hour', slug='happy-hour', menu_type='promo')
+
+    def sitemap_paths(self):
+        root = ElementTree.fromstring(self.client.get('/sitemap.xml').content)
+        return [loc.text.removeprefix(SITE) for loc in root.findall('s:url/s:loc', NS)]
+
+    def test_every_listed_page_has_a_description_of_a_useful_length(self):
+        for path in [*self.sitemap_paths(), reverse('members:subscribe')]:
+            with self.subTest(path=path):
+                description = meta(self.client.get(path).content.decode(), 'name', 'description')
+                self.assertTrue(70 <= len(description) <= 160, f'{len(description)} characters: {description!r}')
+
+    def test_descriptions_are_different_on_different_pages(self):
+        paths = [*self.sitemap_paths(), reverse('members:subscribe')]
+        found = [meta(self.client.get(path).content.decode(), 'name', 'description') for path in paths]
+        self.assertEqual(len(found), len(set(found)))
+
+    def test_every_listed_page_has_exactly_one_h1(self):
+        for path in [*self.sitemap_paths(), reverse('members:subscribe')]:
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                self.assertEqual(len(re.findall(r'<h1[\s>]', html)), 1)
+
+    def test_a_title_in_the_hero_banner_replaces_the_hidden_home_h1(self):
+        group = ContentGroup.objects.create(slug='hero_group', label='Hero')
+        slot = ContentSlot.objects.create(slug='hero_title', label='Title', group=group, component_type='title')
+        ContentBlock.objects.create(slot=slot, body='Welcome to SoHo')
+        Banner.objects.create(slug='hero', label='Hero', content_group=group)
+        html = self.client.get(reverse('core:home')).content.decode()
+        self.assertEqual(len(re.findall(r'<h1[\s>]', html)), 1)
+        self.assertIn('Welcome to SoHo', html)
+        self.assertNotIn('class="sr-only">SoHo', html)
