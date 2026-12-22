@@ -1,6 +1,6 @@
 {
   "name": "restaurant-website",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Restaurant website with Django, Tailwind CSS, and Alpine.js",
   "scripts": {
     "dev": "tailwindcss -i ./static/src/input.css -o ./static/dist/output.css --watch",
